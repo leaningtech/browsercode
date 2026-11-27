@@ -1,7 +1,14 @@
-import { findDocsEntry } from '$lib/config/docs';
+import { docsEntries, findDocsEntry } from '$lib/config/docs';
 import { isEnabledTool, toolItems } from '$lib/config/tools';
 
 export const ORIGIN = 'https://browsercode.io';
+
+/**
+ * The product's full name. Titles, metadata and llms.txt use this form, never "BrowserCode by
+ * BrowserPod": the bare "BrowserCode" also names an unrelated project, and this is what tells
+ * them apart.
+ */
+export const SITE_NAME = 'BrowserCode powered by BrowserPod';
 
 /**
  * Static page routes kept out of search. /embed is an iframe widget for host pages; /learn lists
@@ -14,10 +21,10 @@ const NOINDEX_ROUTES = ['/embed', '/learn'];
  * every other prerendered page gets `noindex` (hooks.server.ts) — NOINDEX_ROUTES plus the agent
  * pages of disabled tools, which are prerendered for exactly that reason.
  *
- * A <meta> tag only reaches URLs that have their own file. Cloudflare answers everything else
- * with index.html, not the 200.html fallback, so /ide/github/… repo views take `X-Robots-Tag`
- * from static/_headers instead. The legacy /<tool> redirects and unknown URLs keep inheriting the
- * home page's canonical, which already points search engines back at `/`.
+ * A <meta> tag only reaches URLs that have their own file. Everything else gets the SPA shell,
+ * 404.html: with a 404 status for unknown URLs, and with a 200 for /ide/github/… repo views
+ * (static/_redirects), which take `X-Robots-Tag` from static/_headers instead. The legacy
+ * /<tool> URLs are redirected in static/_redirects.
  *
  * Static routes are found on disk, so a new page is indexed unless it opts out above; only the
  * glob's keys are used, nothing is imported. Dynamic routes are skipped, except agent pages,
@@ -35,14 +42,23 @@ export const INDEXABLE_PATHS: readonly string[] = [
 
 export type PageMeta = { title: string; description: string };
 
+/** "<what the page is> | BrowserCode powered by BrowserPod": distinctive words first. */
+const titled = (what: string) => `${what} | ${SITE_NAME}`;
+
+const enabledTools = toolItems.filter((item) => !item.disabled);
+
+/** "A, B and C". */
+const list = (items: string[]) =>
+	items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+
 const HOME: PageMeta = {
-	title: 'BrowserCode: Start coding on your browser tab',
+	title: `${SITE_NAME}: code in your browser tab, free and no login`,
 	description:
-		'BrowserCode runs a multi-language WebAssembly sandbox in your browser tab. No installs, no servers, no cloud compute.'
+		'BrowserCode is an open playground: no login, free and unlimited. Run frameworks, GitHub repos, Java and AI coding agents in your browser tab. Powered by BrowserPod.'
 };
 
 export const NOT_FOUND: PageMeta = {
-	title: 'Page not found — BrowserCode',
+	title: titled('Page not found'),
 	description: 'There is no BrowserCode page at this address.'
 };
 
@@ -59,8 +75,8 @@ export function pageMeta(
 	if (routeId === '/agents/[tool]' && isEnabledTool(tool)) {
 		const { label } = toolItems.find((t) => t.id === tool)!;
 		return {
-			title: `${label} — BrowserCode`,
-			description: `Run ${label} in your browser, on BrowserCode.`
+			title: titled(`${label} in your browser`),
+			description: `Run ${label}, unmodified, in a sandbox in your browser tab: nothing to install and no access to your machine. ${SITE_NAME}.`
 		};
 	}
 	// Before /ide, whose JavaScript title would otherwise claim a repo that may be in any language.
@@ -68,7 +84,7 @@ export function pageMeta(
 	if (routeId?.startsWith('/ide/github/')) {
 		const name = owner && repo ? `${owner}/${repo}` : undefined;
 		return {
-			title: `${name ?? 'GitHub repo'} — BrowserCode`,
+			title: titled(name ?? 'GitHub repo'),
 			description: name
 				? `Run the GitHub repo ${name} in your browser, on BrowserCode.`
 				: 'Clone a GitHub repo and run it in your browser, on BrowserCode.'
@@ -80,19 +96,19 @@ export function pageMeta(
 		const entry = findDocsEntry(routeId);
 		if (entry) {
 			return {
-				title:
-					routeId === '/docs' ? 'Documentation — BrowserCode' : `${entry.label} — BrowserCode docs`,
+				title: titled(routeId === '/docs' ? 'Documentation' : `${entry.label} · Docs`),
 				description: entry.description
 			};
 		}
 	}
 	if (routeId?.startsWith('/ide')) {
 		return {
-			title: 'JavaScript Playground — BrowserCode',
+			title: titled('JavaScript Playground'),
 			description:
-				'Build and preview Node.js web apps, on Vite, React, Svelte, Vue, Next.js, Nuxt or Express, right in your browser, on BrowserCode.'
+				'Build and preview Node.js web apps on Vite, React, Svelte, Vue, Next.js, Nuxt or Express, or any GitHub repo, in your browser tab. Free, no login.'
 		};
 	}
+	// Task W1.4 owns this title; keep it as it is.
 	if (routeId === '/java') {
 		return {
 			title: 'Java Playground — BrowserCode',
@@ -102,21 +118,86 @@ export function pageMeta(
 	}
 	if (routeId === '/agents') {
 		return {
-			title: 'Agents — BrowserCode',
-			description: 'Use your favorite CLI agents without any installations, sandboxed.'
+			title: titled('AI coding agents in your browser'),
+			description: `Run ${list(enabledTools.map((t) => t.label))} in a sandbox in your browser tab: nothing to install and no access to your machine. ${SITE_NAME}.`
 		};
 	}
 	if (routeId === '/embed/builder') {
 		return {
-			title: 'Embed BrowserCode',
+			title: titled('Embed builder'),
 			description: 'Build the iframe that puts a BrowserCode project, repo or agent in your page.'
 		};
 	}
 	if (routeId === '/privacy') {
 		return {
-			title: 'Privacy Policy — BrowserCode',
+			title: titled('Privacy Policy'),
 			description: 'How Leaning Technologies handles your data when you use BrowserCode.'
 		};
 	}
 	return HOME;
+}
+
+/**
+ * Indexable pages that are apps: they render nothing until JavaScript runs, so a crawler or an
+ * agent fetching one gets an empty shell. Each points at the prerendered docs page that explains
+ * it. That page's text is what their `.md` companion carries, and their HTML shell links to it
+ * from a <noscript> (hooks.server.ts).
+ */
+export const COMPANIONS: Readonly<Record<string, string>> = Object.fromEntries(
+	[
+		['/ide', '/docs/ide'],
+		['/java', '/docs/ide/java'],
+		...enabledTools.map((t) => [`/agents/${t.id}`, `/docs/agents/${t.id}`])
+	].filter(([page, doc]) => INDEXABLE_PATHS.includes(page) && findDocsEntry(doc))
+);
+
+/** Where a page's markdown companion is served: the page's own URL plus `.md`. */
+export function markdownPath(path: string): string {
+	return path === '/' ? '/index.md' : `${path}.md`;
+}
+
+/** Pages listed in llms.txt, in the docs' reading order after the app's own pages. */
+export function llmsPages(): { path: string; name: string; description: string }[] {
+	const docs = docsEntries.map((e) => e.path as string).filter((p) => INDEXABLE_PATHS.includes(p));
+	const rest = INDEXABLE_PATHS.filter((p) => !docs.includes(p));
+	return [...rest, ...docs].map((path) => {
+		const { title, description } = metaForPath(path);
+		const name = path === '/' ? 'Home' : title.replace(` | ${SITE_NAME}`, '');
+		return { path, name, description };
+	});
+}
+
+/** pageMeta() from a URL path rather than a route id, for prerendered static paths. */
+export function metaForPath(path: string): PageMeta {
+	const tool = path.match(/^\/agents\/([^/]+)$/)?.[1];
+	return pageMeta(tool ? '/agents/[tool]' : path, { tool });
+}
+
+/**
+ * Structured data for a page, or null. Only the home page has any: `SoftwareApplication`, with
+ * no rating or review, which we do not have and must not invent (so it will not earn the rich
+ * result, only describe the product).
+ */
+export function jsonLd(path: string): object | null {
+	if (path !== '/') return null;
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'SoftwareApplication',
+		name: SITE_NAME,
+		alternateName: 'BrowserCode',
+		url: `${ORIGIN}/`,
+		description: HOME.description,
+		applicationCategory: 'DeveloperApplication',
+		operatingSystem: 'Any (runs in a web browser)',
+		offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+		softwareRequirements: 'BrowserPod (https://browserpod.io)',
+		isBasedOn: { '@type': 'SoftwareApplication', name: 'BrowserPod', url: 'https://browserpod.io' },
+		license: 'https://www.apache.org/licenses/LICENSE-2.0',
+		codeRepository: 'https://github.com/leaningtech/browsercode',
+		publisher: {
+			'@type': 'Organization',
+			name: 'Leaning Technologies',
+			url: 'https://leaningtech.com'
+		}
+	};
 }

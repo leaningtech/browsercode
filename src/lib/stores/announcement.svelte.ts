@@ -1,7 +1,8 @@
 // The dismissable announcement bar at the top of the page (AnnouncementBar.svelte). Module-level
 // $state singleton (same pattern as theme.svelte.ts) so the root layout reads it without prop
-// threading. `ssr` is off for this app (see +layout.ts), so `localStorage` is always available
-// here, since this module only ever runs in the browser.
+// threading. Content pages are rendered at build time too, where there is no `localStorage`: the
+// bar renders there and the browser drops it on hydration if it was dismissed.
+import { browser } from '$app/environment';
 
 /** Bump this when the bar starts announcing something new: the stored value is matched against
  *  it, so a previous dismissal doesn't silently hide the next announcement. */
@@ -13,6 +14,7 @@ const STORAGE_KEY = 'bc-announcement-dismissed';
  *  iframes). This runs at module-import time, so an uncaught throw here would take down every
  *  importer. */
 function readDismissed(): boolean {
+	if (!browser) return false;
 	try {
 		return localStorage.getItem(STORAGE_KEY) === ANNOUNCEMENT_ID;
 	} catch (error) {

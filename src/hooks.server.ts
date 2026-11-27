@@ -1,5 +1,12 @@
 import type { Handle } from '@sveltejs/kit';
-import { INDEXABLE_PATHS, ORIGIN, pageMeta } from '$lib/config/seo';
+import {
+	COMPANIONS,
+	INDEXABLE_PATHS,
+	ORIGIN,
+	jsonLd,
+	markdownPath,
+	pageMeta
+} from '$lib/config/seo';
 
 const AGENTS_CSP =
 	"frame-ancestors 'self' https://browserpod.io https://*.browserpod.io https://*.browserpod.pages.dev";
@@ -7,13 +14,27 @@ const AGENTS_CSP =
 const escapeAttr = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+/** JSON inside <script> only has to keep `</script>` and `<!--` from appearing. */
+const scriptJson = (value: object) => JSON.stringify(value).replace(/</g, '\\u003c');
+
+/**
+ * What an app page (one in COMPANIONS) shows a client that does not run JavaScript, which would
+ * otherwise get an empty body: what the page is, and where its explanation lives.
+ */
+function noscript(path: string, title: string, description: string): string {
+	const companion = COMPANIONS[path];
+	if (!companion) return '';
+	const doc = `${ORIGIN}${companion}`;
+	return `<noscript><main><h1>${escapeAttr(title)}</h1><p>${escapeAttr(description)}</p><p>This page is an app that runs in your browser and needs JavaScript. Read how it works at <a href="${doc}">${doc}</a>, or as markdown at <a href="${ORIGIN}${markdownPath(path)}">${ORIGIN}${markdownPath(path)}</a>.</p></main></noscript>`;
+}
+
 /**
  * Fills app.html's `%bc.<name>%` placeholders. With `ssr = false` this is the only per-page head a
  * client that doesn't run JavaScript ever sees, so it runs for every prerendered page and for the
  * SPA fallback, whose pathname is `/[fallback]`. That one isn't a real URL: it gets the home
  * page's title and og:url and, like every page outside INDEXABLE_PATHS, `noindex` — though
- * Cloudflare answers unmatched URLs with index.html rather than the 200.html fallback, so only
- * hosts that honour 200.html ever serve that copy. See $lib/config/seo.ts.
+ * Cloudflare serves it (404.html) for unmatched URLs, and static/_redirects for repo views. See
+ * $lib/config/seo.ts.
  */
 function fillHead(
 	html: string,
@@ -27,11 +48,21 @@ function fillHead(
 	const robots = indexable
 		? `<link rel="canonical" href="${url}" />`
 		: '<meta name="robots" content="noindex" />';
+	const structured = indexable ? jsonLd(path) : null;
+	const extra = [
+		indexable &&
+			`<link rel="alternate" type="text/markdown" href="${ORIGIN}${markdownPath(path)}" />`,
+		structured && `<script type="application/ld+json">${scriptJson(structured)}</script>`
+	]
+		.filter(Boolean)
+		.join('\n\t\t');
 	return html
 		.replaceAll('%bc.title%', escapeAttr(title))
 		.replaceAll('%bc.description%', escapeAttr(description))
 		.replaceAll('%bc.url%', url)
-		.replaceAll('%bc.robots%', robots);
+		.replaceAll('%bc.robots%', robots)
+		.replaceAll('%bc.extra%', extra)
+		.replaceAll('%bc.noscript%', indexable ? noscript(path, title, description) : '');
 }
 
 /** Dev mirror of `static/_headers`; the static build has no server, so keep the two in step. */

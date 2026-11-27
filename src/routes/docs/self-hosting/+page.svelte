@@ -109,8 +109,9 @@ npm run dev</code
 		configuration.
 	</li>
 	<li>
-		Serve the SPA fallback for paths it does not recognize. Repo clone URLs are resolved at runtime,
-		so without the fallback they return a 404.
+		Serve the SPA fallback, <code>404.html</code>, for paths it does not recognize, with a 200
+		status for <code>/ide/github/…</code>. Repo clone URLs are resolved at runtime, so without it
+		they fail. <code>static/_redirects</code> does this on Cloudflare Pages.
 	</li>
 </ul>
 
