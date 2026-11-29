@@ -8,6 +8,7 @@
 	import AnnouncementBar from '$lib/components/AnnouncementBar.svelte';
 	import LeaveWarningModal from '$lib/components/LeaveWarningModal.svelte';
 	import RetiredSiteNotice from '$lib/components/RetiredSiteNotice.svelte';
+	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 	import { NOT_FOUND, pageMeta } from '$lib/config/seo';
 	import { stepperState } from '$lib/stores/stepper.svelte';
@@ -65,20 +66,26 @@
 </script>
 
 <svelte:head>
-	<title>{pageTitle}</title>
-	<link rel="icon" href={favicon} />
-	<meta name="description" content={pageDescription} />
-	<meta property="og:title" content={pageTitle} />
-	<meta property="og:description" content={pageDescription} />
-	<meta property="og:image" content="https://browsercode.io/og-v2.png" />
-	<meta property="og:type" content="website" />
-	<meta property="og:url" content={pageUrl} />
-	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={pageTitle} />
-	<meta name="twitter:description" content={pageDescription} />
-	<meta name="twitter:image" content="https://browsercode.io/og-v2.png" />
-	<meta property="twitter:domain" content="browsercode.io" />
-	<meta property="twitter:url" content={pageUrl} />
+	<!-- Browser only: app.html already carries this head, filled per page at prerender time, and a
+	     prerendered page would otherwise ship two titles. This keeps it current on client-side
+	     navigation. -->
+	{#if browser}
+		<title>{pageTitle}</title>
+		<link rel="icon" href={favicon} />
+		<meta name="description" content={pageDescription} />
+		<meta property="og:site_name" content={meta.site} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={pageDescription} />
+		<meta property="og:image" content="https://browsercode.io/og-v2.png" />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={pageUrl} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={pageDescription} />
+		<meta name="twitter:image" content="https://browsercode.io/og-v2.png" />
+		<meta property="twitter:domain" content="browsercode.io" />
+		<meta property="twitter:url" content={pageUrl} />
+	{/if}
 </svelte:head>
 
 <svelte:window

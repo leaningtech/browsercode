@@ -9,7 +9,16 @@
 /agents*
   Content-Security-Policy: frame-ancestors 'self' https://browserpod.io https://*.browserpod.io https://*.browserpod.pages.dev
 
-# One URL per repo, not content of ours. Cloudflare answers unmatched paths with index.html, so
-# these are served by the SPA fallback and no <meta> noindex can reach them; the header can.
+# One URL per repo, not content of ours. static/_redirects serves them the SPA fallback,
+# 404.html, so no <meta> noindex can reach them; the header can.
 /ide/github/*
+  X-Robots-Tag: noindex
+
+# Markdown copies of our pages (and every one of them in llms-full.txt), for agents: served as
+# markdown, and kept out of search so they never compete with the pages themselves. Each page
+# links its copy from a <link rel="alternate"> in its head.
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex
+/llms-full.txt
   X-Robots-Tag: noindex

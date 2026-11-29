@@ -7,14 +7,6 @@
 	import BrowserCodeLogo from '$lib/components/BrowserCodeLogo.svelte';
 	import { aboutPanelState } from '$lib/stores/aboutPanel.svelte';
 
-	function goAgents() {
-		window.location.href = '/agents';
-	}
-
-	function goIde() {
-		window.location.href = '/ide';
-	}
-
 	let panelScroll = $state<HTMLDivElement>();
 	let logoComp = $state<BrowserCodeLogo>();
 
@@ -135,8 +127,11 @@
 
 			<div class="grid w-full max-w-xl gap-3 sm:grid-cols-2">
 				<!-- One door for every language: /ide picks between them, with room to say how they differ. -->
-				<button
-					onclick={goIde}
+				<!-- Links, not buttons, so crawlers follow them; data-sveltekit-reload keeps the full page
+				     load these always did. -->
+				<a
+					href={resolve('/ide')}
+					data-sveltekit-reload
 					style="background: rgb(var(--bc-tint) / 4%)"
 					class="glass-panel group flex flex-col gap-3 rounded-xl border border-bc-tint/30 p-4 text-left transition hover:border-bc-tint/45"
 				>
@@ -157,9 +152,10 @@
 					<div class="text-[12.5px] leading-relaxed text-bc-mist">
 						Editor, terminal and live preview for web apps and Java
 					</div>
-				</button>
-				<button
-					onclick={goAgents}
+				</a>
+				<a
+					href={resolve('/agents')}
+					data-sveltekit-reload
 					style="background: rgb(var(--bc-tint) / 4%)"
 					class="glass-panel group flex flex-col gap-3 rounded-xl border border-bc-tint/20 p-4 text-left transition hover:border-bc-tint/35"
 				>
@@ -180,7 +176,7 @@
 					<div class="text-[12.5px] leading-relaxed text-bc-mist">
 						Claude Code, Codex CLI and Pi, sandboxed in your browser
 					</div>
-				</button>
+				</a>
 			</div>
 
 			<p class="mt-6 max-w-md text-[12px] leading-relaxed text-bc-text-muted">

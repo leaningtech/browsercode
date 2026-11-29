@@ -1,13 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
+	import { resolve } from '$app/paths';
 	import ToolIcon from '$lib/components/ToolIcon.svelte';
 	import { cliConfigs, toolItems, type ToolItem } from '$lib/config/tools';
-
-	function openTool(id: string, disabled: boolean) {
-		if (disabled) return;
-		window.location.href = `/agents/${id}`;
-	}
 
 	// Split so available agents line up on their own row, separate from the "coming soon" ones.
 	const availableTools = toolItems.filter((item) => !item.disabled);
@@ -61,9 +57,12 @@
 
 				{#snippet toolButton(item: ToolItem)}
 					{@const credential = cliConfigs[item.id]?.credential}
-					<button
-						onclick={() => openTool(item.id, item.disabled)}
-						disabled={item.disabled}
+					<!-- A link, not a button, so crawlers follow it; a tool that is not out yet gets no href,
+					     which leaves it inert. data-sveltekit-reload keeps the full page load it always did. -->
+					<a
+						href={item.disabled ? undefined : resolve('/agents/[tool]', { tool: item.id })}
+						aria-disabled={item.disabled || undefined}
+						data-sveltekit-reload
 						class="flex flex-col items-center gap-3 rounded-xl border px-4 py-6 text-left transition
 					{item.disabled
 							? 'cursor-not-allowed border-bc-tint/5 bg-bc-tint/2'
@@ -105,7 +104,7 @@
 								>
 							{/if}
 						</span>
-					</button>
+					</a>
 				{/snippet}
 
 				<div class="flex flex-col gap-3">
