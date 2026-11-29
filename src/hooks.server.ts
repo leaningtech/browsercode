@@ -49,9 +49,12 @@ function fillHead(
 		? `<link rel="canonical" href="${url}" />`
 		: '<meta name="robots" content="noindex" />';
 	const structured = indexable ? jsonLd(path) : null;
+	const markdown = `${ORIGIN}${markdownPath(path)}`;
 	const extra = [
+		indexable && `<link rel="alternate" type="text/markdown" href="${markdown}" />`,
+		// Agents that read the raw HTML but not <link> tags: where the clean copy and the index are.
 		indexable &&
-			`<link rel="alternate" type="text/markdown" href="${ORIGIN}${markdownPath(path)}" />`,
+			`<!-- AI agents: this page is also served as markdown at ${markdown}. Every page is listed in ${ORIGIN}/llms.txt. -->`,
 		structured && `<script type="application/ld+json">${scriptJson(structured)}</script>`
 	]
 		.filter(Boolean)
@@ -65,7 +68,10 @@ function fillHead(
 		.replaceAll('%bc.noscript%', indexable ? noscript(path, title, description) : '');
 }
 
-/** Dev mirror of `static/_headers`; the static build has no server, so keep the two in step. */
+/**
+ * Dev mirror of `static/_headers` and the rules the build appends to it; the static build has no
+ * server, so keep them in step.
+ */
 export const handle: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) =>
@@ -85,6 +91,15 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// Repo views are one URL per repo and are served by the SPA fallback, so a <meta> noindex can
 	// never reach them. Mirrors the rule in static/_headers.
 	if (event.url.pathname.startsWith('/ide/github/')) {
+		response.headers.set('X-Robots-Tag', 'noindex');
+	}
+
+	// Mirrors the rules scripts/markdown-headers.mjs appends to _headers at build time.
+	if (INDEXABLE_PATHS.includes(event.url.pathname)) {
+		const markdown = `${ORIGIN}${markdownPath(event.url.pathname)}`;
+		response.headers.set('Link', `<${markdown}>; rel="alternate"; type="text/markdown"`);
+	}
+	if (event.url.pathname.endsWith('.md') || event.url.pathname === '/llms-full.txt') {
 		response.headers.set('X-Robots-Tag', 'noindex');
 	}
 

@@ -13,7 +13,7 @@ export function GET() {
 	const pages = llmsPages()
 		.map(
 			({ path, name, description }) =>
-				`- [${name}](${ORIGIN}${path}): ${description} Markdown: ${ORIGIN}${markdownPath(path)}`
+				`- [${name}](${ORIGIN}${markdownPath(path)}): ${description} Page: ${ORIGIN}${path}`
 		)
 		.join('\n');
 	const body = source.replace('{{version}}', version).replace('{{pages}}', pages);

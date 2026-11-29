@@ -77,6 +77,9 @@ export function htmlToMarkdown(html: string): string {
  * App pages (COMPANIONS) render nothing without JavaScript, so theirs says what the page is and
  * then carries the docs page that explains it.
  */
+/** Under every companion's heading, so an agent landing on one page can find the rest. */
+const INDEX_LINE = `Index of every BrowserCode page: ${ORIGIN}/llms.txt`;
+
 export async function markdownResponse(path: string, fetch: typeof globalThis.fetch) {
 	if (!INDEXABLE_PATHS.includes(path)) error(404, 'Not found');
 
@@ -93,6 +96,7 @@ export async function markdownResponse(path: string, fetch: typeof globalThis.fe
 			`# ${heading}`,
 			`> ${description}`,
 			`${ORIGIN}${path} is an app: it runs in the browser tab and needs JavaScript, so open it in a desktop browser. What follows is its guide, also at ${ORIGIN}${companion}.`,
+			INDEX_LINE,
 			'---',
 			demoteHeadings(body)
 		];
@@ -106,6 +110,7 @@ export async function markdownResponse(path: string, fetch: typeof globalThis.fe
 			// Docs pages already open with their description as a lead paragraph.
 			...(content.startsWith(description) ? [] : [`> ${description}`]),
 			`Source: ${ORIGIN}${path}`,
+			INDEX_LINE,
 			content
 		];
 	}
