@@ -9,5 +9,6 @@
 /opencode     /agents/opencode     301
 
 # Repo views exist only at runtime: serve them the SPA shell with a 200. Any other unmatched URL
-# gets the same file as a real 404 (see svelte.config.js).
-/ide/github/*  /404.html  200
+# gets the same file as a real 404 (see svelte.config.js). The target is /404, not /404.html:
+# Cloudflare answers /404.html with a 308 to /404, and the rewrite passes that redirect on.
+/ide/github/*  /404  200
