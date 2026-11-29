@@ -321,6 +321,9 @@ export class IdeSession {
 	async openAt(path: string, line: number, column = 1): Promise<void> {
 		this.revealRequest = { path, line, column };
 		await this.openFile(path, true);
+		// The reveal lands in the editor, which a rendered Markdown tab hides.
+		const entry = this.openFiles.find((file) => file.path === path);
+		if (entry) entry.rendered = false;
 	}
 
 	/** Promotes a preview tab to a permanent one; safe to call while the tab is still loading. */
