@@ -42,7 +42,7 @@ function fillHead(
 	params: Partial<Record<string, string>>,
 	path: string
 ) {
-	const { title, description } = pageMeta(routeId, params);
+	const { title, description, site } = pageMeta(routeId, params);
 	const indexable = INDEXABLE_PATHS.includes(path);
 	const url = `${ORIGIN}${indexable ? path : '/'}`;
 	const robots = indexable
@@ -62,6 +62,7 @@ function fillHead(
 	return html
 		.replaceAll('%bc.title%', escapeAttr(title))
 		.replaceAll('%bc.description%', escapeAttr(description))
+		.replaceAll('%bc.site%', escapeAttr(site))
 		.replaceAll('%bc.url%', url)
 		.replaceAll('%bc.robots%', robots)
 		.replaceAll('%bc.extra%', extra)

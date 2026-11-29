@@ -1,7 +1,7 @@
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
 import { error } from '@sveltejs/kit';
-import { COMPANIONS, INDEXABLE_PATHS, ORIGIN, SITE_NAME, metaForPath } from '$lib/config/seo';
+import { COMPANIONS, INDEXABLE_PATHS, ORIGIN, metaForPath, pageName } from '$lib/config/seo';
 
 /**
  * Turns a prerendered page into the markdown served at its URL plus `.md`, so an agent reads the
@@ -89,7 +89,7 @@ export async function markdownResponse(path: string, fetch: typeof globalThis.fe
 	const body = htmlToMarkdown(await response.text());
 
 	const { title, description } = metaForPath(path);
-	const heading = title.replace(` | ${SITE_NAME}`, '');
+	const heading = pageName(title);
 	let parts: string[];
 	if (companion) {
 		parts = [

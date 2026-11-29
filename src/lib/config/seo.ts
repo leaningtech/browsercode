@@ -1,5 +1,6 @@
 import { docsEntries, findDocsEntry } from '$lib/config/docs';
 import { isEnabledTool, toolItems } from '$lib/config/tools';
+import { findLesson } from '$lib/learn/lessons';
 
 export const ORIGIN = 'https://browsercode.io';
 
@@ -9,6 +10,12 @@ export const ORIGIN = 'https://browsercode.io';
  * them apart.
  */
 export const SITE_NAME = 'BrowserCode powered by BrowserPod';
+
+/**
+ * The same, for the Java pages: Java runs on CheerpJ, a JVM in the browser, not on BrowserPod, so
+ * naming BrowserPod there would be untrue.
+ */
+export const JAVA_SITE_NAME = 'BrowserCode powered by CheerpJ';
 
 /**
  * Static page routes kept out of search. /embed is an iframe widget for host pages; /learn lists
@@ -40,10 +47,17 @@ export const INDEXABLE_PATHS: readonly string[] = [
 	...toolItems.filter((item) => !item.disabled).map((item) => `/agents/${item.id}`)
 ].sort();
 
-export type PageMeta = { title: string; description: string };
+/** `site` is the og:site_name, and the suffix of the title. */
+export type PageMeta = { title: string; description: string; site: string };
 
 /** "<what the page is> | BrowserCode powered by BrowserPod": distinctive words first. */
 const titled = (what: string) => `${what} | ${SITE_NAME}`;
+/** The same for a Java page, which runs on CheerpJ. */
+const titledJava = (what: string) => `${what} | ${JAVA_SITE_NAME}`;
+
+/** A page's name: its title without the " | BrowserCode powered by …" suffix. */
+export const pageName = (title: string) =>
+	title.replace(` | ${SITE_NAME}`, '').replace(` | ${JAVA_SITE_NAME}`, '');
 
 const enabledTools = toolItems.filter((item) => !item.disabled);
 
@@ -51,7 +65,7 @@ const enabledTools = toolItems.filter((item) => !item.disabled);
 const list = (items: string[]) =>
 	items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
-const HOME: PageMeta = {
+const HOME: Omit<PageMeta, 'site'> = {
 	title: `${SITE_NAME}: code in your browser tab, free and no login`,
 	description:
 		'BrowserCode is an open playground: no login, free and unlimited. Run frameworks, GitHub repos, Java and AI coding agents in your browser tab. Powered by BrowserPod.'
@@ -59,7 +73,8 @@ const HOME: PageMeta = {
 
 export const NOT_FOUND: PageMeta = {
 	title: titled('Page not found'),
-	description: 'There is no BrowserCode page at this address.'
+	description: 'There is no BrowserCode page at this address.',
+	site: SITE_NAME
 };
 
 /**
@@ -71,7 +86,15 @@ export function pageMeta(
 	routeId: string | null,
 	params: Partial<Record<string, string>> = {}
 ): PageMeta {
-	const { tool, owner, repo } = params;
+	const meta = baseMeta(routeId, params);
+	return { ...meta, site: meta.title.endsWith(JAVA_SITE_NAME) ? JAVA_SITE_NAME : SITE_NAME };
+}
+
+function baseMeta(
+	routeId: string | null,
+	params: Partial<Record<string, string>>
+): Omit<PageMeta, 'site'> {
+	const { tool, owner, repo, id } = params;
 	if (routeId === '/agents/[tool]' && isEnabledTool(tool)) {
 		const { label } = toolItems.find((t) => t.id === tool)!;
 		return {
@@ -96,7 +119,9 @@ export function pageMeta(
 		const entry = findDocsEntry(routeId);
 		if (entry) {
 			return {
-				title: titled(routeId === '/docs' ? 'Documentation' : `${entry.label} · Docs`),
+				title: (routeId === '/docs/ide/java' ? titledJava : titled)(
+					routeId === '/docs' ? 'Documentation' : `${entry.label} · Docs`
+				),
 				description: entry.description
 			};
 		}
@@ -108,12 +133,27 @@ export function pageMeta(
 				'Build and preview Node.js web apps on Vite, React, Svelte, Vue, Next.js, Nuxt or Express, or any GitHub repo, in your browser tab. Free, no login.'
 		};
 	}
-	// Task W1.4 owns this title; keep it as it is.
+	// Java pages: CheerpJ, not BrowserPod, runs them.
 	if (routeId === '/java') {
 		return {
-			title: 'Java Playground — BrowserCode',
+			title: titledJava('Java Playground'),
 			description:
-				'Compile and run Java, Swing included, right in your browser, on BrowserCode. Formerly JavaFiddle.'
+				'Compile and run Java 8 to 25, Swing included, in your browser tab. Free, no login. Formerly JavaFiddle.'
+		};
+	}
+	if (routeId === '/learn') {
+		return {
+			title: titledJava('Learn Java'),
+			description:
+				'Learn Java one small lesson at a time: watch the code typed out, run it and answer quizzes, in your browser tab.'
+		};
+	}
+	if (routeId === '/learn/[id]') {
+		const lesson = findLesson(id ?? '');
+		return {
+			title: titledJava(lesson ? `${lesson.title} · Learn Java` : 'Learn Java'),
+			description:
+				'A short Java lesson: watch the code typed out, run it and answer quizzes, in your browser tab.'
 		};
 	}
 	if (routeId === '/agents') {
@@ -162,7 +202,7 @@ export function llmsPages(): { path: string; name: string; description: string }
 	const rest = INDEXABLE_PATHS.filter((p) => !docs.includes(p));
 	return [...rest, ...docs].map((path) => {
 		const { title, description } = metaForPath(path);
-		const name = path === '/' ? 'Home' : title.replace(` | ${SITE_NAME}`, '');
+		const name = path === '/' ? 'Home' : pageName(title);
 		return { path, name, description };
 	});
 }

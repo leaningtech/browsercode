@@ -73,6 +73,7 @@
 		<title>{pageTitle}</title>
 		<link rel="icon" href={favicon} />
 		<meta name="description" content={pageDescription} />
+		<meta property="og:site_name" content={meta.site} />
 		<meta property="og:title" content={pageTitle} />
 		<meta property="og:description" content={pageDescription} />
 		<meta property="og:image" content="https://browsercode.io/og-v2.png" />
