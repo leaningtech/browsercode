@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
+	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 	import { replaceState } from '$app/navigation';
 	import Modal from '$lib/components/Modal.svelte';
@@ -21,8 +22,10 @@
 		}
 	}
 
-	const tagged = $page.url.searchParams.get('from') === FROM;
-	let open = $state(tagged && !readSeen());
+	// Read in the browser only: prerendered pages have no query string at build time, and opening on
+	// mount keeps the first client render identical to the server's, so hydration matches.
+	const tagged = browser && $page.url.searchParams.get('from') === FROM;
+	let open = $state(false);
 
 	function close(): void {
 		open = false;
@@ -37,6 +40,7 @@
 	// a tick: replaceState throws until the router starts, which is after the root layout mounts.
 	onMount(() => {
 		if (!tagged) return;
+		open = !readSeen();
 		const timer = setTimeout(() => {
 			const url = new URL(location.href);
 			url.searchParams.delete('from');
