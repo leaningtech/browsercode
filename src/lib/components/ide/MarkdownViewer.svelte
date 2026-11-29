@@ -46,11 +46,17 @@
 	}
 
 	// A README comes from an arbitrary repo, so its HTML is sanitized before it reaches the page.
+	// DOMPurify's defaults keep CSS, which would restyle the whole app, and forms, which can post
+	// anywhere; GitHub strips both. `input` stays for task-list checkboxes.
 	$effect(() => {
 		const el = article;
 		if (!el) return;
 		const html = marked.parse(content, { async: false, gfm: true });
-		const fragment = DOMPurify.sanitize(html, { RETURN_DOM_FRAGMENT: true });
+		const fragment = DOMPurify.sanitize(html, {
+			RETURN_DOM_FRAGMENT: true,
+			FORBID_TAGS: ['style', 'form', 'button', 'select', 'textarea'],
+			FORBID_ATTR: ['style']
+		});
 
 		const seen: Record<string, number> = {};
 		for (const heading of fragment.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
