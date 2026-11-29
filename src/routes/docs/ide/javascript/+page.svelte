@@ -4,9 +4,8 @@
 </script>
 
 <p>
-	JavaScript projects run on BrowserPod, which gives each one a browser MicroVM: Node.js 22 with a
-	real shell, npm and pnpm, and a live preview. Start from a template, or clone a public GitHub
-	repo.
+	JavaScript projects run on BrowserPod, in a browser MicroVM with Node.js 22, a shell, npm, pnpm
+	and a live preview. You can start from a template or clone a public GitHub repo.
 </p>
 
 <h2>Templates</h2>
@@ -18,117 +17,114 @@
 	<a href="{resolve('/ide')}?framework=vue">Vue</a>, plus
 	<a href="{resolve('/ide')}?framework=nextjs">Next.js</a>,
 	<a href="{resolve('/ide')}?framework=nuxt">Nuxt</a> and
-	<a href="{resolve('/ide')}?framework=express">Express</a>. They are set up to run here already, so
-	there is nothing to configure before you start editing.
+	<a href="{resolve('/ide')}?framework=express">Express</a>. Templates are preconfigured for
+	BrowserCode, so you can start editing right away.
 </p>
 
 <div class="docs-note">
 	<p>
-		The React, Svelte and Vue templates are plain Vite starters, not Create React App or SvelteKit.
-		For one of those, clone a starter repo; BrowserCode will not quietly hand you a different
-		framework. Next.js and Nuxt have templates of their own.
+		The React, Svelte and Vue templates are plain Vite projects, not Create React App or SvelteKit.
+		To use one of those, clone a starter repo. Next.js and Nuxt have their own templates.
 	</p>
 </div>
 
 <h2>Cloning a repo</h2>
 
 <p>
-	Paste a GitHub URL into the box on <a href={resolve('/ide')}>the picker</a>. BrowserCode clones
-	it, works out whether the project uses npm or pnpm, installs, and runs its <code>dev</code>
-	script, or <code>start</code> if there is no <code>dev</code>. With neither it stops and says so
-	rather than guessing.
+	Paste a GitHub URL into the clone field on the <a href={resolve('/ide')}>JavaScript page</a>.
+	BrowserCode clones the repo, detects whether it uses npm or pnpm, installs dependencies and runs
+	the <code>dev</code> script. If there is no <code>dev</code> script it runs <code>start</code>,
+	and if neither exists it stops with an error.
 </p>
 <p>
-	You can also skip the form and link straight to a clone, which is how an "Open in BrowserCode"
-	link in a README works: the URL mirrors GitHub's own. See
-	<a href={resolve('/docs/linking')}>Linking to BrowserCode</a>, which also covers the one branch
-	name that cannot be used, anything with a slash in it like <code>release/1.0</code>.
+	You can also link directly to a clone, for example with an "Open in BrowserCode" link in a README.
+	The URL follows the structure of the GitHub URL. See
+	<a href={resolve('/docs/linking')}>Linking to BrowserCode</a>, which also covers branch names that
+	contain a slash, such as <code>release/1.0</code>.
 </p>
 
-<h2>The native binary problem</h2>
+<h2 id="native-binaries">Native binaries</h2>
 
 <p>
-	This is the thing most likely to stop a project working, so it is worth understanding rather than
-	reacting to. Your code runs as WebAssembly, not on x64 or arm64, so any npm package shipping a
-	prebuilt binary for a real CPU has nothing to execute. Most popular build tools do exactly that.
+	Your code runs on WebAssembly, not on x64 or arm64. npm packages that ship prebuilt binaries for a
+	specific CPU cannot run, and many popular build tools do.
 </p>
 <p>
-	The fix is an override pointing the package name at a WebAssembly build of the same thing.
-	BrowserCode applies the common ones when it clones a repo and prints each change in the Output
-	tab: esbuild and rollup are swapped for their Wasm builds, newer Vite and Nuxt get the Rolldown
-	Wasm binding, and Next.js has Turbopack turned off, since Turbopack is native-only.
+	The fix is an override that replaces the package with its WebAssembly build. BrowserCode applies
+	the common overrides when it clones a repo, and lists each change in the Output tab:
 </p>
+
+<ul>
+	<li><code>esbuild</code> and <code>rollup</code> are replaced with their Wasm builds.</li>
+	<li>Vite 8.2+ and Nuxt 4+ get the Rolldown Wasm binding.</li>
+	<li>Turbopack is turned off for Next.js, because it is native-only.</li>
+</ul>
 
 <div class="docs-note">
 	<p>
-		The one it cannot do for you is Next.js itself, which needs
-		<code>@next/swc-wasm-nodejs</code> added by hand, at exactly the version of
-		<code>next</code> the project uses.
+		BrowserCode does not add <code>@next/swc-wasm-nodejs</code> for Next.js. Add it yourself, at the
+		same version as <code>next</code>.
 	</p>
 </div>
 
+<p>If you add overrides yourself, put them where your package manager reads them:</p>
+
+<ul>
+	<li>npm reads <code>overrides</code> in <code>package.json</code>.</li>
+	<li>
+		pnpm reads <code>overrides</code> in <code>pnpm-workspace.yaml</code> and ignores the
+		<code>package.json</code> field.
+	</li>
+</ul>
+
+<p>If an override has no effect, check that it is in the right file.</p>
 <p>
-	If you add overrides yourself, where they go depends on the package manager, and getting it wrong
-	costs an afternoon. npm reads <code>overrides</code> in <code>package.json</code>; pnpm ignores
-	that field entirely and reads its own in <code>pnpm-workspace.yaml</code>. If an override seems to
-	do nothing, that is usually why.
-</p>
-<p>
-	Some native packages will not work here at all, <code>sharp</code> and <code>bcrypt</code> among them,
-	because they ship native binaries and BrowserCode has no WebAssembly build to swap in for them. Pure
-	JavaScript alternatives generally exist.
+	Some packages, such as <code>sharp</code> and <code>bcrypt</code>, have no WebAssembly build and
+	do not work in BrowserCode. Use a pure JavaScript alternative instead.
 </p>
 
-<h2>Seeing your app</h2>
+<h2>Previewing your app</h2>
 
 <p>
-	For a template, nothing: its dev server is already set up to be reachable, and the preview fills
-	in on its own once the server is up.
+	When a dev server starts listening on a port, the Preview pane shows it. This works whether the
+	server listens on <code>localhost</code> or <code>0.0.0.0</code>, so templates and cloned repos
+	need no changes.
 </p>
 <p>
-	A cloned repo runs exactly as its own <code>dev</code> script says, and that is the one place you
-	may have to change something. A dev server listening only on localhost cannot be reached from
-	outside the MicroVM, so the preview stays empty even though the terminal looks perfectly healthy.
-	If that happens, make the server listen on <code>0.0.0.0</code>: Vite takes
-	<code>--host 0.0.0.0</code>, and Express takes the host as a second argument to
-	<code>listen</code>.
-</p>
-<p>
-	After that it is automatic. Every port your project listens on gets its own preview URL, so an API
-	and a frontend give you two. The one thing to avoid is hardcoding
-	<code>http://localhost:3000</code> into client code, since that address exists inside the MicroVM but
-	not in the browser showing your app; use a relative path. From the terminal, localhost is fine, so you
-	can still curl your own server.
+	Every port your project listens on gets its own preview URL, so an API and a frontend get one
+	each. Do not hardcode <code>http://localhost:3000</code> in client code: that address exists
+	inside the MicroVM, not in the browser that displays your app. Use a relative path instead. In the
+	terminal, localhost works as usual, so you can <code>curl</code> your own server.
 </p>
 
-<h2>When something fails</h2>
+<h2>Troubleshooting</h2>
 
 <p>
-	Most failures are your project asking for something the MicroVM cannot provide, and you fix them
-	in the project:
+	Most failures come from the project needing something the MicroVM cannot provide. Fix these in the
+	project:
 </p>
 
 <ul>
 	<li>
-		An error naming a platform, like <code>@esbuild/linux-x64</code>, is the native binary problem
-		and wants an override.
+		An error that names a platform, such as <code>@esbuild/linux-x64</code>, means a native binary.
+		Add an override.
+	</li>
+	<li>An override with no effect is probably in the wrong file for your package manager.</li>
+	<li>
+		A frontend that loads but cannot reach its API is probably calling a hardcoded
+		<code>localhost</code> URL. Use a relative path.
 	</li>
 	<li>
-		An override that appears ignored usually means the project is on pnpm and it is in the wrong
-		file.
-	</li>
-	<li>A dev server that starts but never shows up is listening only on localhost.</li>
-	<li>
-		Anything that cannot resolve a hostname is the network allowlist, in the
+		An error resolving a hostname means the host is not on the network allowlist. See the
 		<a href={resolve('/docs')}>overview</a>.
 	</li>
 </ul>
 
 <p>
-	If none of those fit, it may well be ours rather than yours, and we would rather know:
+	If none of these apply,
 	<!-- The tracker is an external URL, so resolve() does not apply here. -->
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-	<a href={NEW_ISSUE_URL} target="_blank" rel="noopener noreferrer">open an issue</a> with the repo
-	you were booting. BrowserCode is open source, so you can also dig into the code or
-	<a href={resolve('/docs/self-hosting')}>run a modified copy yourself</a>.
+	<a href={NEW_ISSUE_URL} target="_blank" rel="noopener noreferrer">open an issue</a> and include
+	the repo you were booting. BrowserCode is open source, so you can also inspect the code or
+	<a href={resolve('/docs/self-hosting')}>run a modified copy</a>.
 </p>

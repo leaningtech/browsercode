@@ -69,7 +69,7 @@
 		<div class="flex flex-col items-center justify-center gap-2 px-4 py-7 text-center">
 			<Icon icon="mingcute:play-circle-line" width="26" height="26" class="text-bc-icon" />
 			<p class="max-w-sm text-[12.5px] text-bc-text-muted">
-				{note ?? 'Starts a real sandbox in this page, the same as it would in yours.'}
+				{note ?? 'Starts a sandbox in this page, as it would in yours.'}
 			</p>
 		</div>
 	{/if}

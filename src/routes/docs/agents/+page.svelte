@@ -3,92 +3,92 @@
 </script>
 
 <p>
-	BrowserCode runs unmodified coding CLIs inside a browser MicroVM. The agent gets a real shell, a
-	real filesystem and a real Node.js, but all of it is inside your browser tab: it cannot see your
-	machine, your files, or anything on the network beyond the hosts BrowserCode allows. That makes it
-	a reasonable way to try an agent you have not installed, or to let one work unsupervised on
-	something throwaway.
+	BrowserCode runs unmodified coding CLIs in a browser MicroVM. The agent has a shell, a filesystem
+	and Node.js, all inside your browser tab. It cannot access your machine, your files, or any host
+	outside BrowserCode's allowlist. You can use it to try an agent without installing it, or to let
+	one work unsupervised on a disposable project.
 </p>
+
+<p>Agents run in a terminal and are keyboard-driven. Click the terminal to focus it, then type.</p>
+
+<h2>Sandbox instructions</h2>
 
 <p>
-	What you get is a terminal, and it behaves like one: click into it and type. Clicking around with
-	the mouse will not do much, which catches people out on the first screen.
+	Each agent starts with an instructions file that describes the sandbox: native packages do not run
+	and which alternatives to use, how previews work, and which hosts are reachable. The files are in
+	the repository:
 </p>
 
-<h2>What the agent knows about the sandbox</h2>
-
-<p>
-	Each agent starts with an instructions file already in place, covering what it could not guess:
-	that native packages will not run and what to use instead, that servers must listen on
-	<code>0.0.0.0</code> to be reachable, and which hosts it can connect to. They live in the
-	repository, so you can read exactly what your agent was told:
-	<a
-		href="https://github.com/leaningtech/browsercode/blob/main/static/project/claude/CLAUDE.md"
-		target="_blank"
-		rel="noopener noreferrer">CLAUDE.md</a
-	>
-	for Claude Code,
-	<a
-		href="https://github.com/leaningtech/browsercode/blob/main/static/project/codex/AGENTS.md"
-		target="_blank"
-		rel="noopener noreferrer">AGENTS.md</a
-	>
-	for Codex CLI, and
-	<a
-		href="https://github.com/leaningtech/browsercode/blob/main/static/project/pi/AGENTS.md"
-		target="_blank"
-		rel="noopener noreferrer">AGENTS.md</a
-	> for Pi.
-</p>
+<ul>
+	<li>
+		<a
+			href="https://github.com/leaningtech/browsercode/blob/main/static/project/claude/CLAUDE.md"
+			target="_blank"
+			rel="noopener noreferrer">CLAUDE.md</a
+		> for Claude Code
+	</li>
+	<li>
+		<a
+			href="https://github.com/leaningtech/browsercode/blob/main/static/project/codex/AGENTS.md"
+			target="_blank"
+			rel="noopener noreferrer">AGENTS.md</a
+		> for Codex CLI
+	</li>
+	<li>
+		<a
+			href="https://github.com/leaningtech/browsercode/blob/main/static/project/pi/AGENTS.md"
+			target="_blank"
+			rel="noopener noreferrer">AGENTS.md</a
+		> for Pi
+	</li>
+</ul>
 
 <div class="docs-note">
 	<p>
-		An agent may try its usual approach before reading that file. If it reaches for a native package
-		or a host that is not allowed, telling it to read the instructions file is usually enough.
+		An agent may try its default approach before it reads the file. If it installs a native package
+		or contacts a host that is not allowed, ask it to read its instructions file.
 	</p>
 </div>
 
-<h2>One copy of each agent at a time</h2>
+<h2>One session per agent</h2>
 
 <p>
-	Two tabs of the same agent would be two sessions writing to one set of files, so the second one
-	offers to take the session over instead of starting its own: a dialog with a <strong
-		>Use here</strong
-	>
-	button, which closes the session in the first tab and loses anything unsaved there. Different agents
-	do not collide, so Claude Code in one tab and Codex CLI in another is fine.
+	Each agent can run in one tab at a time, because two sessions would write to the same files. If
+	you open the same agent in a second tab, a dialog offers to move the session there. Selecting
+	<strong>Use here</strong> closes the session in the first tab, and anything unsaved there is lost.
+</p>
+<p>
+	Different agents can run side by side, for example Claude Code in one tab and Codex CLI in
+	another.
 </p>
 
 <h2>Signing in</h2>
 
 <p>
-	Every agent expects to sign in on a normal machine, and a browser sandbox is not one, so each has
-	its own way around that. This is where people get stuck: read the page for the one you are using
-	first. <a href={resolve('/docs/agents/claude')}>Claude Code</a>,
-	<a href={resolve('/docs/agents/codex')}>Codex CLI</a>,
+	Each agent expects to sign in on a local machine, and each needs a different workaround in the
+	sandbox. Read the page for your agent before you start:
+	<a href={resolve('/docs/agents/claude')}>Claude Code</a>,
+	<a href={resolve('/docs/agents/codex')}>Codex CLI</a> or
 	<a href={resolve('/docs/agents/pi')}>Pi</a>.
 </p>
 
 <div class="docs-note">
 	<p>
-		Whatever you sign in with is stored in your browser, not on our servers, and anyone who can use
-		your browser profile can read it. Think twice on a shared computer.
+		Credentials are stored in your browser, not on our servers. Anyone with access to your browser
+		profile can read them, so avoid signing in on a shared computer.
 	</p>
 </div>
 
-<h2>Getting good results</h2>
+<h2>Running servers</h2>
 
 <p>
-	Two habits save most of the frustration, whichever agent you use. Ask it to start dev servers in
-	the background, because a server that never exits will otherwise block its turn until something
-	times out. And if a server starts but no preview appears, remind it to bind
-	<code>0.0.0.0</code>: the logs look fine either way, so an agent rarely works this out alone.
+	Ask the agent to start dev servers in the background. A server running in the foreground blocks
+	the agent's turn until it times out.
 </p>
 
-<h2>Keeping what the agent builds</h2>
+<h2>Saving the agent's work</h2>
 
 <p>
-	Its work lives in the browser's storage until you take it out: download the project as a zip, or
-	use Share to put it in a link. Clearing site data removes the MicroVM and everything in it,
-	sign-in included.
+	The agent's work is stored in your browser. To keep it, download the project as a zip or use Share
+	to save it as a link. Clearing site data deletes the MicroVM, its files and your sign-in.
 </p>

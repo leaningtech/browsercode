@@ -17,6 +17,7 @@ export type DocsPath =
 	| '/docs/agents/pi'
 	| '/docs/linking'
 	| '/docs/embedding'
+	| '/docs/reference'
 	| '/docs/self-hosting'
 	| '/docs/licensing'
 	| '/privacy';
@@ -37,66 +38,71 @@ export const docsNav: DocsEntry[] = [
 	{
 		path: '/docs',
 		label: 'Overview',
-		description: 'What BrowserCode is, and the two runtimes underneath it.'
+		description: 'What BrowserCode is, the runtimes it uses, and what they support.'
 	},
 	{
 		path: '/docs/ide',
 		label: 'The IDE playground',
-		description: 'Templates, GitHub clones, and what each pane does.',
+		description: 'Start from a template, an example or a GitHub repo, and use the IDE panes.',
 		children: [
 			{
 				path: '/docs/ide/javascript',
 				label: 'Running JavaScript projects',
-				description: 'Templates, package managers, overrides, and getting a preview on screen.'
+				description: 'Templates, repo cloning, native dependency overrides and previews.'
 			},
 			{
 				path: '/docs/ide/java',
 				label: 'Running Java projects',
-				description: 'Compiling and running Java on CheerpJ, and sharing a project by link.'
+				description: 'Compile and run Java on CheerpJ, choose a Java version and share projects.'
 			}
 		]
 	},
 	{
 		path: '/docs/agents',
 		label: 'Running coding agents',
-		description: 'Run an unmodified coding CLI in a sandbox, with no access to your machine.',
+		description: 'Run unmodified coding CLIs in a browser sandbox with no access to your machine.',
 		children: [
 			{
 				path: '/docs/agents/claude',
 				label: 'Claude Code',
-				description: 'Signing in to Claude Code with a code instead of a redirect.'
+				description: 'Sign in to Claude Code with a code instead of a localhost redirect.'
 			},
 			{
 				path: '/docs/agents/codex',
 				label: 'Codex CLI',
-				description: 'Running Codex CLI with an OpenAI API key kept in your browser.'
+				description: 'Run Codex CLI with an OpenAI API key stored in your browser.'
 			},
 			{
 				path: '/docs/agents/pi',
 				label: 'Pi',
-				description: 'Installing Pi, and signing in to a provider through /login.'
+				description: 'Install Pi and sign in to a provider with /login.'
 			}
 		]
 	},
 	{
 		path: '/docs/linking',
 		label: 'Linking to BrowserCode',
-		description: 'Send someone straight to a project with a URL, from a README or anywhere else.'
+		description: 'Open a template, repo, example or agent from a URL, in a README or anywhere else.'
 	},
 	{
 		path: '/docs/embedding',
 		label: 'Embedding BrowserCode',
-		description: 'Put a runnable example in your own page, and the headers it needs.'
+		description: 'Add a runnable example to your own page, and set the headers it needs.'
+	},
+	{
+		path: '/docs/reference',
+		label: 'Reference',
+		description: 'Every BrowserCode URL, parameter and accepted value.'
 	},
 	{
 		path: '/docs/self-hosting',
-		label: 'Making it your own',
-		description: 'Clone BrowserCode, run it locally, change it and deploy your own copy.'
+		label: 'Self-hosting',
+		description: 'Clone BrowserCode, run it locally, customize it and deploy your own copy.'
 	},
 	{
 		path: '/docs/licensing',
 		label: 'Licensing',
-		description: 'How BrowserCode is licensed, and where BrowserPod and CheerpJ differ.'
+		description: 'The BrowserCode license, usage limits, and the terms for BrowserPod and CheerpJ.'
 	},
 	{
 		path: '/privacy',

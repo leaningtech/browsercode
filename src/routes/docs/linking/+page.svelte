@@ -3,12 +3,12 @@
 </script>
 
 <p>
-	A link is the lightest way to put BrowserCode in front of someone. It needs nothing from the page
-	it sits on, so it works where an iframe cannot: a GitHub README, a chat message, a changelog,
-	documentation on a site you do not control. No headers, no API key, nothing to configure.
+	A link is the simplest way to send someone to BrowserCode. It works anywhere you can paste a URL,
+	including places where an iframe cannot be used: a GitHub README, a chat message, a changelog, or
+	documentation on a site you do not control. Links need no headers, API key or configuration.
 </p>
 <p>
-	If you want BrowserCode running inside your own page instead, that is
+	To run BrowserCode inside your own page, see
 	<a href={resolve('/docs/embedding')}>Embedding BrowserCode</a>.
 </p>
 
@@ -16,26 +16,27 @@
 
 <ul>
 	<li>
-		A template, ready to edit:
-		<a href="{resolve('/ide')}?framework=vite">browsercode.io/ide?framework=vite</a>
+		A template: <a href="{resolve('/ide')}?framework=vite">browsercode.io/ide?framework=vite</a>
 	</li>
-	<li>A public GitHub repo, cloned and booted. See below.</li>
+	<li>
+		A public GitHub repo, which is cloned and booted. See <a href="#linking-to-a-repo">below</a>.
+	</li>
 	<li>
 		A Java example: <a href="{resolve('/java')}?example=swing">browsercode.io/java?example=swing</a>
 	</li>
 	<li>
-		A coding agent: <a href={resolve('/agents/claude')}>browsercode.io/agents/claude</a>, though
-		whoever opens it will have to sign in before it is useful
+		A coding agent: <a href={resolve('/agents/claude')}>browsercode.io/agents/claude</a>. The person
+		who opens the link has to sign in before using the agent.
 	</li>
 	<li>
-		A project you built and shared, which travels inside the link itself. Press Share in the
-		playground and send what it copies.
+		A project you shared. Select <strong>Share</strong> in the playground and send the link it copies.
+		The project is encoded in the link.
 	</li>
 </ul>
 
-<h2>Linking to a repo</h2>
+<h2 id="linking-to-a-repo">Linking to a repo</h2>
 
-<p>The URL mirrors GitHub's own, so most of the time you can derive one from the other:</p>
+<p>BrowserCode repo URLs follow the same structure as GitHub URLs:</p>
 
 <pre><code
 		>https://github.com/leaningtech/browsercode/tree/main/static
@@ -43,52 +44,44 @@ https://browsercode.io/ide/github/leaningtech/browsercode/tree/main/static</code
 	></pre>
 
 <p>
-	Swap <code>github.com</code> for <code>browsercode.io/ide/github</code> and the rest of the path carries
-	over unchanged, including a folder deeper in the repo. BrowserCode clones it, installs, and starts the
-	project's dev script.
+	Replace <code>github.com</code> with <code>browsercode.io/ide/github</code>. The rest of the path
+	stays the same, including a subdirectory. BrowserCode clones the repo, installs dependencies and
+	runs the project's dev script.
 </p>
 
 <div class="docs-note">
 	<p>
-		That swap only works on a GitHub URL that already names a branch, tag or commit, which is what
-		you get from GitHub's own branch dropdown. A link to a bare repo has no
-		<code>/tree/&lt;ref&gt;/</code> in it, and BrowserCode needs one, so add the branch yourself:
-		<code>/tree/main/</code>.
+		The URL must include a branch, tag or commit, as in <code>/tree/main/</code>. URLs copied after
+		selecting a branch on GitHub include one. If you start from a repo's home page URL, add
+		<code>/tree/&lt;branch&gt;/</code> yourself.
 	</p>
 </div>
 
-<h2>Links you publish and then forget about</h2>
-
-<p>
-	A link in a README outlives the afternoon you wrote it, so it is worth knowing what BrowserCode
-	promises about these URLs.
-</p>
+<h2>Link stability</h2>
 
 <ul>
-	<li>They are stable. The shapes above are not going to be rearranged under you.</li>
+	<li>These URL formats are stable.</li>
 	<li>
-		A template or Java example name BrowserCode cannot resolve lands on the picker and says what it
-		rejected, rather than booting a different one, and a malformed repo link shows an error. Agent
-		links are the exception: an agent id BrowserCode does not know opens Claude Code.
+		An unknown template or Java example name opens the picker with a message that names the rejected
+		value. A malformed repo link shows an error. An unknown agent id opens Claude Code.
 	</li>
 	<li>
-		Pin a tag or a commit rather than a branch if you want the reader to see what you saw. A branch
-		keeps moving.
+		To make sure readers see the same code you did, link to a tag or commit instead of a branch.
 	</li>
 	<li>
-		A ref with a slash in it, like <code>release/1.0</code>, cannot be used. Use a tag or a commit
-		SHA for those branches.
+		Branch names that contain a slash, such as <code>release/1.0</code>, are not supported. Use a
+		tag or commit SHA instead.
 	</li>
 </ul>
 
-<h2>Putting one in a README</h2>
+<h2>Adding a link to a README</h2>
 
-<p>Nothing special, just a link:</p>
+<p>In Markdown:</p>
 
 <pre><code>[Open in BrowserCode](https://browsercode.io/ide/github/you/your-repo/tree/main/)</code
 	></pre>
 
-<p>Or as HTML, for a page rather than a README:</p>
+<p>In HTML:</p>
 
 <pre><code
 		>&lt;a href="https://browsercode.io/ide/github/you/your-repo/tree/main/"&gt;
@@ -96,15 +89,13 @@ https://browsercode.io/ide/github/leaningtech/browsercode/tree/main/static</code
 &lt;/a&gt;</code
 	></pre>
 
-<p>
-	If you would rather have a button than a text link, wrap an image in that same link. There is no
-	official badge to point you at yet, so the image is yours to choose.
-</p>
+<p>To show a button, wrap an image in the same link. There is no official badge yet.</p>
 
-<h2>The full grammar</h2>
+<h2>URL reference</h2>
 
 <p>
-	Every URL BrowserCode answers to, with each parameter and the ids they accept, is listed in
+	For every URL format, parameter and accepted value, see
+	<a href={resolve('/docs/reference')}>Reference</a>. To have an AI assistant generate links for
+	you, give it
 	<a href="https://browsercode.io/llms.txt" target="_blank" rel="noopener noreferrer">llms.txt</a>.
-	It is worth handing to an AI assistant that is writing links for you.
 </p>

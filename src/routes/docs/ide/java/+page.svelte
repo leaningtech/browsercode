@@ -3,90 +3,106 @@
 </script>
 
 <p>
-	Java does not run on BrowserPod like everything else here. It is compiled and run by
-	<a href="https://cheerpj.com" target="_blank" rel="noopener noreferrer">CheerpJ</a>, a JVM that
-	runs in the browser, which has one happy consequence: Java projects need none of the modern
-	browser features the rest of BrowserCode depends on. They work on phones, on iPads, and in
-	browsers where a Node.js project would refuse to start.
+	Java projects run on
+	<a href="https://cheerpj.com" target="_blank" rel="noopener noreferrer">CheerpJ</a>, a JVM for the
+	browser, instead of BrowserPod. CheerpJ does not need the browser features that BrowserPod
+	requires, so Java projects work on phones, iPads and browsers that cannot run Node.js projects.
 </p>
 <p>
-	Start from the <a href={resolve('/java')}>Java playground</a>, which groups its examples under
-	four headings: <strong>Basics</strong>, from a plain
-	<a href="{resolve('/java')}?example=helloworld">Hello World</a> to programs that read console
-	input; <strong>Graphics</strong>, with Swing and AWT programs such as the
-	<a href="{resolve('/java')}?example=swing">Swing example</a> and the Game of Life;
-	<strong>Algorithms</strong>, such as animated sorting and maze search; and
-	<strong>Language features</strong>, such as reflection and annotations. The same examples are in
-	the sidebar, under the IDE entry.
+	Start from the <a href={resolve('/java')}>Java playground</a>. Its examples are grouped under four
+	headings:
 </p>
+
+<ul>
+	<li>
+		<strong>Basics</strong>: from <a href="{resolve('/java')}?example=helloworld">Hello World</a> to programs
+		that read console input.
+	</li>
+	<li>
+		<strong>Graphics</strong>: Swing and AWT programs, such as the
+		<a href="{resolve('/java')}?example=swing">Swing example</a> and the Game of Life.
+	</li>
+	<li><strong>Algorithms</strong>: for example, animated sorting and maze search.</li>
+	<li><strong>Language features</strong>: for example, reflection and annotations.</li>
+</ul>
+
+<p>The same examples are listed in the sidebar, under the IDE entry.</p>
 
 <h2>Choosing a Java version</h2>
 
 <p>
-	The header switches between Java 8, 11, 17, 21 and 25, and the examples start on 25. Every example
-	runs on all five, but a few use newer syntax and come in a classic version too: Hello World uses
-	syntax that only exists in Java 25, and Shapes needs Java 21. If you have not edited anything yet,
-	switching to an older version swaps in the classic one. Once you have made an edit your code is
-	left alone, so a version switch after that is yours to deal with.
+	Use the header to switch between Java 8, 11, 17, 21 and 25. Examples start on Java 25. All
+	examples run on every version, but two use newer syntax and have a classic variant: Hello World,
+	which uses Java 25 syntax, and Shapes, which needs Java 21.
+</p>
+<p>
+	If you have not edited the example, switching to an older version loads the classic variant. Once
+	you edit the code, switching version leaves it unchanged.
 </p>
 
 <h2>Running your code</h2>
 
 <p>
-	Run compiles every <code>.java</code> file in the project and then starts it. Compiler errors and warnings
-	appear in the editor on the line and column they refer to, and stay until the next build.
+	<strong>Run</strong> compiles every <code>.java</code> file in the project and starts the program. Compiler
+	errors and warnings are shown in the editor at the line and column they refer to, until the next build.
 </p>
 <p>
-	If exactly one class has a <code>main</code> method, that is the one that runs. If several do, a picker
-	appears next to Run so you can say which, and that choice is remembered in a shared link.
+	If one class has a <code>main</code> method, that class runs. If several do, a selector appears
+	next to <strong>Run</strong> so you can choose one. The choice is saved in shared links.
 </p>
 
-<h2>Console and windows</h2>
+<h3>How code is compiled</h3>
 
 <p>
-	The Output tab is a working terminal, running client side like everything else here. Typing into
-	it feeds <code>System.in</code>, so programs that read input behave normally, and Ctrl+D ends the
-	stream.
+	BrowserCode compiles your code with <code>javac</code>, the standard compiler from OpenJDK. It
+	runs in your browser on CheerpJ, like your program, and uses the same Java version you selected.
+	No code is sent to a server. <code>javac</code> runs with <code>-Xlint</code>, which enables all
+	recommended warnings.
+</p>
+
+<h2>Console and Display</h2>
+
+<p>
+	The Output tab is a terminal. Input you type goes to <code>System.in</code>, and
+	<kbd>Ctrl+D</kbd> closes the stream.
 </p>
 <p>
-	Where other projects show a web preview, a Java project shows a Display, which is where AWT and
-	Swing windows draw. It stays empty until your program opens a window, and clears on each run.
+	Java projects show a Display instead of a web preview. AWT and Swing windows are drawn there. The
+	Display is empty until your program opens a window, and it is cleared on each run.
 </p>
 
 <div class="docs-note">
 	<p>
-		There is no shell for Java projects yet, and no package manager, so the standard library is what
-		you have for now. Dependency support is on the way.
+		Java projects have no shell and no package manager yet, so only the standard library is
+		available. Dependency support is planned.
 	</p>
 </div>
 
 <h2>Sharing a project</h2>
 
 <p>
-	Share puts the entire project into a link: the files, the Java version and the chosen main class,
-	all compressed into the URL itself. No server stores anything, so the link keeps working as long
-	as the recipient can open browsercode.io.
+	<strong>Share</strong> encodes the project in a link, including the files, the Java version and the
+	selected main class. Nothing is stored on a server, so the link works as long as browsercode.io is reachable.
 </p>
 
 <div class="docs-note">
 	<p>
-		Because the project travels inside the URL, a big project makes a very long link. If one stops
-		working when pasted somewhere, it has probably hit that tool's URL length limit.
+		Large projects produce long links. If a link stops working after you paste it somewhere, it has
+		probably exceeded that tool's URL length limit.
 	</p>
 </div>
 
 <p>
-	To point at one of the stock examples rather than your own code, or to put a link in a README, see <a
-		href={resolve('/docs/linking')}>Linking to BrowserCode</a
+	To link to a built-in example or add a link to a README, see <a href={resolve('/docs/linking')}
+		>Linking to BrowserCode</a
 	>.
 </p>
 
 <h2>One Java project at a time</h2>
 
 <p>
-	Java tabs share a single storage area, so a second one offers to take the session over rather than
-	starting its own, and accepting closes it in the first tab. Browsers keep sites apart, so Java
-	embeds on different sites never conflict. Embeds are covered in <a
-		href={resolve('/docs/embedding')}>Embedding BrowserCode</a
-	>.
+	All Java tabs on a site share one storage area. If you open a second Java tab, it offers to take
+	over the session, which closes it in the first tab. Java embeds on different sites do not
+	conflict, because browsers keep each site's storage separate. See
+	<a href={resolve('/docs/embedding')}>Embedding BrowserCode</a>.
 </p>

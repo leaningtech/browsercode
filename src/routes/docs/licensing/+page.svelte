@@ -3,71 +3,87 @@
 </script>
 
 <p>
-	Three things are stacked here and they are not licensed alike: the BrowserCode application, the
-	BrowserPod sandbox that runs Node.js projects and agents, and the CheerpJ JVM that runs Java.
-	Which one you are relying on decides which terms apply.
+	BrowserCode is open source and free to use, link to and embed. This page covers the BrowserCode
+	license, the usage terms for browsercode.io, and what applies to BrowserPod and CheerpJ, the
+	runtimes BrowserCode is built on.
 </p>
 
-<h2>BrowserCode itself</h2>
+<h2>BrowserCode license</h2>
 
 <p>
-	The application, meaning this site, the playground, the embeddable view and the templates, is open
-	source under the <strong>Apache License 2.0</strong>. The text is in
+	BrowserCode is licensed under the <strong>Apache License 2.0</strong>. This covers the
+	application, the embed view and the templates. You can use, modify and redistribute it, including
+	commercially, under the terms in
 	<a
 		href="https://github.com/leaningtech/browsercode/blob/main/LICENSE.txt"
 		target="_blank"
 		rel="noopener noreferrer">LICENSE.txt</a
 	>.
 </p>
+
+<h2>Usage and limits</h2>
+
+<p>These terms apply to browsercode.io, its links and its embeds:</p>
+
+<ul>
+	<li>
+		<strong>Unlimited usage.</strong> There is no metering, rate limiting or performance degradation of
+		any kind, at any volume, and none is planned.
+	</li>
+	<li>
+		<strong>Stable URLs.</strong> BrowserCode URLs are meant to keep working. URL formats stay backward
+		compatible, so a link or embed you publish today keeps opening the same project.
+	</li>
+	<li>
+		<strong>No restrictions on where you use them.</strong> You can add BrowserCode links and embeds to
+		any site, documentation portal or app, commercial or not, without asking for permission.
+	</li>
+</ul>
+
 <p>
-	So you can clone it, run your own copy, change it and ship your changes on those terms. Running
-	your own copy against BrowserPod needs your own API key, since the hosted site runs on ours;
-	<a href={resolve('/docs/self-hosting')}>Making it your own</a> walks through it.
+	For the URL formats covered by this commitment, see
+	<a href={resolve('/docs/reference')}>Reference</a>.
+</p>
+
+<h2>Self-hosting</h2>
+
+<p>
+	A copy of BrowserCode you host yourself runs BrowserPod without a key. To use networking, which
+	previews, repo cloning and agents depend on, you need your own
+	<a
+		href="https://browserpod.io/docs/understanding-browserpod/networking?utm_source=browsercode&utm_medium=referral&utm_content=docs-licensing"
+		target="_blank"
+		rel="noopener noreferrer">BrowserPod Edge</a
+	>
+	API key, because browsercode.io's key only works on browsercode.io. Without one, your copy runs in keyless
+	mode, with those features unavailable. See
+	<a href={resolve('/docs/self-hosting')}>Self-hosting</a>.
 </p>
 
 <h2>BrowserPod and CheerpJ</h2>
 
 <p>
+	BrowserPod and CheerpJ are Leaning Technologies products with their own licenses. A self-hosted
+	copy of BrowserCode loads both runtimes from the Leaning Technologies CDNs. Their standard
+	community licenses do not allow you to self-host or vendor the runtimes, that is, to serve them
+	from your own servers or include them in your build.
+</p>
+<p>
+	For other uses, see the
 	<a
-		href="https://browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=docs-licensing"
+		href="https://browserpod.io/docs/more/licensing?utm_source=browsercode&utm_medium=referral&utm_content=docs-licensing"
 		target="_blank"
-		rel="noopener noreferrer">BrowserPod</a
+		rel="noopener noreferrer">BrowserPod licensing</a
 	>
 	and
-	<a href="https://cheerpj.com" target="_blank" rel="noopener noreferrer">CheerpJ</a> are Leaning Technologies
-	products and are not covered by that Apache licence. Each has its own terms, and the grant on the BrowserCode
-	repository does not extend to either.
-</p>
-<p>
-	If you are planning to build on one of them rather than just trying BrowserCode, read the terms on
-	its own site first, and ask Leaning Technologies directly about anything commercial rather than
-	inferring an answer from this page.
+	<a href="https://cheerpj.com/licensing/" target="_blank" rel="noopener noreferrer"
+		>CheerpJ licensing</a
+	> pages.
 </p>
 
-<h2>What you write</h2>
+<h2>Your code</h2>
 
 <p>
-	Yours. BrowserCode claims nothing over what you write, run or generate, and none of it is stored
-	on our servers; it sits in your browser until you export it. The
-	<a href={resolve('/privacy')}>Privacy Policy</a> covers the limited usage data we do see, which does
-	not include your code.
+	You own what you write, run or generate in BrowserCode. Your code stays in your browser and is not
+	stored on our servers. See the <a href={resolve('/privacy')}>Privacy Policy</a>.
 </p>
-<p>
-	Anything an AI agent produces falls under that provider's terms, since the agent running in your
-	browser sends its requests to the provider you signed in to, not to us.
-</p>
-
-<h2>Dependencies</h2>
-
-<p>
-	Packages you install come from the npm registry under their own licences, exactly as they would on
-	your own machine, and the same goes for a repo you clone. The WebAssembly replacements BrowserCode
-	substitutes for native packages are separate packages with their own licences too.
-</p>
-
-<div class="docs-note">
-	<p>
-		This page is orientation, not legal advice. Where it and an actual licence disagree, the licence
-		is what counts.
-	</p>
-</div>

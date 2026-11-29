@@ -4,12 +4,12 @@
 </script>
 
 <p>
-	BrowserCode is a development environment that runs inside a browser tab: an editor, a terminal,
-	npm, git and a live preview. Nothing installs on your machine, there is no server, and your code
-	never leaves your browser.
+	BrowserCode is a development environment that runs in a browser tab. It includes an editor, a
+	terminal, npm, git and a live preview. Nothing is installed on your machine, no server runs your
+	code, and your files stay in your browser.
 </p>
 
-<h2>Two runtimes, and why it matters</h2>
+<h2>Runtimes</h2>
 
 <p>
 	Node.js projects, GitHub clones and coding agents run on
@@ -17,73 +17,101 @@
 		href="https://browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=docs-overview"
 		target="_blank"
 		rel="noopener noreferrer">BrowserPod</a
-	>, which gives each one a browser MicroVM: a Linux-like virtual machine compiled to WebAssembly,
-	running entirely in the tab. Java is the exception and runs on
-	<a href="https://cheerpj.com" target="_blank" rel="noopener noreferrer">CheerpJ</a>, a JVM in the
+	>. BrowserPod runs each project in a browser MicroVM: a Linux-like virtual machine compiled to
+	WebAssembly that runs entirely in the tab. Java projects run on
+	<a href="https://cheerpj.com" target="_blank" rel="noopener noreferrer">CheerpJ</a>, a JVM for the
 	browser.
 </p>
+<p>The runtime determines where a project can run:</p>
+
+<ul>
+	<li>
+		BrowserPod requires Chrome or Edge 137+, Firefox 153+ or Safari 27+. It does not run on iOS or
+		iPadOS yet.
+	</li>
+	<li>
+		CheerpJ has no such requirements. Java projects run on phones and older browsers, and Java
+		embeds work on pages that cannot send cross-origin isolation headers.
+	</li>
+</ul>
+
+<h2>What's included</h2>
+
 <p>
-	That decides what works where. BrowserPod needs a recent browser (Chrome or Edge 137+, Firefox
-	153+, Safari 27+) and does not run on iOS or iPadOS yet. CheerpJ needs none of that, so Java works
-	on phones and older browsers, and a Java embed runs on pages where nothing else would.
+	Node.js 22 with npm and pnpm, a POSIX filesystem, and common command line tools, including git,
+	curl, ripgrep and fd.
 </p>
 
-<h2>What you get</h2>
-
-<p>
-	Node.js 22 with npm and pnpm, a POSIX filesystem, and the usual command line tools including git,
-	curl, ripgrep and fd. There is a <code>python3</code>, but with its standard library only: no
-	<code>pip</code>, and PyPI is unreachable for now. Rust programs run if you bring them already
-	built, since no toolchain ships yet.
-</p>
+<ul>
+	<li>
+		<code>python3</code> is available with its standard library only. <code>pip</code> is not installed
+		and PyPI is not reachable.
+	</li>
+	<li>Rust programs run, but no Rust toolchain is included. Build them outside BrowserCode.</li>
+</ul>
 
 <div class="docs-note">
 	<p>
-		<strong>Native binaries do not run.</strong> A MicroVM executes WebAssembly, so an npm package
-		shipping a prebuilt binary for a real CPU will fail. It is the most common thing to go wrong,
-		and <a href={resolve('/docs/ide/javascript')}>Running JavaScript projects</a> explains the way around
-		it.
+		<strong>Native binaries do not run.</strong> BrowserPod executes WebAssembly, so npm packages
+		that ship prebuilt binaries for x64 or arm64 fail. This is the most common cause of failed
+		projects. For workarounds, see
+		<a href="{resolve('/docs/ide/javascript')}#native-binaries"
+			>Running JavaScript projects with native binaries</a
+		>.
 	</p>
 </div>
 
-<h2>What it can reach</h2>
+<h2>Networking</h2>
 
 <p>
-	Not the whole internet. A pod reaches the npm registry, GitHub and the major AI provider APIs;
-	anything else fails to resolve, which is usually the answer when a download will not work.
+	Outbound connections can only reach an allowlist of hosts: the npm registry, GitHub and the major
+	AI provider APIs. Requests to any other host fail to resolve.
 </p>
 <p>
-	Incoming traffic works through portals: when your app listens on a port, BrowserCode gives it a
-	URL and shows it in the preview pane.
+	When your app listens on a port, BrowserPod creates a
+	<a
+		href="https://browserpod.io/docs/understanding-browserpod/portals?utm_source=browsercode&utm_medium=referral&utm_content=docs-overview"
+		target="_blank"
+		rel="noopener noreferrer">Portal</a
+	>: a URL that forwards requests to the server running in your tab. BrowserCode shows that URL in
+	the Preview pane.
 </p>
 
-<h2>Where your work lives</h2>
+<h2>Storage</h2>
 
 <p>
-	In the browser's own storage. Nobody else can reach it, and clearing site data for browsercode.io
-	deletes it, so take anything worth keeping out of the browser: the Files pane downloads the
-	project as a zip, and Share puts the whole thing into a link you can reopen or send to someone.
+	Projects are stored in your browser and are not uploaded anywhere. Clearing site data for
+	browsercode.io deletes them. To keep a project, download it as a zip from the Files pane, or use
+	Share to save it as a link.
 </p>
 
-<h2>When something goes wrong</h2>
+<h2>Troubleshooting</h2>
+
+<p>Most failures fall into one of two groups:</p>
+
+<ul>
+	<li>
+		The project needs something a MicroVM cannot provide, usually a package with a native binary.
+		Fix these in the project.
+	</li>
+	<li>
+		A bug in BrowserCode. Please
+		<!-- The tracker is an external URL, so resolve() does not apply here. -->
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+		<a href={NEW_ISSUE_URL} target="_blank" rel="noopener noreferrer">open an issue</a>.
+	</li>
+</ul>
 
 <p>
-	Two different things can be at fault, and it is worth knowing which you are looking at. Some
-	failures are your project asking for something a MicroVM cannot give it, usually a package with a
-	native binary, and those are fixed in the project itself. Others are BrowserCode's problem, and we
-	would rather hear about them:
-	<!-- The tracker is an external URL, so resolve() does not apply here. -->
-	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-	<a href={NEW_ISSUE_URL} target="_blank" rel="noopener noreferrer">open an issue</a>. BrowserCode
-	is open source, so you can also read the code, or
+	BrowserCode is open source, so you can also read the code or
 	<a href={resolve('/docs/self-hosting')}>run your own copy</a>.
 </p>
 
-<h2>Looking something up</h2>
+<h2>For AI agents</h2>
 
 <p>
-	These pages cover how BrowserCode works and how to get going. For the exhaustive reference, with
-	every URL, template id and embed parameter, see
-	<a href="https://browsercode.io/llms.txt" target="_blank" rel="noopener noreferrer">llms.txt</a>,
-	which is also the page to hand an AI assistant.
+	<a href="https://browsercode.io/llms.txt" target="_blank" rel="noopener noreferrer">llms.txt</a>
+	describes BrowserCode for AI agents and assistants: what it can run, its URL formats and its limits.
+	Give it to an agent that generates BrowserCode links or embeds. For the same information in these docs,
+	see <a href={resolve('/docs/reference')}>Reference</a>.
 </p>

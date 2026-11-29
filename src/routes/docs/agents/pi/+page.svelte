@@ -1,35 +1,35 @@
 <p>
-	Pi installs from the npm registry the first time you open it, so the first launch takes a little
-	longer than the ones after it.
+	Pi is installed from the npm registry the first time you open it, so the first launch takes longer
+	than later ones.
 </p>
 
 <h2>Signing in</h2>
 
 <p>
-	Pi signs in through its own <code>/login</code>, and works with Anthropic, OpenAI, Gemini or
-	OpenRouter. An API key works for any of them.
+	Pi signs in with its <code>/login</code> command and supports Anthropic, OpenAI, Gemini and OpenRouter.
+	You can also use an API key for any of them.
 </p>
 
 <div class="docs-note">
 	<p>
-		For an Anthropic account sign-in, pick <strong>Copy code login (headless)</strong> rather than
-		<strong>Browser login (default)</strong>. The browser one redirects to a local address on the
-		machine running Pi, which here is the MicroVM in your tab, so your browser cannot complete it.
-		BrowserCode shows this as a tip when Pi starts, because it catches almost everyone.
+		To sign in with an Anthropic account, select <strong>Copy code login (headless)</strong>, not
+		<strong>Browser login (default)</strong>. Browser login redirects to a localhost address on the
+		machine running Pi, which is the MicroVM in your tab, so your browser cannot complete it.
+		BrowserCode shows a tip about this when Pi starts.
 	</p>
 </div>
 
 <h2>Other providers</h2>
 
 <p>
-	Only those four are reachable from the sandbox today. If <code>/login</code> or a model call to a different
-	provider fails to resolve, that is the allowlist rather than anything wrong with your key, and the fix
-	is to pick one of the four until it is extended.
+	Only these four providers are reachable from the sandbox. If <code>/login</code> or a model request
+	to another provider fails to resolve, the provider's host is not on the allowlist, and your key is not
+	the cause. Use one of the four supported providers.
 </p>
 
 <h2>Updates</h2>
 
 <p>
-	Pi's version is pinned here, and <code>pi update</code> cannot replace a copy it did not install, so
-	its update check is switched off rather than left to offer something it cannot do.
+	BrowserCode pins Pi to a specific version. <code>pi update</code> cannot replace a copy it did not install,
+	so Pi's update check is turned off.
 </p>

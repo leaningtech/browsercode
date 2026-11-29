@@ -3,20 +3,20 @@
 </script>
 
 <p>
-	The playground has a page per language: <a href={resolve('/ide')}>JavaScript</a>, with a box for
-	pasting a GitHub repo URL, and <a href={resolve('/java')}>Java</a>. A switcher at the top of each
-	moves between the two. Pick a starting point and it boots: installs dependencies, starts the dev
-	server and shows the result, with the commands it ran visible in the terminal so nothing is hidden
-	from you.
+	The playground has one page per language: <a href={resolve('/ide')}>JavaScript</a>, which also has
+	a field for cloning a GitHub repo, and <a href={resolve('/java')}>Java</a>. Use the switcher at
+	the top of either page to move between them. When you pick a starting point, BrowserCode installs
+	dependencies, starts the dev server and shows the result. The commands it runs are listed in the
+	terminal's Output tab.
 </p>
 <p>
-	The two languages work differently underneath, so each has its own page:
+	The two languages use different runtimes, so each has its own page:
 	<a href={resolve('/docs/ide/javascript')}>Running JavaScript projects</a> and
-	<a href={resolve('/docs/ide/java')}>Running Java projects</a>, with more coming for Rust and
-	Python.
+	<a href={resolve('/docs/ide/java')}>Running Java projects</a>. Support for Rust and Python is
+	planned.
 </p>
 
-<h2>Where to start</h2>
+<h2>Starting a project</h2>
 
 <ul>
 	<li>
@@ -29,65 +29,63 @@
 		<a href="{resolve('/ide')}?framework=express">Express</a>.
 	</li>
 	<li>
-		A <a href={resolve('/java')}>Java example</a>, from a plain
-		<a href="{resolve('/java')}?example=helloworld">Hello World</a> to Swing programs like the
-		<a href="{resolve('/java')}?example=mandelbrot">Mandelbrot</a> explorer, algorithm demos and language
-		features such as records and streams.
+		A <a href={resolve('/java')}>Java example</a>, from
+		<a href="{resolve('/java')}?example=helloworld">Hello World</a> to Swing programs such as the
+		<a href="{resolve('/java')}?example=mandelbrot">Mandelbrot</a> explorer, algorithm demos and examples
+		of records and streams.
 	</li>
 	<li>
-		A <a href={resolve('/ide')}>public GitHub repo</a>, by pasting its URL into the clone box on the
-		JavaScript page, or from <strong>Clone from GitHub</strong> under the IDE entry in the sidebar.
+		A <a href={resolve('/ide')}>public GitHub repo</a>. Paste its URL into the clone field on the
+		JavaScript page, or select <strong>Clone from GitHub</strong> under the IDE entry in the sidebar.
 	</li>
 </ul>
 
-<h2>Finding your way around</h2>
+<h2>Panes</h2>
 
 <ul>
-	<li><strong>Files</strong> and <strong>Search</strong> work the way you would expect.</li>
+	<li><strong>Files</strong> and <strong>Search</strong> browse and search the project.</li>
 	<li>
-		<strong>Editor</strong> is Monaco, the editor from VS Code, with a few themes in the settings menu.
-		Your edits save as you type.
+		<strong>Editor</strong> is Monaco, the editor used in VS Code. Themes are in the settings menu. Edits
+		are saved as you type.
 	</li>
 	<li>
-		<strong>Terminal</strong> opens on an Output tab showing what BrowserCode ran to boot your project.
-		On a JavaScript project you can open more tabs, each a real shell. Java projects use the tab for the
-		program's own input and output.
+		<strong>Terminal</strong> opens on an Output tab that lists the commands BrowserCode ran to boot your
+		project. In JavaScript projects you can open more tabs, each with its own shell. In Java projects
+		the terminal handles the program's input and output.
 	</li>
 	<li>
-		<strong>Preview</strong> is your app, running. For Java it becomes a Display, where Swing windows
-		draw.
+		<strong>Preview</strong> shows your running app. In Java projects it is replaced by the Display, where
+		Swing windows are drawn.
 	</li>
 </ul>
 
 <p>
-	In a narrow window the panes become tabs, and a tab marks itself when something happens in it that
-	you cannot see from where you are.
+	In a narrow window the panes become tabs. A tab shows an indicator when its content changes while
+	it is hidden.
 </p>
 
-<h2>Getting your work out</h2>
+<h2>Exporting your work</h2>
 
 <p>
-	Your project lives in the browser's storage, so take a copy of anything you want to keep. The
-	Files pane header has a button that downloads the whole project as a zip, and single files can be
-	downloaded from their own menu in the tree.
+	Projects are stored in your browser, so export anything you want to keep. To download the whole
+	project as a zip, use the download button in the Files pane header. To download a single file, use
+	its menu in the file tree.
 </p>
 
 <div class="docs-note">
 	<p>
-		The zip holds the files the editor knows about. Anything you created in the terminal is not in
-		that list, so copy those out of the shell yourself.
+		The zip contains the files shown in the file tree. Files you create from the terminal are not
+		included, so copy them out from the shell.
 	</p>
 </div>
 
 <p>
-	There is also a <strong>Share</strong> button, which puts the whole project into a link: the files themselves
-	travel in the URL, so no server stores anything and the link keeps working for whoever you send it to.
-	Lockfiles are left out and images come through empty, which keeps the link to a sane length.
+	<strong>Share</strong> creates a link that contains the whole project. The files are encoded in the
+	URL, so nothing is stored on a server and the link works for anyone you send it to. Lockfiles are left
+	out and images are included as empty files, to keep the URL short.
 </p>
 <p>
-	Next to it, <strong>Embed</strong> turns the project you are looking at into an iframe snippet for
-	your own page, with a preview of how it will look. See
-	<a href={resolve('/docs/embedding')}>Embedding BrowserCode</a>, or
-	<a href={resolve('/docs/linking')}>Linking to BrowserCode</a> for sending someone a URL instead of hosting
-	anything.
+	<strong>Embed</strong> generates an iframe snippet for the open project, with a preview of the
+	result. See <a href={resolve('/docs/embedding')}>Embedding BrowserCode</a>. To send someone a URL
+	instead, see <a href={resolve('/docs/linking')}>Linking to BrowserCode</a>.
 </p>

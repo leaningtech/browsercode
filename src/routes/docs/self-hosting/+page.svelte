@@ -4,17 +4,17 @@
 </script>
 
 <p>
-	BrowserCode is open source under the Apache License 2.0, so you can clone it, change it and run
-	your own copy. People do this to add or remove agents, or to swap the templates for their own
-	starters. What that licence covers, and where BrowserPod and CheerpJ differ, is on the
-	<a href={resolve('/docs/licensing')}>licensing page</a>.
+	BrowserCode is open source under the Apache License 2.0. You can clone it, modify it and run your
+	own copy, for example to add or remove agents or to replace the templates with your own. For how
+	the license applies, including to BrowserPod and CheerpJ, see
+	<a href={resolve('/docs/licensing')}>Licensing</a>.
 </p>
 
-<h2>Getting it running</h2>
+<h2>Running locally</h2>
 
 <p>
-	You need a current Node. The build tooling asks for 20.19 or newer, or 22.12 or newer; nothing in
-	the repo enforces that, so an older Node fails in less obvious ways.
+	You need Node.js 20.19+ or 22.12+, which the build tools require. The repo does not check the
+	version, so older versions fail with unclear errors.
 </p>
 
 <pre><code
@@ -24,14 +24,19 @@ npm install</code
 	></pre>
 
 <p>
-	Then get a BrowserPod API key from
+	BrowserPod itself needs no key. Networking does: previews, repo cloning and agents use
 	<a
-		href="https://browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=docs-self-hosting"
+		href="https://browserpod.io/docs/understanding-browserpod/networking?utm_source=browsercode&utm_medium=referral&utm_content=docs-self-hosting"
 		target="_blank"
-		rel="noopener noreferrer">browserpod.io</a
+		rel="noopener noreferrer">BrowserPod Edge</a
+	>, which requires an API key. Get one from the
+	<a
+		href="https://console.browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=docs-self-hosting"
+		target="_blank"
+		rel="noopener noreferrer">BrowserPod console</a
 	>
-	and put it in a <code>.env</code> file, which is what the app reads at build time. The key ends up in
-	the built JavaScript, so anyone who opens your copy can read it:
+	and add it to a <code>.env</code> file. The key is read at build time and included in the built JavaScript,
+	so anyone who opens your copy can read it.
 </p>
 
 <pre><code
@@ -40,81 +45,90 @@ npm run dev</code
 	></pre>
 
 <p>
-	Open the URL it prints, in a browser that supports BrowserPod. The dev server sends the
-	cross-origin isolation headers for you, so local development works without any extra setup.
+	Open the URL that the dev server prints, in a browser that supports BrowserPod. The dev server
+	sends the cross-origin isolation headers, so no further setup is needed.
 </p>
 
 <div class="docs-note">
 	<p>
-		<strong>Stay on port 5173 if you can.</strong> Two things BrowserCode downloads at runtime, the
-		Codex binary and a faster copy of pnpm, come from a host that only allows
-		<code>browsercode.io</code> and <code>localhost:5173</code>. On another port Codex fails to
-		install with "Failed to fetch", and pnpm quietly falls back to the slower copy already on the
-		disk. The <code>PORT</code> environment variable moves the dev server, so it is easy to trip over
-		by accident.
+		<strong>Use port 5173 to run Codex.</strong> BrowserCode downloads the Codex binary at runtime,
+		from a host that only accepts requests from <code>browsercode.io</code> and
+		<code>localhost:5173</code>. On any other port, Codex fails to install with "Failed to fetch".
+		The <code>PORT</code> environment variable changes the dev server's port, so make sure it is not set.
 	</p>
 </div>
 
-<h2>Running without a BrowserPod key</h2>
+<h2>Running without an Edge key</h2>
 
-<p>
-	You can start the app with no key at all, and some of it still works. A template installs and
-	runs, but has no live preview, because previews are served through BrowserPod's portals. Cloning a
-	repo and running an agent both need a key and will say so instead of booting. Java is unaffected
-	either way, since it runs on CheerpJ rather than BrowserPod.
-</p>
+<p>Without an Edge API key, BrowserCode runs in keyless mode, with reduced functionality:</p>
 
-<h2>Changing things</h2>
+<ul>
+	<li>
+		Templates install and run, but have no live preview, because previews use BrowserPod portals.
+	</li>
+	<li>Cloning a repo and running an agent require a key, and show a message instead of booting.</li>
+	<li>Java is unaffected, because it runs on CheerpJ.</li>
+</ul>
 
-<p>
-	Two files cover most of what people want to change. Agents live in
-	<code>src/lib/config/tools.ts</code>: which ones appear, what each one runs, and how it signs in.
-	Templates live in <code>src/lib/config/frameworks.ts</code>, with their actual files under
-	<code>static/templates/</code>.
-</p>
+<h2>Customizing</h2>
+
+<p>Most changes start in two files:</p>
+
+<ul>
+	<li>
+		<code>src/lib/config/tools.ts</code> defines the agents: which ones appear, what each one runs and
+		how it signs in.
+	</li>
+	<li>
+		<code>src/lib/config/frameworks.ts</code> defines the templates. Their files are in
+		<code>static/templates/</code>.
+	</li>
+</ul>
 
 <div class="docs-note">
 	<p>
-		If you edit a template, note that each one carries its own copy of the WebAssembly overrides
-		that cloned repos get automatically. The build checks those copies still match and fails loudly
-		if one has drifted, rather than letting you ship a template that cannot install.
+		Each template includes its own copy of the WebAssembly overrides that cloned repos get
+		automatically. The build checks that these copies match and fails if one differs, so a template
+		that cannot install is caught before you deploy it.
 	</p>
 </div>
 
-<h2>Deploying your copy</h2>
+<h2>Deploying</h2>
 
 <p>
-	<code>npm run build</code> produces a static site in <code>dist/</code>, so it can go on any
-	static host. Two things about the host matter, and both are easy to miss:
+	<code>npm run build</code> outputs a static site to <code>dist/</code>, which you can deploy to
+	any static host. The host must:
 </p>
 
 <ul>
 	<li>
-		It has to send <code>Cross-Origin-Opener-Policy: same-origin</code> and
-		<code>Cross-Origin-Embedder-Policy: require-corp</code>. Without them BrowserPod has no
-		<code>SharedArrayBuffer</code> and nothing but Java will run. The repo ships a
-		<code>static/_headers</code> file, which Cloudflare Pages reads; any other host needs the equivalent
-		in its own configuration.
+		Send <code>Cross-Origin-Opener-Policy: same-origin</code> and
+		<code>Cross-Origin-Embedder-Policy: require-corp</code>. Without these headers, BrowserPod
+		cannot use <code>SharedArrayBuffer</code> and only Java projects run. The repo includes a
+		<code>static/_headers</code> file for Cloudflare Pages. On other hosts, set the headers in the host's
+		configuration.
 	</li>
 	<li>
-		It has to serve the SPA fallback for URLs it does not recognise, or links that clone a repo will
-		404, since those paths exist only at runtime.
+		Serve the SPA fallback for paths it does not recognize. Repo clone URLs are resolved at runtime,
+		so without the fallback they return a 404.
 	</li>
 </ul>
 
-<p>
-	The other scripts are the usual ones: <code>npm run preview</code> serves the built site,
-	<code>npm run check</code> type-checks, and <code>npm run lint</code> and
-	<code>npm run format</code> run ESLint and Prettier.
-</p>
+<p>Other scripts:</p>
 
-<h2>Contributing back</h2>
+<ul>
+	<li><code>npm run preview</code> serves the built site.</li>
+	<li><code>npm run check</code> runs the type checker.</li>
+	<li><code>npm run lint</code> and <code>npm run format</code> run ESLint and Prettier.</li>
+</ul>
+
+<h2>Contributing</h2>
 
 <p>
-	Bugs and ideas are welcome at
+	Report bugs and suggest features in
 	<!-- The tracker is an external URL, so resolve() does not apply here. -->
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 	<a href={NEW_ISSUE_URL} target="_blank" rel="noopener noreferrer">the issue tracker</a>. If you
-	are fixing something you hit while running your own copy, say which part you changed, since a
-	modified build and the hosted one can fail in quite different ways.
+	found the bug in a modified copy, describe what you changed, because a modified build can fail
+	differently from browsercode.io.
 </p>

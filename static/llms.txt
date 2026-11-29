@@ -239,8 +239,8 @@ in the URL. Java embeds (`runtime=cheerpj`) ignore `apiKey`.
   (`github.com`, `raw.githubusercontent.com`) and the major AI provider APIs. Any other host
   fails to resolve. To allowed hosts, HTTP, HTTPS, SSH (so `git@github.com:` remotes, given a
   key) and other ports all work.
-- **Servers must bind `0.0.0.0`.** A pod can reach its own servers on `localhost`, and each
-  listening port gets a BrowserPod portal, which is how the live preview works.
+- **Servers can bind `localhost` or `0.0.0.0`.** A pod can reach its own servers on `localhost`,
+  and each listening port gets a BrowserPod portal, which is how the live preview works.
 - **Node.js 22 is the default runtime**, with bash, git, npm, pnpm, curl, wget, tar, unzip,
   ripgrep (`rg`), fd and the standard coreutils on the path. Rust programs run, but BrowserCode
   ships no Rust toolchain: build them outside the sandbox. `python3` (3.12) runs with its
