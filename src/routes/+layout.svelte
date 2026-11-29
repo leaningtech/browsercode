@@ -7,8 +7,9 @@
 	import Stepper from '$lib/components/Stepper.svelte';
 	import AnnouncementBar from '$lib/components/AnnouncementBar.svelte';
 	import LeaveWarningModal from '$lib/components/LeaveWarningModal.svelte';
+	import RetiredSiteNotice from '$lib/components/RetiredSiteNotice.svelte';
 	import { page } from '$app/stores';
-	import { pageMeta } from '$lib/config/seo';
+	import { NOT_FOUND, pageMeta } from '$lib/config/seo';
 	import { stepperState } from '$lib/stores/stepper.svelte';
 	import { opensProject } from '$lib/ide/route-project';
 	import { zenState } from '$lib/stores/zen.svelte';
@@ -56,7 +57,7 @@
 		!zenState.on && !bare && !isBootedSession && !announcementState.dismissed
 	);
 
-	let meta = $derived(pageMeta($page.route.id, $page.params.tool));
+	let meta = $derived($page.status === 404 ? NOT_FOUND : pageMeta($page.route.id, $page.params));
 	let pageTitle = $derived(meta.title);
 	let pageDescription = $derived(meta.description);
 
@@ -101,13 +102,16 @@
 		{#if !bare}
 			<Stepper />
 			<LeaveWarningModal />
+			<RetiredSiteNotice />
 		{/if}
 		{#if !zenState.on && !bare}
 			<Sidebar />
 		{/if}
 
 		<!-- GitHub Ribbon — landing surfaces only (Home, /agents, bare /ide — see showRibbon above);
-		     the sidebar carries the GitHub link on the app surfaces. Fixed, so it doesn't move down
+		     on a booted session the repo is in the sidebar's help menu instead, the sidebar having
+		     no GitHub entry of its own (a mark that now means "clone a repo" there). Fixed, so it
+		     doesn't move down
 		     with the announcement bar on its own: top-[52px] is the bar's ~36px height plus the
 		     usual top-4, and needs revisiting if the bar's copy or padding changes. -->
 		{#if showRibbon}

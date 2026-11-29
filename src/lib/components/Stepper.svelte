@@ -6,7 +6,7 @@
 	import { page } from '$app/stores';
 	import { stepperState, openTour } from '$lib/stores/stepper.svelte';
 	import { toolItems } from '$lib/config/tools';
-	import { frameworkRailItems, javaRailItems } from '$lib/config/frameworks';
+	import { frameworkRailItems, javaRailItems, qualifiedLabel } from '$lib/config/frameworks';
 	import { navigateWithLeaveGuard } from '$lib/stores/leaveWarning.svelte';
 
 	const totalSteps = 6;
@@ -195,7 +195,7 @@
 					<p class="text-sm leading-relaxed text-bc-text-muted">
 						BrowserCode is built on
 						<a
-							href="https://browserpod.io"
+							href="https://browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=onboarding"
 							target="_blank"
 							rel="noopener noreferrer"
 							class="font-medium text-bc-text underline decoration-bc-orchid/40 underline-offset-2 transition-colors hover:text-bc-link-hover hover:decoration-bc-link-hover"
@@ -213,7 +213,7 @@
 
 					<div class="mt-6 flex flex-col gap-2">
 						<a
-							href="https://browserpod.io"
+							href="https://browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=onboarding"
 							target="_blank"
 							rel="noopener noreferrer"
 							class="glass-panel flex items-center gap-3 rounded-lg border border-bc-mist/10 px-4 py-3 transition-colors duration-150 hover:border-bc-mist/25"
@@ -264,7 +264,7 @@
 								class="glass-panel flex items-center gap-1.5 rounded-md border border-bc-mist/10 px-2.5 py-1.5 text-xs text-bc-text-muted"
 							>
 								<Icon icon={fw.icon} width="14" height="14" />
-								{fw.label}
+								{qualifiedLabel(fw.id)}
 							</span>
 						{/each}
 					</div>

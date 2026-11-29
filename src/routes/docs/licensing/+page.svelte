@@ -28,7 +28,12 @@
 <h2>BrowserPod and CheerpJ</h2>
 
 <p>
-	<a href="https://browserpod.io" target="_blank" rel="noopener noreferrer">BrowserPod</a> and
+	<a
+		href="https://browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=docs-licensing"
+		target="_blank"
+		rel="noopener noreferrer">BrowserPod</a
+	>
+	and
 	<a href="https://cheerpj.com" target="_blank" rel="noopener noreferrer">CheerpJ</a> are Leaning Technologies
 	products and are not covered by that Apache licence. Each has its own terms, and the grant on the BrowserCode
 	repository does not extend to either.

@@ -1,7 +1,12 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
 	import ToolIcon from '$lib/components/ToolIcon.svelte';
-	import { frameworkRailItems, javaRailItems, type FrameworkId } from '$lib/config/frameworks';
+	import {
+		frameworkRailItems,
+		javaRailItems,
+		qualifiedLabel,
+		type FrameworkId
+	} from '$lib/config/frameworks';
 	import { defaultToolId, toolItems, type ToolId } from '$lib/config/tools';
 	import { VIEWS, type View } from '$lib/embed/options';
 	import {
@@ -26,8 +31,10 @@
 
 	type Tab = EmbedTarget['kind'];
 
+	// Named for the language, not "Template", so it reads as the pair it is beside the Java tab —
+	// both are templates, and only the language tells them apart.
 	const TABS: { id: Tab; label: string }[] = [
-		{ id: 'framework', label: 'Template' },
+		{ id: 'framework', label: 'JavaScript' },
 		{ id: 'java', label: 'Java' },
 		{ id: 'repo', label: 'GitHub repo' },
 		{ id: 'agent', label: 'Agent' },
@@ -105,8 +112,10 @@ Cross-Origin-Embedder-Policy: require-corp`;
 		if (!chosen) return '';
 		if (chosen.kind === 'framework')
 			return frameworkRailItems.find((item) => item.id === chosen.id)?.label ?? chosen.id;
-		if (chosen.kind === 'java')
-			return javaRailItems.find((item) => item.example === chosen.example)?.label ?? chosen.example;
+		if (chosen.kind === 'java') {
+			const item = javaRailItems.find((entry) => entry.example === chosen.example);
+			return item ? qualifiedLabel(item.id) : chosen.example;
+		}
 		if (chosen.kind === 'agent')
 			return agents.find((item) => item.id === chosen.id)?.label ?? chosen.id;
 		if (chosen.kind === 'repo') return `${chosen.repo.owner}/${chosen.repo.repo}`;
@@ -259,9 +268,16 @@ Cross-Origin-Embedder-Policy: require-corp`;
 
 {#snippet headersBlock()}
 	<p class="mb-2">
-		BrowserPod needs a cross-origin isolated page, so yours must send these two response headers.
-		Set them in a <code class="text-bc-mist">_headers</code> file on Netlify or Cloudflare Pages, or
-		in <code class="text-bc-mist">vercel.json</code> on Vercel.
+		<a
+			href="https://browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=embed-builder"
+			target="_blank"
+			rel="noopener noreferrer"
+			class="font-medium text-bc-text underline decoration-bc-orchid/40 underline-offset-2 transition-colors hover:text-bc-link-hover hover:decoration-bc-link-hover"
+			>BrowserPod</a
+		>
+		needs a cross-origin isolated page, so yours must send these two response headers. Set them in a
+		<code class="text-bc-mist">_headers</code>
+		file on Netlify or Cloudflare Pages, or in <code class="text-bc-mist">vercel.json</code> on Vercel.
 	</p>
 	{@render codeBlock(EMBED_HEADERS, 'headers')}
 {/snippet}
@@ -449,7 +465,13 @@ Cross-Origin-Embedder-Policy: require-corp`;
 				</div>
 				{#if cheerpj}
 					<p class="mt-3 text-[12px] leading-relaxed text-bc-text-muted">
-						Java runs on CheerpJ, which needs nothing from your page: the snippet works on any site.
+						Java runs on <a
+							href="https://cheerpj.com"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="font-medium text-bc-text underline decoration-bc-orchid/40 underline-offset-2 transition-colors hover:text-bc-link-hover hover:decoration-bc-link-hover"
+							>CheerpJ</a
+						>, which needs nothing from your page: the snippet works on any site.
 					</p>
 				{/if}
 			</div>

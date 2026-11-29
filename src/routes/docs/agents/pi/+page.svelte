@@ -12,10 +12,10 @@
 
 <div class="docs-note">
 	<p>
-		For an account sign-in, pick <strong>Copy code login</strong> rather than the default browser option.
-		The browser one redirects to a local address on the machine running Pi, which here is the MicroVM
-		in your tab, so your browser cannot complete it. BrowserCode shows this as a tip when Pi starts, because
-		it catches almost everyone.
+		For an Anthropic account sign-in, pick <strong>Copy code login (headless)</strong> rather than
+		<strong>Browser login (default)</strong>. The browser one redirects to a local address on the
+		machine running Pi, which here is the MicroVM in your tab, so your browser cannot complete it.
+		BrowserCode shows this as a tip when Pi starts, because it catches almost everyone.
 	</p>
 </div>
 

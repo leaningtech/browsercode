@@ -10,19 +10,24 @@
 	browsers where a Node.js project would refuse to start.
 </p>
 <p>
-	Start from the <a href="{resolve('/ide')}?lang=java">Java tab of the picker</a>, which has a plain
-	<a href="{resolve('/java')}?example=helloworld">Hello World</a>
-	and a
-	<a href="{resolve('/java')}?example=swing">Swing example</a>.
+	Start from the <a href={resolve('/java')}>Java playground</a>, which groups its examples under
+	four headings: <strong>Basics</strong>, from a plain
+	<a href="{resolve('/java')}?example=helloworld">Hello World</a> to programs that read console
+	input; <strong>Graphics</strong>, with Swing and AWT programs such as the
+	<a href="{resolve('/java')}?example=swing">Swing example</a> and the Game of Life;
+	<strong>Algorithms</strong>, such as animated sorting and maze search; and
+	<strong>Language features</strong>, such as reflection and annotations. The same examples are in
+	the sidebar, under the IDE entry.
 </p>
 
 <h2>Choosing a Java version</h2>
 
 <p>
-	The header switches between Java 8, 11, 17, 21 and 25, and the examples start on 25. If you have
-	not edited anything yet, switching version also swaps the starter for one that compiles there,
-	since the Hello World example uses syntax that only exists in Java 25. Once you have made an edit
-	your code is left alone, so a version switch after that is yours to deal with.
+	The header switches between Java 8, 11, 17, 21 and 25, and the examples start on 25. Every example
+	runs on all five, but a few use newer syntax and come in a classic version too: Hello World uses
+	syntax that only exists in Java 25, and Shapes needs Java 21. If you have not edited anything yet,
+	switching to an older version swaps in the classic one. Once you have made an edit your code is
+	left alone, so a version switch after that is yours to deal with.
 </p>
 
 <h2>Running your code</h2>

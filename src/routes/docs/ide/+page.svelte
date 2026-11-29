@@ -3,10 +3,11 @@
 </script>
 
 <p>
-	The <a href={resolve('/ide')}>playground</a> opens on a picker with two tabs, JavaScript and Java, and
-	a box for pasting a GitHub repo URL. Pick a starting point and it boots: installs dependencies, starts
-	the dev server and shows the result, with the commands it ran visible in the terminal so nothing is
-	hidden from you.
+	The playground has a page per language: <a href={resolve('/ide')}>JavaScript</a>, with a box for
+	pasting a GitHub repo URL, and <a href={resolve('/java')}>Java</a>. A switcher at the top of each
+	moves between the two. Pick a starting point and it boots: installs dependencies, starts the dev
+	server and shows the result, with the commands it ran visible in the terminal so nothing is hidden
+	from you.
 </p>
 <p>
 	The two languages work differently underneath, so each has its own page:
@@ -19,7 +20,7 @@
 
 <ul>
 	<li>
-		A <a href="{resolve('/ide')}?lang=js">JavaScript template</a>: Vite on its own or with
+		A <a href={resolve('/ide')}>JavaScript template</a>: Vite on its own or with
 		<a href="{resolve('/ide')}?framework=react">React</a>,
 		<a href="{resolve('/ide')}?framework=svelte">Svelte</a> or
 		<a href="{resolve('/ide')}?framework=vue">Vue</a>, plus
@@ -28,13 +29,14 @@
 		<a href="{resolve('/ide')}?framework=express">Express</a>.
 	</li>
 	<li>
-		A <a href="{resolve('/ide')}?lang=java">Java example</a>, either
-		<a href="{resolve('/java')}?example=helloworld">Hello World</a> or
-		<a href="{resolve('/java')}?example=swing">Swing</a>.
+		A <a href={resolve('/java')}>Java example</a>, from a plain
+		<a href="{resolve('/java')}?example=helloworld">Hello World</a> to Swing programs like the
+		<a href="{resolve('/java')}?example=mandelbrot">Mandelbrot</a> explorer, algorithm demos and language
+		features such as records and streams.
 	</li>
 	<li>
 		A <a href={resolve('/ide')}>public GitHub repo</a>, by pasting its URL into the clone box on the
-		picker.
+		JavaScript page, or from <strong>Clone from GitHub</strong> under the IDE entry in the sidebar.
 	</li>
 </ul>
 
