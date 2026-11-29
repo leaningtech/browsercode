@@ -69,10 +69,7 @@ function fillHead(
 		.replaceAll('%bc.noscript%', indexable ? noscript(path, title, description) : '');
 }
 
-/**
- * Dev mirror of `static/_headers` and the rules the build appends to it; the static build has no
- * server, so keep them in step.
- */
+/** Dev mirror of `static/_headers`; the static build has no server, so keep the two in step. */
 export const handle: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) =>
@@ -95,11 +92,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		response.headers.set('X-Robots-Tag', 'noindex');
 	}
 
-	// Mirrors the rules scripts/markdown-headers.mjs appends to _headers at build time.
-	if (INDEXABLE_PATHS.includes(event.url.pathname)) {
-		const markdown = `${ORIGIN}${markdownPath(event.url.pathname)}`;
-		response.headers.set('Link', `<${markdown}>; rel="alternate"; type="text/markdown"`);
-	}
+	// Mirrors the markdown rules in static/_headers.
 	if (event.url.pathname.endsWith('.md') || event.url.pathname === '/llms-full.txt') {
 		response.headers.set('X-Robots-Tag', 'noindex');
 	}

@@ -6,8 +6,7 @@ export const ORIGIN = 'https://browsercode.io';
 
 /**
  * The product's full name. Titles, metadata and llms.txt use this form, never "BrowserCode by
- * BrowserPod": the bare "BrowserCode" also names an unrelated project, and this is what tells
- * them apart.
+ * BrowserPod".
  */
 export const SITE_NAME = 'BrowserCode powered by BrowserPod';
 
