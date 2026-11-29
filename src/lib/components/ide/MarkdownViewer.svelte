@@ -14,12 +14,21 @@
 	/** Matches a URL with a scheme (`https:`, `mailto:`, `data:`) or a protocol-relative one. */
 	const ABSOLUTE = /^([a-z][a-z\d+.-]*:|\/\/)/i;
 
+	/** A literal `%` that starts no escape (`100%.png`) makes decodeURIComponent throw. */
+	function decode(text: string): string {
+		try {
+			return decodeURIComponent(text);
+		} catch {
+			return text;
+		}
+	}
+
 	/**
 	 * Resolves a relative link in the file at `from` to a project path: `/` is the project root,
 	 * as on GitHub. Null when the link climbs out of the project.
 	 */
 	function resolvePath(from: string, href: string): string | null {
-		const target = decodeURIComponent(href.split(/[?#]/)[0]);
+		const target = decode(href.split(/[?#]/)[0]);
 		const parts = target.startsWith('/') ? [] : from.split('/').slice(0, -1);
 		for (const segment of target.split('/')) {
 			if (segment === '' || segment === '.') continue;
@@ -110,7 +119,7 @@
 		if (!link || !href) return;
 		event.preventDefault();
 		if (href.startsWith('#')) {
-			const id = decodeURIComponent(href.slice(1));
+			const id = decode(href.slice(1));
 			article?.querySelector(`[id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'start' });
 			return;
 		}
