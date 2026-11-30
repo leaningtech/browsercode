@@ -295,9 +295,12 @@
 		{:else if activeFile?.rendered && !activeFile.binary}
 			<!-- marked and DOMPurify stay out of the bundle of pages that never show a preview. -->
 			<div class="absolute inset-0 z-10 bg-bc-abyss">
-				{#await import('$lib/components/ide/MarkdownViewer.svelte') then { default: MarkdownViewer }}
-					<MarkdownViewer {session} path={activeFile.path} content={activeFile.content} />
-				{/await}
+				<!-- Keyed so each file starts at its top, not where the previous one was scrolled. -->
+				{#key activeFile.path}
+					{#await import('$lib/components/ide/MarkdownViewer.svelte') then { default: MarkdownViewer }}
+						<MarkdownViewer {session} path={activeFile.path} content={activeFile.content} />
+					{/await}
+				{/key}
 			</div>
 		{:else if activeFile?.binary}
 			<div
