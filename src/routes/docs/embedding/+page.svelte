@@ -21,7 +21,7 @@
 
 <p>
 	The <a href={resolve('/embed/builder')}>embed builder</a> generates the snippet for you. Choose a
-	template, a GitHub repo, an agent, a Java example or a shared link, select the panes to show, and
+	template, a GitHub repo, an agent, a Java example or a shared link, select the panes to show and
 	copy the snippet. A live preview shows the result. In the IDE, the <strong>Embed</strong> button does
 	the same for the open project.
 </p>

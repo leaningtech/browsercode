@@ -13,8 +13,9 @@
 
 	// Derived from the registry rather than spelled out, so shipping a CLI can't leave the tour
 	// still announcing it as "coming soon".
+	// Using en-GB to drop the Oxford comma (A, B and C)
 	const listSentence = (labels: string[]) =>
-		new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format(labels);
+		new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' }).format(labels);
 	const liveToolNames = listSentence(toolItems.filter((t) => !t.disabled).map((t) => t.label));
 	const soonToolNames = listSentence(toolItems.filter((t) => t.disabled).map((t) => t.label));
 
