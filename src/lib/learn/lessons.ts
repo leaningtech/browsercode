@@ -17,7 +17,11 @@ type StepTiming = { hold?: number; highlight?: LineRange };
 export type SayStep = StepTiming & { say: string };
 /** Types `lines` of `file` (all of it when absent) into the editor, as they are in `files`. */
 export type TypeStep = StepTiming & { type: { file: string; lines?: LineRange } };
-/** `answer` indexes `options`; the next `run` reveals it. */
+/**
+ * `answer` indexes `options`; the next `run` reveals it. A quiz that only captions and typing
+ * come before shows its options from the start, while the code types; the countdown, or the
+ * wait for a visitor's pick, starts at the step itself.
+ */
 export type QuizStep = StepTiming & {
 	quiz: { question: string; options: string[]; answer: number; seconds?: number };
 };
