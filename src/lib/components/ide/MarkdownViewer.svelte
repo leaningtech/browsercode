@@ -56,13 +56,15 @@
 
 	// A README comes from an arbitrary repo, so its HTML is sanitized before it reaches the page.
 	// DOMPurify's defaults keep CSS, which would restyle the whole app, and forms, which can post
-	// anywhere; GitHub strips both. `input` stays for task-list checkboxes.
+	// anywhere; GitHub strips both. `input` stays for task-list checkboxes. Ids carry GitHub's
+	// `user-content-` prefix, as a bare one becomes a `window` global (`window.plausible`).
 	$effect(() => {
 		const el = article;
 		if (!el) return;
 		const html = marked.parse(content, { async: false, gfm: true });
 		const fragment = DOMPurify.sanitize(html, {
 			RETURN_DOM_FRAGMENT: true,
+			SANITIZE_NAMED_PROPS: true,
 			FORBID_TAGS: ['style', 'form', 'button', 'select', 'textarea'],
 			FORBID_ATTR: ['style']
 		});
@@ -72,7 +74,7 @@
 			const base = slug(heading.textContent ?? '');
 			const count = seen[base] ?? 0;
 			seen[base] = count + 1;
-			heading.id = count ? `${base}-${count}` : base;
+			heading.id = `user-content-${count ? `${base}-${count}` : base}`;
 		}
 
 		// A relative image lives in the workspace, not on this site: hold its src (or a <picture>
@@ -122,7 +124,7 @@
 		if (!link || !href) return;
 		event.preventDefault();
 		if (href.startsWith('#')) {
-			const id = decode(href.slice(1));
+			const id = decode(href.slice(1)).replace(/^(user-content-)?/, 'user-content-');
 			article?.querySelector(`[id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'start' });
 			return;
 		}
