@@ -55,7 +55,10 @@
 </p>
 
 <ul>
-	<li><code>esbuild</code> and <code>rollup</code> are replaced with their Wasm builds.</li>
+	<li>
+		<code>esbuild</code>, <code>rollup</code> and <code>lightningcss</code> are replaced with their Wasm
+		builds.
+	</li>
 	<li>Vite 8.2+ and Nuxt 4+ get the Rolldown Wasm binding.</li>
 	<li>Turbopack is turned off for Next.js, because it is native-only.</li>
 </ul>

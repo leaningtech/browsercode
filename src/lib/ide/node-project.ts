@@ -111,7 +111,7 @@ async function preparePnpmOverrides(ctx: BootContext, repoDir: string): Promise<
 		for (const note of result.notes) ctx.write(`${ANSI.dim}  ${note}${ANSI.reset}\r\n`);
 	} catch (error) {
 		ctx.write(
-			`\r\n${ANSI.coral}Could not patch ${PNPM_WORKSPACE_FILE}; esbuild and rollup may not run in the pod.${ANSI.reset}\r\n`
+			`\r\n${ANSI.coral}Could not patch ${PNPM_WORKSPACE_FILE}; esbuild, rollup and lightningcss may not run in the pod.${ANSI.reset}\r\n`
 		);
 		console.warn(`Could not patch ${PNPM_WORKSPACE_FILE}:`, error);
 	}
