@@ -79,8 +79,10 @@
 <ul>
 	<li>
 		npm reads <code>overrides</code> in <code>package.json</code>, but installs what
-		<code>package-lock.json</code> pins over them. Delete the package's entries from the lockfile before
-		installing.
+		<code>package-lock.json</code> pins over them. Delete the package's entries from the lockfile
+		before installing. In an npm workspace, npm reads <code>overrides</code> only from the root
+		<code>package.json</code>, and you also need to delete the entries of the packages that depend
+		on it.
 	</li>
 	<li>
 		pnpm reads <code>overrides</code> in <code>pnpm-workspace.yaml</code> and ignores the

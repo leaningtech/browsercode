@@ -81,7 +81,10 @@ async function prepareManifest(
 		// Header takes the leading blank line; the changes follow indented under it as one block.
 		ctx.write(`\r\n${ANSI.dim}Modified package.json${ANSI.reset}\r\n`);
 		for (const note of result.notes) ctx.write(`${ANSI.dim}  ${note}${ANSI.reset}\r\n`);
-		if (packageManager === 'npm') await prepareNpmLockfile(ctx);
+		if (packageManager === 'npm') {
+			await prepareWorkspaceRootManifest(ctx, repoDir);
+			await prepareNpmLockfiles(ctx, repoDir);
+		}
 		return { installArgs: resolveInstallArgs(result.patched, packageManager), packageManager };
 	} catch (error) {
 		ctx.write(
@@ -92,22 +95,51 @@ async function prepareManifest(
 	}
 }
 
-/** Unlocks the native bundlers in a committed lockfile so the overrides reach them. */
-async function prepareNpmLockfile(ctx: BootContext): Promise<void> {
-	const lockfile = `${ctx.workdir}/${NPM_LOCKFILE}`;
+/**
+ * npm installs a workspace member from the workspace root and reads `overrides` only from the
+ * root's package.json, so the member's own overrides never apply.
+ */
+async function prepareWorkspaceRootManifest(ctx: BootContext, repoDir: string): Promise<void> {
+	if (ctx.workdir === repoDir) return;
+	const manifestPath = `${repoDir}/package.json`;
 	try {
-		if (!(await fileExists(ctx, lockfile))) return;
-		const result = pruneNpmLockfile(await ctx.fs.readFile(lockfile));
+		if (!(await fileExists(ctx, manifestPath))) return;
+		const raw = await ctx.fs.readFile(manifestPath);
+		if (!(JSON.parse(raw) as { workspaces?: unknown }).workspaces) return;
+		const result = patchClonedManifest(raw, 'npm');
 		if (!result) return;
-		await ctx.fs.writeFile(lockfile, result.patched);
-		ctx.write(
-			`\r\n${ANSI.dim}Unlocked ${result.removed} entries in ${NPM_LOCKFILE} so the overrides apply${ANSI.reset}\r\n`
-		);
+		await ctx.fs.writeFile(manifestPath, result.patched);
+		ctx.write(`\r\n${ANSI.dim}Modified ${manifestPath}${ANSI.reset}\r\n`);
+		for (const note of result.notes) ctx.write(`${ANSI.dim}  ${note}${ANSI.reset}\r\n`);
 	} catch (error) {
 		ctx.write(
-			`\r\n${ANSI.coral}Could not patch ${NPM_LOCKFILE}; esbuild, rollup and lightningcss may not run in the pod.${ANSI.reset}\r\n`
+			`\r\n${ANSI.coral}Could not patch ${manifestPath}; esbuild, rollup and lightningcss may not run in the pod.${ANSI.reset}\r\n`
 		);
-		console.warn(`Could not patch ${NPM_LOCKFILE}:`, error);
+		console.warn(`Could not patch ${manifestPath}:`, error);
+	}
+}
+
+/**
+ * Unlocks the native bundlers in a committed lockfile so the overrides reach them. A subfolder of
+ * an npm workspace installs from the clone root's lockfile, so that one is pruned too.
+ */
+async function prepareNpmLockfiles(ctx: BootContext, repoDir: string): Promise<void> {
+	for (const dir of new Set([ctx.workdir, repoDir])) {
+		const lockfile = `${dir}/${NPM_LOCKFILE}`;
+		try {
+			if (!(await fileExists(ctx, lockfile))) continue;
+			const result = pruneNpmLockfile(await ctx.fs.readFile(lockfile));
+			if (!result) continue;
+			await ctx.fs.writeFile(lockfile, result.patched);
+			ctx.write(
+				`\r\n${ANSI.dim}Unlocked ${result.removed} entries in ${lockfile} so the overrides apply${ANSI.reset}\r\n`
+			);
+		} catch (error) {
+			ctx.write(
+				`\r\n${ANSI.coral}Could not patch ${lockfile}; esbuild, rollup and lightningcss may not run in the pod.${ANSI.reset}\r\n`
+			);
+			console.warn(`Could not patch ${lockfile}:`, error);
+		}
 	}
 }
 
