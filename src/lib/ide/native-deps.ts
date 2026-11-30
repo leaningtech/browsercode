@@ -33,8 +33,12 @@ type FrameworkRule = {
 	patches?: (deps: DeclaredDeps, current: CurrentValue) => SectionPatch[];
 	/** Install flags, keyed by package manager; a manager with no entry here needs none. */
 	installFlags?: Partial<Record<PackageManager, string[]>>;
-	/** Environment for both install and the dev server; install runs the repo's postinstall. */
-	env?: string[];
+	/**
+	 * Files written to the pod's home directory before install, by name, ahead of any content the
+	 * file already has, so only formats where a later line wins fit. A tool's global config there
+	 * reaches install, the dev server and commands the user runs by hand alike.
+	 */
+	homeFiles?: Record<string, string>;
 	/** The port the dev server serves the app on, when the framework opens others beside it. */
 	appPort?: number;
 };
@@ -107,11 +111,13 @@ const FRAMEWORK_RULES: FrameworkRule[] = [
 		}
 	},
 	// Every Nuxt: its telemetry consent prompt (from the `nuxt prepare` postinstall, or `nuxt dev`)
-	// waits for input the boot never gives. Dev also opens Vite's HMR socket on 24678 after the app
-	// on 3000, and that later portal would otherwise take over the preview.
+	// waits for input the boot never gives. Dev log forwarding parses `error.stack`, which is not a
+	// string in the pod, so any server-side console.log fails the request. `~/.nuxtrc` is Nuxt's
+	// global config. Dev also opens Vite's HMR socket on 24678 after the app on 3000, and that later
+	// portal would otherwise take over the preview.
 	{
 		applies: (deps) => deps.has('nuxt'),
-		env: ['NUXT_TELEMETRY_DISABLED=1'],
+		homeFiles: { '.nuxtrc': 'telemetry.enabled=false\nfeatures.devLogs=false\n' },
 		appPort: 3000
 	},
 	// Nuxt 4+
@@ -254,26 +260,26 @@ export function patchClonedManifest(
 }
 
 /**
- * Install args, environment and preview port the matching rules ask for. Flags and env entries are
- * deduplicated so two rules asking for the same one pass it once; the first rule naming a port wins.
+ * Install args, home files and preview port the matching rules ask for. Flags are deduplicated so
+ * two rules asking for the same one pass it once; the first rule naming a port wins.
  */
 export function resolveFrameworkRuntime(
 	manifestRaw: string,
 	packageManager: PackageManager
-): { installArgs: string[]; env: string[]; appPort?: number } {
+): { installArgs: string[]; homeFiles: Record<string, string>; appPort?: number } {
 	const manifest = parseManifest(manifestRaw);
-	if (!manifest) return { installArgs: ['install'], env: [] };
+	if (!manifest) return { installArgs: ['install'], homeFiles: {} };
 	const deps = declaredDeps(manifest);
 	const flags = new Set<string>();
-	const env = new Set<string>();
+	const homeFiles: Record<string, string> = {};
 	let appPort: number | undefined;
 	for (const rule of FRAMEWORK_RULES) {
 		if (!rule.applies(deps, packageManager)) continue;
 		for (const flag of rule.installFlags?.[packageManager] ?? []) flags.add(flag);
-		for (const entry of rule.env ?? []) env.add(entry);
+		Object.assign(homeFiles, rule.homeFiles);
 		appPort ??= rule.appPort;
 	}
-	return { installArgs: ['install', ...flags], env: [...env], appPort };
+	return { installArgs: ['install', ...flags], homeFiles, appPort };
 }
 
 /** True when the manifest pins pnpm as its package manager (`"packageManager": "pnpm@..."`). */
@@ -301,10 +307,6 @@ const PACKAGE_MANAGER_ENV: Record<PackageManager, string[]> = {
 };
 
 /** Runs `args` under `pm`, carrying whatever environment that package manager needs in the pod. */
-export function packageManagerCommand(
-	pm: PackageManager,
-	args: string[],
-	extraEnv: string[] = []
-): ProjectCommand {
-	return { command: [pm, ...args], env: [...PACKAGE_MANAGER_ENV[pm], ...extraEnv] };
+export function packageManagerCommand(pm: PackageManager, args: string[]): ProjectCommand {
+	return { command: [pm, ...args], env: PACKAGE_MANAGER_ENV[pm] };
 }

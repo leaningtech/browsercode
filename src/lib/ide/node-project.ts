@@ -1,4 +1,5 @@
 /** How a Node project installs and starts, worked out from its own manifest. */
+import { POD_HOME } from '$lib/pod/fs';
 import {
 	declaresPnpm,
 	packageManagerCommand,
@@ -25,7 +26,6 @@ export function nodeProject(repoDir: string): Pick<
 	// prepare() fills these from the manifest; until then, what a plain repo gets.
 	let packageManager: PackageManager = 'npm';
 	let install: ProjectCommand = packageManagerCommand('npm', ['install']);
-	let env: string[] = [];
 	let appPort: number | undefined;
 
 	return {
@@ -33,13 +33,19 @@ export function nodeProject(repoDir: string): Pick<
 		prepare: async (ctx: BootContext): Promise<void> => {
 			const prepared = await prepareManifest(ctx, repoDir);
 			packageManager = prepared.packageManager;
-			env = prepared.env;
 			appPort = prepared.appPort;
-			install = packageManagerCommand(packageManager, prepared.installArgs, env);
+			install = packageManagerCommand(packageManager, prepared.installArgs);
+			for (const [name, content] of Object.entries(prepared.homeFiles)) {
+				const path = `${POD_HOME}/${name}`;
+				// A shared project sits in the home directory, so this can be its own file; its lines go
+				// last, where they win.
+				const existing = await ctx.fs.readFile(path).catch(() => '');
+				await ctx.fs.writeFile(path, content + existing);
+			}
 			if (packageManager === 'pnpm') await preparePnpmOverrides(ctx, repoDir);
 		},
 		installCommands: () => [install],
-		startCommand: (ctx: BootContext) => resolveStartScript(ctx, packageManager, env),
+		startCommand: (ctx: BootContext) => resolveStartScript(ctx, packageManager),
 		frameworkPort: () => appPort
 	};
 }
@@ -78,7 +84,7 @@ async function prepareManifest(
 ): Promise<{
 	installArgs: string[];
 	packageManager: PackageManager;
-	env: string[];
+	homeFiles: Record<string, string>;
 	appPort?: number;
 }> {
 	const manifestPath = `${ctx.workdir}/package.json`;
@@ -103,7 +109,7 @@ async function prepareManifest(
 			`\r\n${ANSI.coral}Could not patch package.json; installing the repo as cloned.${ANSI.reset}\r\n`
 		);
 		console.warn('Could not patch the cloned manifest:', error);
-		return { installArgs: ['install'], packageManager, env: [] };
+		return { installArgs: ['install'], packageManager, homeFiles: {} };
 	}
 }
 
@@ -136,8 +142,7 @@ async function preparePnpmOverrides(ctx: BootContext, repoDir: string): Promise<
 
 async function resolveStartScript(
 	ctx: BootContext,
-	packageManager: PackageManager,
-	env: string[]
+	packageManager: PackageManager
 ): Promise<ProjectCommand | null> {
 	let scripts: Record<string, string> = {};
 	try {
@@ -153,5 +158,5 @@ async function resolveStartScript(
 		);
 		return null;
 	}
-	return packageManagerCommand(packageManager, ['run', script], env);
+	return packageManagerCommand(packageManager, ['run', script]);
 }
