@@ -11,6 +11,7 @@ export type RepoRef = { owner: string; repo: string; ref: string; dir: string };
 export function repoSource({ owner, repo, ref, dir }: RepoRef): ProjectSource {
 	const url = `https://github.com/${owner}/${repo}`;
 	const repoDir = `${POD_HOME}/${repo}`;
+	const { frameworkPort, ...node } = nodeProject(repoDir);
 
 	return {
 		id: 'github',
@@ -18,6 +19,9 @@ export function repoSource({ owner, repo, ref, dir }: RepoRef): ProjectSource {
 		label: dir ? `${owner}/${repo}/${dir}` : `${owner}/${repo}`,
 		hydrateLabel: 'cloning repository',
 		workdir: dir ? `${repoDir}/${dir}` : repoDir,
+		get appPort() {
+			return frameworkPort();
+		},
 		repo: { url, ref },
 		listFiles: async (): Promise<string[]> => {
 			try {
@@ -34,9 +38,9 @@ export function repoSource({ owner, repo, ref, dir }: RepoRef): ProjectSource {
 				color: false
 			}),
 		initialFile: (files: string[]) => findReadme(files) ?? files[0],
-		...nodeProject(repoDir),
+		...node,
 		trackBoot: () => trackEvent('Booted Playground GitHub', { repo: `${owner}/${repo}` }),
-		share: (files) => projectLink(files)
+		share: (files) => projectLink(files, frameworkPort())
 	};
 }
 
