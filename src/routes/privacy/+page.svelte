@@ -13,7 +13,7 @@
 		<h1 class="mb-2 font-display text-3xl font-bold tracking-tight text-bc-text sm:text-4xl">
 			Privacy Policy
 		</h1>
-		<p class="mb-10 text-[13px] text-bc-text-muted">Last updated: 13 October 2026</p>
+		<p class="mb-10 text-[13px] text-bc-text-muted">Last updated: 30 November 2026</p>
 
 		<p>
 			This Privacy Policy explains how Leaning Technologies Limited ("Leaning Technologies", "we",
@@ -85,7 +85,7 @@
 		<p>
 			These records do not include your IP address, or the path, query string or content of any
 			request a Pod makes or receives, or anything a Portal serves. Because every Pod in BrowserCode
-			uses our API key, no Pod is linked to you or your accounts.
+			uses our API key, no records are linked to you or your accounts.
 		</p>
 		<p>
 			When a Pod starts, BrowserPod counts it against BrowserCode's account. This does not record
@@ -215,9 +215,9 @@
 			<li>
 				<strong
 					>professional advisers, regulators, courts, law enforcement or other authorities</strong
-				> where disclosure is required by law or reasonably necessary to protect BrowserCode or the rights, property or
-				safety of our users or others. This may include Logging Information about traffic generated through BrowserCode;
-				and
+				> where disclosure is required by law or reasonably necessary to protect the rights, property
+				or safety of Leaning Technologies, our users or others. This may include Logging Information about
+				traffic generated through BrowserCode; and
 			</li>
 			<li>
 				<strong>a buyer, successor or other transaction counterparty</strong> if we are involved in a
