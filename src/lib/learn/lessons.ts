@@ -11,8 +11,8 @@ export type LineRange = [from: number, to: number];
 type StepTiming = { hold?: number; highlight?: LineRange };
 
 /**
- * Words between `*stars*` are set in the emphasis colour. Between blocks of code and with no
- * `highlight`, a caption introduces the next block, which types while it shows.
+ * Words between `*stars*` are set in the emphasis colour. Before a block of code and with no
+ * `highlight`, a caption introduces that block, which types while it shows: the opening one too.
  */
 export type SayStep = StepTiming & { say: string };
 /** Types `lines` of `file` (all of it when absent) into the editor, as they are in `files`. */

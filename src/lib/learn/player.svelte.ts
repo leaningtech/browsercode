@@ -230,10 +230,10 @@ export class LessonPlayer {
 			this.caption = step.say;
 			this.highlight = step.highlight ?? null;
 			const reading = Math.max(hold, sayDuration(step.say));
-			// A caption between blocks of code that points at none introduces the next block: it
-			// shows while that types rather than stopping the typing. The opening one doesn't.
-			const started = Object.values(this.typed).some((n) => n > 0);
-			if (started && !step.highlight && next && 'type' in next) {
+			// A caption before a block of code that points at none introduces it: it shows while
+			// that types rather than stopping the typing. So the opening question shows over code
+			// that is already typing, with no still frames to swipe past.
+			if (!step.highlight && next && 'type' in next) {
 				this.readUntil = this.clock.now + reading;
 			} else {
 				await this.clock.wait(reading);
