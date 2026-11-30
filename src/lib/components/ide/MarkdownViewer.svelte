@@ -75,15 +75,18 @@
 			heading.id = count ? `${base}-${count}` : base;
 		}
 
-		// A relative image lives in the workspace, not on this site: hold its src back so the
-		// browser never fetches it from here, and fill it in from the project's files.
-		const pending: { img: HTMLImageElement; file: string }[] = [];
-		for (const img of fragment.querySelectorAll('img')) {
-			const src = img.getAttribute('src') ?? '';
+		// A relative image lives in the workspace, not on this site: hold its src (or a <picture>
+		// source's srcset) back so the browser never fetches it from here, and fill it in from the
+		// project's files. Only a srcset's first candidate is kept; READMEs give one per theme.
+		const pending: { node: Element; attr: string; file: string }[] = [];
+		for (const node of fragment.querySelectorAll('img, picture > source')) {
+			const attr = node.tagName === 'IMG' ? 'src' : 'srcset';
+			const value = node.getAttribute(attr) ?? '';
+			const src = attr === 'src' ? value : value.trim().split(/,?\s+/)[0];
 			if (!src || ABSOLUTE.test(src)) continue;
-			img.removeAttribute('src');
+			node.removeAttribute(attr);
 			const file = resolvePath(path, src);
-			if (file) pending.push({ img, file });
+			if (file) pending.push({ node, attr, file });
 		}
 
 		releaseAll();
@@ -92,13 +95,13 @@
 		let stale = false;
 		const loaded: ImagePayload[] = [];
 		void Promise.all(
-			pending.map(async ({ img, file }) => {
+			pending.map(async ({ node, attr, file }) => {
 				try {
 					const image = await loadEmbeddedImage(session.fs, `${session.workdir}/${file}`);
 					if (!image) return;
 					if (stale) return releaseImage(image);
 					loaded.push(image);
-					img.src = image.url!;
+					node.setAttribute(attr, image.url!);
 				} catch {
 					// A missing image stays a broken one, as it would on GitHub.
 				}
