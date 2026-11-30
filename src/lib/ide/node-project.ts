@@ -3,7 +3,7 @@ import {
 	declaresPnpm,
 	packageManagerCommand,
 	patchClonedManifest,
-	resolveInstallArgs,
+	resolveFrameworkRuntime,
 	usesWorkspaceProtocol,
 	type PackageManager
 } from './native-deps';
@@ -11,24 +11,36 @@ import { PNPM_WORKSPACE_FILE, patchPnpmOverrides } from './pnpm-workspace';
 import { ANSI } from './shell-rc';
 import type { BootContext, ProjectCommand, ProjectSource } from './project-source';
 
-/** Installs and starts a Node project as its manifest asks; `repoDir` is the project root. */
-export function nodeProject(
-	repoDir: string
-): Pick<ProjectSource, 'prepare' | 'installCommands' | 'startCommand'> {
+/**
+ * Installs and starts a Node project as its manifest asks; `repoDir` is the project root.
+ * `frameworkPort` is a function, not an `appPort` field, because sources spread this object and a
+ * spread would freeze the port before prepare() has read it.
+ */
+export function nodeProject(repoDir: string): Pick<
+	ProjectSource,
+	'prepare' | 'installCommands' | 'startCommand'
+> & {
+	frameworkPort: () => number | undefined;
+} {
 	// prepare() fills these from the manifest; until then, what a plain repo gets.
 	let packageManager: PackageManager = 'npm';
 	let install: ProjectCommand = packageManagerCommand('npm', ['install']);
+	let env: string[] = [];
+	let appPort: number | undefined;
 
 	return {
 		// Patched before the first tab opens, so the editor shows the manifest install will see.
 		prepare: async (ctx: BootContext): Promise<void> => {
 			const prepared = await prepareManifest(ctx, repoDir);
 			packageManager = prepared.packageManager;
-			install = packageManagerCommand(packageManager, prepared.installArgs);
+			env = prepared.env;
+			appPort = prepared.appPort;
+			install = packageManagerCommand(packageManager, prepared.installArgs, env);
 			if (packageManager === 'pnpm') await preparePnpmOverrides(ctx, repoDir);
 		},
 		installCommands: () => [install],
-		startCommand: (ctx: BootContext) => resolveStartScript(ctx, packageManager)
+		startCommand: (ctx: BootContext) => resolveStartScript(ctx, packageManager, env),
+		frameworkPort: () => appPort
 	};
 }
 
@@ -63,7 +75,12 @@ async function resolvePackageManager(
 async function prepareManifest(
 	ctx: BootContext,
 	repoDir: string
-): Promise<{ installArgs: string[]; packageManager: PackageManager }> {
+): Promise<{
+	installArgs: string[];
+	packageManager: PackageManager;
+	env: string[];
+	appPort?: number;
+}> {
 	const manifestPath = `${ctx.workdir}/package.json`;
 	// Outside the try, so a later failure still installs with the right manager.
 	let packageManager: PackageManager = 'npm';
@@ -74,19 +91,19 @@ async function prepareManifest(
 		if (!result) {
 			// Rare on npm: the repo already has our values, or its package.json doesn't parse.
 			ctx.write(`\r\n${ANSI.dim}Left package.json as cloned.${ANSI.reset}\r\n`);
-			return { installArgs: resolveInstallArgs(raw, packageManager), packageManager };
+			return { packageManager, ...resolveFrameworkRuntime(raw, packageManager) };
 		}
 		await ctx.fs.writeFile(manifestPath, result.patched);
 		// Header takes the leading blank line; the changes follow indented under it as one block.
 		ctx.write(`\r\n${ANSI.dim}Modified package.json${ANSI.reset}\r\n`);
 		for (const note of result.notes) ctx.write(`${ANSI.dim}  ${note}${ANSI.reset}\r\n`);
-		return { installArgs: resolveInstallArgs(result.patched, packageManager), packageManager };
+		return { packageManager, ...resolveFrameworkRuntime(result.patched, packageManager) };
 	} catch (error) {
 		ctx.write(
 			`\r\n${ANSI.coral}Could not patch package.json; installing the repo as cloned.${ANSI.reset}\r\n`
 		);
 		console.warn('Could not patch the cloned manifest:', error);
-		return { installArgs: ['install'], packageManager };
+		return { installArgs: ['install'], packageManager, env: [] };
 	}
 }
 
@@ -119,7 +136,8 @@ async function preparePnpmOverrides(ctx: BootContext, repoDir: string): Promise<
 
 async function resolveStartScript(
 	ctx: BootContext,
-	packageManager: PackageManager
+	packageManager: PackageManager,
+	env: string[]
 ): Promise<ProjectCommand | null> {
 	let scripts: Record<string, string> = {};
 	try {
@@ -135,5 +153,5 @@ async function resolveStartScript(
 		);
 		return null;
 	}
-	return packageManagerCommand(packageManager, ['run', script]);
+	return packageManagerCommand(packageManager, ['run', script], env);
 }
