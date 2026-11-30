@@ -59,6 +59,10 @@
 		<code>esbuild</code>, <code>rollup</code> and <code>lightningcss</code> are replaced with their Wasm
 		builds.
 	</li>
+	<li>
+		On npm, their entries are removed from <code>package-lock.json</code>, which npm would otherwise
+		install over the overrides.
+	</li>
 	<li>Vite 8.2+ and Nuxt 4+ get the Rolldown Wasm binding.</li>
 	<li>Turbopack is turned off for Next.js, because it is native-only.</li>
 </ul>
@@ -73,14 +77,21 @@
 <p>If you add overrides yourself, put them where your package manager reads them:</p>
 
 <ul>
-	<li>npm reads <code>overrides</code> in <code>package.json</code>.</li>
+	<li>
+		npm reads <code>overrides</code> in <code>package.json</code>, but installs what
+		<code>package-lock.json</code> pins over them. Delete the package's entries from the lockfile before
+		installing.
+	</li>
 	<li>
 		pnpm reads <code>overrides</code> in <code>pnpm-workspace.yaml</code> and ignores the
 		<code>package.json</code> field.
 	</li>
 </ul>
 
-<p>If an override has no effect, check that it is in the right file.</p>
+<p>
+	If an override has no effect, check that it is in the right file and that
+	<code>package-lock.json</code> no longer pins the package.
+</p>
 <p>
 	Some packages, such as <code>sharp</code> and <code>bcrypt</code>, have no WebAssembly build and
 	do not work in BrowserCode. Use a pure JavaScript alternative instead.
@@ -112,7 +123,10 @@
 		An error that names a platform, such as <code>@esbuild/linux-x64</code>, means a native binary.
 		Add an override.
 	</li>
-	<li>An override with no effect is probably in the wrong file for your package manager.</li>
+	<li>
+		An override with no effect is probably in the wrong file for your package manager, or still
+		pinned in <code>package-lock.json</code>.
+	</li>
 	<li>
 		A frontend that loads but cannot reach its API is probably calling a hardcoded
 		<code>localhost</code> URL. Use a relative path.

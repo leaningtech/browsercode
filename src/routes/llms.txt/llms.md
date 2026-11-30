@@ -231,16 +231,19 @@ in the URL. Java embeds (`runtime=cheerpj`) ignore `apiKey`.
   `npm:esbuild-wasm@*`, `rollup` → `npm:@rollup/wasm-node@*`, `lightningcss` →
   `npm:lightningcss-wasm@*`, `@parcel/watcher` → `npm:@parcel/watcher-wasm@*`. Where they go
   depends on the package manager: `overrides` in `package.json` for npm, `overrides` in
-  `pnpm-workspace.yaml` for pnpm, which ignores the `package.json` field. Vite 8.2+ and Nuxt 4+
-  bundle with Rolldown, which needs `@rolldown/binding-wasm32-wasi` added as a dependency
-  (`devDependencies` for Vite, `dependencies` for Nuxt) rather than an override. Next.js needs
-  `@next/swc-wasm-nodejs` pinned to the `next` version, and must not use Turbopack, which is
-  native-only. BrowserCode's own templates ship with the overrides they need. A cloned repo is
-  patched automatically before install: the `esbuild`, `rollup` and `lightningcss` overrides, the
-  Rolldown binding for Vite 8.2+ and Nuxt 4+, `--turbo`/`--turbopack` dropped from a Next.js dev
-  script (with `--webpack` added on Next 16+), and `--legacy-peer-deps` for Nuxt 4+ on npm. It
-  does not add `@next/swc-wasm-nodejs` — add that yourself for a cloned Next.js repo; the agents'
-  instruction files tell them to do this. Check what is already in place before adding more.
+  `pnpm-workspace.yaml` for pnpm, which ignores the `package.json` field. npm installs what
+  `package-lock.json` pins over `overrides`, so remove an overridden package's entries from the
+  lockfile. Vite 8.2+ and Nuxt 4+ bundle with Rolldown, which needs
+  `@rolldown/binding-wasm32-wasi` added as a dependency (`devDependencies` for Vite,
+  `dependencies` for Nuxt) rather than an override. Next.js needs `@next/swc-wasm-nodejs` pinned
+  to the `next` version, and must not use Turbopack, which is native-only. BrowserCode's own
+  templates ship with the overrides they need. A cloned repo is patched automatically before
+  install: the `esbuild`, `rollup` and `lightningcss` overrides with their `package-lock.json`
+  entries removed, the Rolldown binding for Vite 8.2+ and Nuxt 4+, `--turbo`/`--turbopack` dropped
+  from a Next.js dev script (with `--webpack` added on Next 16+), and `--legacy-peer-deps` for
+  Nuxt 4+ on npm. It does not add `@next/swc-wasm-nodejs` — add that yourself for a cloned Next.js
+  repo; the agents' instruction files tell them to do this. Check what is already in place before
+  adding more.
 - **Outbound network reaches allowlisted hosts only**: the npm registry, Yarn 2+, GitHub
   (`github.com`, `raw.githubusercontent.com`) and the major AI provider APIs. Any other host
   fails to resolve. To allowed hosts, HTTP, HTTPS, SSH (so `git@github.com:` remotes, given a

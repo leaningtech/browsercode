@@ -7,6 +7,7 @@ import {
 	usesWorkspaceProtocol,
 	type PackageManager
 } from './native-deps';
+import { NPM_LOCKFILE, pruneNpmLockfile } from './npm-lockfile';
 import { PNPM_WORKSPACE_FILE, patchPnpmOverrides } from './pnpm-workspace';
 import { ANSI } from './shell-rc';
 import type { BootContext, ProjectCommand, ProjectSource } from './project-source';
@@ -80,6 +81,7 @@ async function prepareManifest(
 		// Header takes the leading blank line; the changes follow indented under it as one block.
 		ctx.write(`\r\n${ANSI.dim}Modified package.json${ANSI.reset}\r\n`);
 		for (const note of result.notes) ctx.write(`${ANSI.dim}  ${note}${ANSI.reset}\r\n`);
+		if (packageManager === 'npm') await prepareNpmLockfile(ctx);
 		return { installArgs: resolveInstallArgs(result.patched, packageManager), packageManager };
 	} catch (error) {
 		ctx.write(
@@ -87,6 +89,25 @@ async function prepareManifest(
 		);
 		console.warn('Could not patch the cloned manifest:', error);
 		return { installArgs: ['install'], packageManager };
+	}
+}
+
+/** Unlocks the native bundlers in a committed lockfile so the overrides reach them. */
+async function prepareNpmLockfile(ctx: BootContext): Promise<void> {
+	const lockfile = `${ctx.workdir}/${NPM_LOCKFILE}`;
+	try {
+		if (!(await fileExists(ctx, lockfile))) return;
+		const result = pruneNpmLockfile(await ctx.fs.readFile(lockfile));
+		if (!result) return;
+		await ctx.fs.writeFile(lockfile, result.patched);
+		ctx.write(
+			`\r\n${ANSI.dim}Unlocked ${result.removed} entries in ${NPM_LOCKFILE} so the overrides apply${ANSI.reset}\r\n`
+		);
+	} catch (error) {
+		ctx.write(
+			`\r\n${ANSI.coral}Could not patch ${NPM_LOCKFILE}; esbuild, rollup and lightningcss may not run in the pod.${ANSI.reset}\r\n`
+		);
+		console.warn(`Could not patch ${NPM_LOCKFILE}:`, error);
 	}
 }
 
