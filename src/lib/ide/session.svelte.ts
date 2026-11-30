@@ -296,7 +296,7 @@ export class IdeSession {
 				preview: preview && !this.pendingPins.delete(path),
 				image,
 				binary: !image && isBinaryContent(content),
-				rendered: rendered && isMarkdownPath(path)
+				rendered
 			};
 			const previewIndex = entry.preview ? this.openFiles.findIndex((file) => file.preview) : -1;
 			if (previewIndex >= 0) {
@@ -331,12 +331,6 @@ export class IdeSession {
 		const entry = this.openFiles.find((file) => file.path === path);
 		if (entry) entry.preview = false;
 		else this.pendingPins.add(path);
-	}
-
-	/** Switches a Markdown tab between its rendered view and the source editor. */
-	toggleRendered(path: string): void {
-		const entry = this.openFiles.find((file) => file.path === path);
-		if (entry && isMarkdownPath(entry.path)) entry.rendered = !entry.rendered;
 	}
 
 	/** Moves a tab so it sits before the tab now at `before`; `openFiles.length` moves it to the end. */

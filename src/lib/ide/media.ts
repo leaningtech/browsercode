@@ -47,14 +47,8 @@ export async function loadEmbeddedImage(
 	absPath: string
 ): Promise<ImagePayload | null> {
 	const ext = extensionOf(absPath);
-	if (ext === 'svg') {
-		const size = await fs.fileSize(absPath);
-		if (size > MAX_IMAGE_BYTES) return null;
-		const blob = new Blob([await fs.readBinaryFile(absPath)], { type: 'image/svg+xml' });
-		return { url: URL.createObjectURL(blob), bytes: size };
-	}
-	if (!(ext in IMAGE_MIME)) return null;
-	const image = await loadImage(fs, absPath);
+	if (ext !== 'svg' && !(ext in IMAGE_MIME)) return null;
+	const image = await loadImage(fs, absPath, ext === 'svg' ? 'image/svg+xml' : undefined);
 	return image.url ? image : null;
 }
 
@@ -64,11 +58,15 @@ export function isBinaryContent(content: string): boolean {
 }
 
 /** Reads an image out of the workspace and publishes it as an object URL. */
-export async function loadImage(fs: WorkspaceFs, absPath: string): Promise<ImagePayload> {
+export async function loadImage(
+	fs: WorkspaceFs,
+	absPath: string,
+	type = IMAGE_MIME[extensionOf(absPath)]
+): Promise<ImagePayload> {
 	const size = await fs.fileSize(absPath);
 	if (size > MAX_IMAGE_BYTES) return { url: null, bytes: size };
 	const bytes = await fs.readBinaryFile(absPath);
-	const blob = new Blob([bytes], { type: IMAGE_MIME[extensionOf(absPath)] });
+	const blob = new Blob([bytes], { type });
 	return { url: URL.createObjectURL(blob), bytes: bytes.byteLength };
 }
 
