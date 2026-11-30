@@ -1,6 +1,13 @@
 import { SvelteSet } from 'svelte/reactivity';
 import type { PortalUpdate } from '$lib/pod/portals';
-import { isBinaryContent, isImagePath, loadImage, releaseImage, type ImagePayload } from './media';
+import {
+	isBinaryContent,
+	isImagePath,
+	isMarkdownPath,
+	loadImage,
+	releaseImage,
+	type ImagePayload
+} from './media';
 import type { ProjectSource } from './project-source';
 import { BOOTING, HYDRATING, type IdeRuntime } from './runtime';
 import { RUNTIMES } from './runtimes';
@@ -19,6 +26,8 @@ export type OpenFile = {
 	image?: ImagePayload;
 	/** Set when `content` is a lossy decode of non-text bytes; the tab never saves. */
 	binary?: boolean;
+	/** Set on a Markdown tab showing its rendered view instead of the editor. */
+	rendered?: boolean;
 };
 
 /**
@@ -132,7 +141,8 @@ export class IdeSession {
 			if (this.cancelled(token)) return;
 
 			const initialFile = this.source.initialFile(this.projectFiles);
-			if (initialFile) await this.openFile(initialFile);
+			// A Markdown file, typically a repo's README, greets the user rendered.
+			if (initialFile) await this.openFile(initialFile, false, isMarkdownPath(initialFile));
 			else this.loading = false;
 
 			this.source.trackBoot();
@@ -254,9 +264,10 @@ export class IdeSession {
 	 * Opens `path` as a tab (or focuses its existing tab) and makes it the active
 	 * file. A preview open reuses the current preview tab's slot instead of adding
 	 * a tab; a permanent open pins the tab. An already-open tab keeps its pin
-	 * state on a preview open, so focusing tabs never re-previews them.
+	 * state on a preview open, so focusing tabs never re-previews them. `rendered` opens a
+	 * Markdown file in its rendered view; it has no effect on a tab that is already open.
 	 */
-	async openFile(path: string, preview = false): Promise<void> {
+	async openFile(path: string, preview = false, rendered = false): Promise<void> {
 		if (!this.fsReady || this.unmounted) return;
 		const existing = this.openFiles.find((file) => file.path === path);
 		if (existing) {
@@ -284,7 +295,8 @@ export class IdeSession {
 				savedContent: content,
 				preview: preview && !this.pendingPins.delete(path),
 				image,
-				binary: !image && isBinaryContent(content)
+				binary: !image && isBinaryContent(content),
+				rendered
 			};
 			const previewIndex = entry.preview ? this.openFiles.findIndex((file) => file.preview) : -1;
 			if (previewIndex >= 0) {
@@ -309,6 +321,9 @@ export class IdeSession {
 	async openAt(path: string, line: number, column = 1): Promise<void> {
 		this.revealRequest = { path, line, column };
 		await this.openFile(path, true);
+		// The reveal lands in the editor, which a rendered Markdown tab hides.
+		const entry = this.openFiles.find((file) => file.path === path);
+		if (entry) entry.rendered = false;
 	}
 
 	/** Promotes a preview tab to a permanent one; safe to call while the tab is still loading. */
