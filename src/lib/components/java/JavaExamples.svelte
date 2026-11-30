@@ -48,8 +48,8 @@
 	</div>
 {/if}
 
-<!-- Same lilac "info" tint as the JavaScript callout, and the same job: the last two sentences name
-     what this runtime does and doesn't give you, so the tabs read as different machines. -->
+<!-- Same lilac "info" tint as the JavaScript callout, and the same job: it names what this runtime
+     does and doesn't give you, so the tabs read as different machines. -->
 <div
 	class="mb-6 flex items-start gap-2.5 rounded-lg border border-bc-orchid/18 bg-bc-orchid/6 px-3 py-2.5 text-left"
 >
@@ -59,15 +59,16 @@
 		<Icon icon="mingcute:cube-3d-line" width="14" height="14" />
 	</span>
 	<span class="text-[12px] leading-relaxed text-bc-text-muted">
-		Formerly JavaFiddle, whose links open here. Compiled and run in this tab by <a
+		Compile and run Java via <a
 			href="https://cheerpj.com"
 			target="_blank"
 			rel="noopener noreferrer"
 			class="font-medium text-bc-text underline decoration-bc-orchid/40 underline-offset-2 transition-colors hover:text-bc-link-hover hover:decoration-bc-link-hover"
 			>CheerpJ</a
-		>, a full JVM and <span class="font-mono">javac</span> in WebAssembly. Swing and AWT windows draw
-		in the Display. There's no shell or package manager here, and Share copies a link holding a snapshot
-		of the project. Nothing installs on your machine.
+		>, a full JVM in WebAssembly. Both the Java compiler (<span class="font-mono">javac</span>) and
+		the compiled applications run in your tab. Swing and AWT windows draw in the Display. Nothing is
+		installed on your computer. You can Share at any time a link holding a snapshot of the project.
+		This is an evolution of JavaFiddle, our previous Java playground.
 	</span>
 </div>
 
