@@ -61,6 +61,22 @@ const DEP_SECTIONS = new Set([
 	'peerDependencies'
 ]);
 
+/** Rewrites each of `entries` in whichever dependency section the repo declares it. */
+function forceWhereDeclared(
+	current: CurrentValue,
+	entries: Record<string, string>
+): SectionPatch[] {
+	const patches: SectionPatch[] = [];
+	for (const section of DEP_SECTIONS) {
+		const direct: Record<string, string> = {};
+		for (const [name, value] of Object.entries(entries)) {
+			if (current(section, name) !== undefined) direct[name] = value;
+		}
+		if (Object.keys(direct).length > 0) patches.push(force(section, direct));
+	}
+	return patches;
+}
+
 /** Native binaries the pod cannot execute. */
 export const WASM_BUNDLERS = {
 	esbuild: 'npm:esbuild-wasm@*',
@@ -85,17 +101,16 @@ const FRAMEWORK_RULES: FrameworkRule[] = [
 	// one file it does read, and pnpm applies those to direct dependencies as well.
 	{
 		applies: (_deps, packageManager) => packageManager === 'npm',
-		patches: (_deps, current) => {
-			const patches = [force('overrides', WASM_BUNDLERS)];
-			for (const section of DEP_SECTIONS) {
-				const direct: Record<string, string> = {};
-				for (const [name, value] of Object.entries(WASM_BUNDLERS)) {
-					if (current(section, name) !== undefined) direct[name] = value;
-				}
-				if (Object.keys(direct).length > 0) patches.push(force(section, direct));
-			}
-			return patches;
-		}
+		patches: (_deps, current) => [
+			force('overrides', WASM_BUNDLERS),
+			...forceWhereDeclared(current, WASM_BUNDLERS)
+		]
+	},
+	// sass-embedded spawns a native Dart binary; `sass` is the same compiler in pure JS, and Vite
+	// loads either through the same API.
+	{
+		applies: (deps) => deps.has('sass-embedded'),
+		patches: (_deps, current) => forceWhereDeclared(current, { 'sass-embedded': 'npm:sass@*' })
 	},
 	// Vite 8.2+: its own config/dep bundling needs a wasm32 binding for Rolldown to resolve to.
 	{
