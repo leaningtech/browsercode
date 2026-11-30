@@ -21,6 +21,10 @@
 	const number = `#${lesson.id}`;
 	// svelte-ignore state_referenced_locally
 	const shortUrl = `browsercode.io/learn/${lesson.id}`;
+	// svelte-ignore state_referenced_locally
+	const first = lesson.script[0];
+	/** The opening question is the reel's hook: larger than the captions after it. */
+	const opening = $derived(record && 'say' in first && player.caption === first.say);
 
 	let displayEl = $state<HTMLDivElement | null>(null);
 	let liveWidth = $state(0);
@@ -96,8 +100,9 @@
 		});
 		// Outside the component's own DOM, which Svelte manages.
 		document.body.append(probe);
-		const heights = lesson.script.flatMap((step) => {
+		const heights = lesson.script.flatMap((step, i) => {
 			if (!('say' in step)) return [];
+			probe.classList.toggle('opening', i === 0);
 			probe.textContent = step.say.replace(/\*/g, '');
 			return [probe.offsetHeight];
 		});
@@ -263,7 +268,7 @@
 				<span class="number">{number}</span>
 			</div>
 
-			<p class="caption" bind:this={captionEl} style="height: {captionHeight}px">
+			<p class="caption" class:opening bind:this={captionEl} style="height: {captionHeight}px">
 				{@render caption(player.caption)}
 			</p>
 
@@ -504,6 +509,10 @@
 		font-size: 56px;
 		line-height: 1.2;
 		font-weight: 650;
+	}
+	.caption.opening {
+		font-size: 76px;
+		line-height: 1.12;
 	}
 	.caption em {
 		color: #b8eef4;
