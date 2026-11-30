@@ -1,7 +1,12 @@
 <script lang="ts">
 	import { marked } from 'marked';
 	import DOMPurify from 'dompurify';
-	import { loadEmbeddedImage, releaseImage, type ImagePayload } from '$lib/ide/media';
+	import {
+		isMarkdownPath,
+		loadEmbeddedImage,
+		releaseImage,
+		type ImagePayload
+	} from '$lib/ide/media';
 	import type { IdeSession } from '$lib/ide/session.svelte';
 
 	let { session, path, content }: { session: IdeSession; path: string; content: string } = $props();
@@ -133,7 +138,9 @@
 			return;
 		}
 		const file = resolvePath(path, href);
-		if (file && session.projectFiles.includes(file)) void session.openFile(file, true);
+		if (file && session.projectFiles.includes(file)) {
+			void session.openFile(file, true, isMarkdownPath(file));
+		}
 	}
 </script>
 
