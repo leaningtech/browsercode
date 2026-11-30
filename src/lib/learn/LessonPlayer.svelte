@@ -563,6 +563,8 @@
 		font-size: 34px;
 		font-weight: 650;
 		margin-bottom: 18px;
+		/* The countdown's height before it starts, so the panel doesn't grow when it does. */
+		min-height: 60px;
 	}
 	.countdown {
 		display: grid;

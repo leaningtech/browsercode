@@ -193,7 +193,11 @@ export class LessonPlayer {
 		this.highlight = null;
 		this.cursor = null;
 		this.selection = null;
-		this.quiz = null;
+		// The puzzle is the hook: its answers show from the start, while the code types.
+		const opening = this.openingQuiz();
+		this.quiz = opening
+			? { ...opening.quiz, remaining: null, picked: null, revealed: false }
+			: null;
 		this.output = [];
 		this.showDisplay = false;
 		this.stepIndex = 0;
@@ -265,7 +269,8 @@ export class LessonPlayer {
 		this.showFile(type.file);
 		const content = this.files[type.file];
 		const from = this.typed[type.file];
-		const to = type.lines ? endOfLine(content, type.lines[1]) : content.length;
+		// Not the file's last newline: it would put the cursor on a line the panel has no room for.
+		const to = type.lines ? endOfLine(content, type.lines[1]) : content.replace(/\n$/, '').length;
 		// Each character's weight in typing time: indentation is free, a line end is a pause.
 		const weights: number[] = [];
 		let lineStart = content.lastIndexOf('\n', from - 1) + 1;
@@ -293,6 +298,7 @@ export class LessonPlayer {
 			this.cursor = end;
 		});
 		this.check(generation);
+		if (!type.lines) this.typed[type.file] = content.length;
 	}
 
 	private async edit({ edit }: EditStep, generation: number): Promise<void> {
@@ -324,13 +330,25 @@ export class LessonPlayer {
 		this.typed[edit.file] = before.length + edit.replace.length + after.length;
 	}
 
+	/** A quiz on the code as it is first typed, before anything else happens: shown from the start. */
+	private openingQuiz(): QuizStep | undefined {
+		for (const step of this.lesson.script) {
+			if ('quiz' in step) return step;
+			if (!('say' in step || 'type' in step)) return undefined;
+		}
+	}
+
+	/** The countdown, or a visitor's pick, once the code is typed. */
 	private async ask({ quiz, hold }: QuizStep, generation: number): Promise<void> {
 		this.cursor = null;
 		const seconds = quiz.seconds ?? 3;
+		// A visitor may have picked while the code typed, when this quiz was already on screen.
+		const shown = this.quiz?.options === quiz.options && !this.quiz.revealed;
+		const picked = shown ? (this.quiz?.picked ?? null) : null;
 		this.quiz = {
 			...quiz,
 			remaining: this.mode === 'record' ? seconds * 1000 : null,
-			picked: null,
+			picked,
 			revealed: false
 		};
 		this.cue('quiz');
@@ -338,7 +356,7 @@ export class LessonPlayer {
 			await this.clock.animate(seconds * 1000, (progress) => {
 				if (this.quiz) this.quiz.remaining = (1 - progress) * seconds * 1000;
 			});
-		} else {
+		} else if (picked === null) {
 			await new Promise<void>((resolve) => (this.quizAnswered = resolve));
 			this.quizAnswered = null;
 		}
