@@ -21,9 +21,6 @@ export const BP_RC =
 	`PS1="\\n\\[\\e[${DIM_SGR}m\\]╭─\\[\\e[0m\\] \\[\\e[1m\\]browsercode\\[\\e[0m\\] \\[\\e[${DIM_SGR}m\\]in\\[\\e[0m\\] \\[\\e[38;5;245m\\]\\w\\[\\e[0m\\]\\n\\[\\e[${DIM_SGR}m\\]╰─\\[\\e[0m\\]\\[\\e[${BLUE_SGR}m\\]❯\\[\\e[0m\\] "\n` +
 	`PS2="\\[\\e[${DIM_SGR}m\\]··\\[\\e[0m\\]\\[\\e[${BLUE_SGR}m\\]❯\\[\\e[0m\\] "\n` +
 	`export LS_COLORS="di=${BLUE_SGR}:ln=38;5;39:ex=38;5;46:*.md=38;5;245"\n` +
-	// Matches the Nuxt rule in native-deps.ts, so `nuxi` run by hand doesn't stop on the telemetry
-	// consent prompt.
-	'export NUXT_TELEMETRY_DISABLED=1\n' +
 	'alias ls="ls --color=auto"\n' +
 	'alias ll="ls -lah --color=auto"\n' +
 	'alias la="ls -A --color=auto"\n' +
