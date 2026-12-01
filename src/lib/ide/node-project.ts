@@ -7,7 +7,7 @@ import {
 	usesWorkspaceProtocol,
 	type PackageManager
 } from './native-deps';
-import { NPM_LOCKFILE, pruneNpmLockfile } from './npm-lockfile';
+import { NPM_LOCKFILE, isWorkspaceLockfile, pruneNpmLockfile } from './npm-lockfile';
 import { PNPM_WORKSPACE_FILE, patchPnpmOverrides } from './pnpm-workspace';
 import { ANSI } from './shell-rc';
 import type { BootContext, ProjectCommand, ProjectSource } from './project-source';
@@ -120,15 +120,22 @@ async function prepareWorkspaceRootManifest(ctx: BootContext, repoDir: string): 
 }
 
 /**
- * Unlocks the native bundlers in a committed lockfile so the overrides reach them. A subfolder of
- * an npm workspace installs from the clone root's lockfile, so that one is pruned too.
+ * Unlocks the native bundlers in a committed lockfile so the overrides reach them, or removes a
+ * workspace's lockfile. A subfolder of an npm workspace installs from the clone root's lockfile, so
+ * that one is handled too.
  */
 async function prepareNpmLockfiles(ctx: BootContext, repoDir: string): Promise<void> {
 	for (const dir of new Set([ctx.workdir, repoDir])) {
 		const lockfile = `${dir}/${NPM_LOCKFILE}`;
 		try {
 			if (!(await fileExists(ctx, lockfile))) continue;
-			const result = pruneNpmLockfile(await ctx.fs.readFile(lockfile));
+			const raw = await ctx.fs.readFile(lockfile);
+			if (isWorkspaceLockfile(raw)) {
+				await ctx.fs.deleteEntry(lockfile);
+				ctx.write(`\r\n${ANSI.dim}Removed ${lockfile} so the overrides apply${ANSI.reset}\r\n`);
+				continue;
+			}
+			const result = pruneNpmLockfile(raw);
 			if (!result) continue;
 			await ctx.fs.writeFile(lockfile, result.patched);
 			ctx.write(
@@ -136,9 +143,9 @@ async function prepareNpmLockfiles(ctx: BootContext, repoDir: string): Promise<v
 			);
 		} catch (error) {
 			ctx.write(
-				`\r\n${ANSI.coral}Could not patch ${lockfile}; esbuild, rollup and lightningcss may not run in the pod.${ANSI.reset}\r\n`
+				`\r\n${ANSI.coral}Could not update ${lockfile}; esbuild, rollup and lightningcss may not run in the pod.${ANSI.reset}\r\n`
 			);
-			console.warn(`Could not patch ${lockfile}:`, error);
+			console.warn(`Could not update ${lockfile}:`, error);
 		}
 	}
 }

@@ -61,7 +61,7 @@
 	</li>
 	<li>
 		On npm, their entries are removed from <code>package-lock.json</code>, which npm would otherwise
-		install over the overrides.
+		install over the overrides. In an npm workspace, the whole lockfile is removed.
 	</li>
 	<li>Vite 8.2+ and Nuxt 4+ get the Rolldown Wasm binding.</li>
 	<li>Turbopack is turned off for Next.js, because it is native-only.</li>
@@ -81,8 +81,8 @@
 		npm reads <code>overrides</code> in <code>package.json</code>, but installs what
 		<code>package-lock.json</code> pins over them. Delete the package's entries from the lockfile
 		before installing. In an npm workspace, npm reads <code>overrides</code> only from the root
-		<code>package.json</code>, and you also need to delete the entries of the packages that depend
-		on it.
+		<code>package.json</code>, and you need to delete <code>package-lock.json</code> instead of editing
+		it.
 	</li>
 	<li>
 		pnpm reads <code>overrides</code> in <code>pnpm-workspace.yaml</code> and ignores the
