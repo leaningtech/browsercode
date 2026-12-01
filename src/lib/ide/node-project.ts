@@ -27,6 +27,10 @@ export function nodeProject(
 			packageManager = prepared.packageManager;
 			install = packageManagerCommand(packageManager, prepared.installArgs);
 			if (packageManager === 'pnpm') await preparePnpmOverrides(ctx, repoDir);
+			if (packageManager === 'npm') {
+				await prepareWorkspaceRootManifest(ctx, repoDir);
+				await prepareNpmLockfiles(ctx, repoDir);
+			}
 		},
 		installCommands: () => [install],
 		startCommand: (ctx: BootContext) => resolveStartScript(ctx, packageManager)
@@ -81,10 +85,6 @@ async function prepareManifest(
 		// Header takes the leading blank line; the changes follow indented under it as one block.
 		ctx.write(`\r\n${ANSI.dim}Modified package.json${ANSI.reset}\r\n`);
 		for (const note of result.notes) ctx.write(`${ANSI.dim}  ${note}${ANSI.reset}\r\n`);
-		if (packageManager === 'npm') {
-			await prepareWorkspaceRootManifest(ctx, repoDir);
-			await prepareNpmLockfiles(ctx, repoDir);
-		}
 		return { installArgs: resolveInstallArgs(result.patched, packageManager), packageManager };
 	} catch (error) {
 		ctx.write(
