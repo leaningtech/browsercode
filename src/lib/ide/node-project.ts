@@ -7,6 +7,7 @@ import {
 	usesWorkspaceProtocol,
 	type PackageManager
 } from './native-deps';
+import { NPM_LOCKFILE, isWorkspaceLockfile, pruneNpmLockfile } from './npm-lockfile';
 import { PNPM_WORKSPACE_FILE, patchPnpmOverrides } from './pnpm-workspace';
 import { ANSI } from './shell-rc';
 import type { BootContext, ProjectCommand, ProjectSource } from './project-source';
@@ -26,6 +27,10 @@ export function nodeProject(
 			packageManager = prepared.packageManager;
 			install = packageManagerCommand(packageManager, prepared.installArgs);
 			if (packageManager === 'pnpm') await preparePnpmOverrides(ctx, repoDir);
+			if (packageManager === 'npm') {
+				await prepareWorkspaceRootManifest(ctx, repoDir);
+				await prepareNpmLockfiles(ctx, repoDir);
+			}
 		},
 		installCommands: () => [install],
 		startCommand: (ctx: BootContext) => resolveStartScript(ctx, packageManager)
@@ -91,6 +96,61 @@ async function prepareManifest(
 }
 
 /**
+ * npm installs a workspace member from the workspace root and reads `overrides` only from the
+ * root's package.json, so the member's own overrides never apply.
+ */
+async function prepareWorkspaceRootManifest(ctx: BootContext, repoDir: string): Promise<void> {
+	if (ctx.workdir === repoDir) return;
+	const manifestPath = `${repoDir}/package.json`;
+	try {
+		if (!(await fileExists(ctx, manifestPath))) return;
+		const raw = await ctx.fs.readFile(manifestPath);
+		if (!(JSON.parse(raw) as { workspaces?: unknown }).workspaces) return;
+		const result = patchClonedManifest(raw, 'npm');
+		if (!result) return;
+		await ctx.fs.writeFile(manifestPath, result.patched);
+		ctx.write(`\r\n${ANSI.dim}Modified ${manifestPath}${ANSI.reset}\r\n`);
+		for (const note of result.notes) ctx.write(`${ANSI.dim}  ${note}${ANSI.reset}\r\n`);
+	} catch (error) {
+		ctx.write(
+			`\r\n${ANSI.coral}Could not patch ${manifestPath}; esbuild, rollup and lightningcss may not run in the pod.${ANSI.reset}\r\n`
+		);
+		console.warn(`Could not patch ${manifestPath}:`, error);
+	}
+}
+
+/**
+ * Unlocks the native bundlers in a committed lockfile so the overrides reach them, or removes a
+ * workspace's lockfile. A subfolder of an npm workspace installs from the clone root's lockfile, so
+ * that one is handled too.
+ */
+async function prepareNpmLockfiles(ctx: BootContext, repoDir: string): Promise<void> {
+	for (const dir of new Set([ctx.workdir, repoDir])) {
+		const lockfile = `${dir}/${NPM_LOCKFILE}`;
+		try {
+			if (!(await fileExists(ctx, lockfile))) continue;
+			const raw = await ctx.fs.readFile(lockfile);
+			if (isWorkspaceLockfile(raw)) {
+				await ctx.fs.deleteEntry(lockfile);
+				ctx.write(`\r\n${ANSI.dim}Removed ${lockfile} so the overrides apply${ANSI.reset}\r\n`);
+				continue;
+			}
+			const result = pruneNpmLockfile(raw);
+			if (!result) continue;
+			await ctx.fs.writeFile(lockfile, result.patched);
+			ctx.write(
+				`\r\n${ANSI.dim}Unlocked ${result.removed} entries in ${lockfile} so the overrides apply${ANSI.reset}\r\n`
+			);
+		} catch (error) {
+			ctx.write(
+				`\r\n${ANSI.coral}Could not update ${lockfile}; esbuild, rollup and lightningcss may not run in the pod.${ANSI.reset}\r\n`
+			);
+			console.warn(`Could not update ${lockfile}:`, error);
+		}
+	}
+}
+
+/**
  * Writes the wasm bundler overrides into the `pnpm-workspace.yaml` pnpm will read: the workdir's,
  * else the clone root's, else a new one in the workdir.
  */
@@ -111,7 +171,7 @@ async function preparePnpmOverrides(ctx: BootContext, repoDir: string): Promise<
 		for (const note of result.notes) ctx.write(`${ANSI.dim}  ${note}${ANSI.reset}\r\n`);
 	} catch (error) {
 		ctx.write(
-			`\r\n${ANSI.coral}Could not patch ${PNPM_WORKSPACE_FILE}; esbuild and rollup may not run in the pod.${ANSI.reset}\r\n`
+			`\r\n${ANSI.coral}Could not patch ${PNPM_WORKSPACE_FILE}; esbuild, rollup and lightningcss may not run in the pod.${ANSI.reset}\r\n`
 		);
 		console.warn(`Could not patch ${PNPM_WORKSPACE_FILE}:`, error);
 	}
