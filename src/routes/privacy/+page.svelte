@@ -107,7 +107,7 @@
 			are still there when you come back. This information is not sent to us:
 		</p>
 		<ul>
-			<li>your colour theme, editor settings, and whether you have seen the tour;</li>
+			<li>your color theme, editor settings and whether you have seen the tour;</li>
 			<li>the OpenAI API key you enter to use Codex CLI; and</li>
 			<li>
 				each Pod's files, including your projects, cloned repositories, shell history and the
