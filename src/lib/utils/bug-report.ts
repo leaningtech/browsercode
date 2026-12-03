@@ -48,7 +48,7 @@ function body({ repo, previewUrl }: BugReportContext): string {
 	return [
 		'### What happened?',
 		'',
-		'<!-- What you expected and what happened instead. Include the steps that got you there. -->',
+		'<!-- What you expected, what happened instead, and the steps that got you there. -->',
 		'',
 		'### Session',
 		'',

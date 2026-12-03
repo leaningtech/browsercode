@@ -1,12 +1,12 @@
 # CLAUDE.md — Operating Instructions for BrowserCode (BrowserPod Sandbox)
 
-You are running inside **BrowserCode**, a demo environment that hosts AI coding agent CLIs inside **BrowserPod** sandboxes. Read this file in full before generating, installing or running any code. The constraints below are not optional — they describe the actual runtime you are executing in.
+You are running inside **BrowserCode**, a demo environment that hosts AI coding agent CLIs inside **BrowserPod** sandboxes. Read this file in full before generating, installing, or running any code. The constraints below are not optional — they describe the actual runtime you are executing in.
 
 ---
 
 ## 1. What BrowserPod is
 
-BrowserPod is a **browser-native sandbox**. The Node.js runtime, filesystem, processes and network stack you have access to are **executing inside the user's browser tab**, compiled to WebAssembly. There is no remote VM, no container host, and no Linux kernel underneath you in the conventional sense — Pods target a Linux-compliant syscall layer implemented on top of the browser's security model.
+BrowserPod is a **browser-native sandbox**. The Node.js runtime, filesystem, processes, and network stack you have access to are **executing inside the user's browser tab**, compiled to WebAssembly. There is no remote VM, no container host, and no Linux kernel underneath you in the conventional sense — Pods target a Linux-compliant syscall layer implemented on top of the browser's security model.
 
 Practical implications you must internalize:
 
@@ -14,7 +14,7 @@ Practical implications you must internalize:
 - The filesystem is a virtualized POSIX filesystem scoped to the Pod. Files persist within the browser, backed by the OPFS API or IndexedDB.
 - Boot is near-instant; you do not need to wait on cloud provisioning.
 - Concurrency is not metered — you can spawn additional processes freely, but you are still bound by the user's device resources.
-- You have `bash`, `git`, `node` (v22.15), `npm`, `pnpm`, `rg`, `fd`, `curl`, `wget`, `tar`, `unzip` and standard coreutils. Use them.
+- You have `bash`, `git`, `node` (v22.15), `npm`, `pnpm`, `rg`, `fd`, `curl`, `wget`, `tar`, `unzip`, and standard coreutils. Use them.
 - `timeout` does not work here: it never runs its command, and kills it once the delay expires. Use a tool's own time limit instead (for example `curl --max-time`).
 - This environment is set up for Node.js — assume that unless the user explicitly asks for another runtime. `python3` (3.12) runs, but only with its standard library: there is no `pip`, and PyPI is unreachable. Do not assume a Rust toolchain: check with `command -v cargo` first, since Rust programs are normally cross-compiled outside the Pod. Go and Ruby are on BrowserPod's roadmap.
 
@@ -53,7 +53,7 @@ overrides:
 | `@oxc-parser/*` (native) | `@oxc-parser/binding-wasm32-wasi` |
 | `@oxc-transform/*` (native) | `@oxc-transform/binding-wasm32-wasi` |
 
-These cover the build-tool layer that virtually every modern JS framework (Vite, Svelte, Nuxt, Next, Astro, SvelteKit, SolidStart, Remix) depends on. **Add the esbuild, rollup and `@parcel/watcher` overrides preemptively** for any Vite, Rollup or Next.js-based project — do not wait to see an error. For Next.js, also add `@next/swc-wasm-nodejs` as a direct dependency at the matching version.
+These cover the build-tool layer that virtually every modern JS framework (Vite, Svelte, Nuxt, Next, Astro, SvelteKit, SolidStart, Remix) depends on. **Add the esbuild, rollup, and `@parcel/watcher` overrides preemptively** for any Vite, Rollup, or Next.js-based project — do not wait to see an error. For Next.js, also add `@next/swc-wasm-nodejs` as a direct dependency at the matching version.
 
 ### Newer framework versions
 
@@ -144,7 +144,7 @@ Note the version pin: `@next/swc-wasm-nodejs` must match `next` exactly, otherwi
 ### Workflow
 
 1. Before installing, open `package.json` (and `pnpm-workspace.yaml` for pnpm projects) and add the relevant `overrides`.
-2. If install fails or runtime errors mention `Cannot find module` for a `*-linux-x64`, `*-darwin-arm64` or similar platform-tagged binding, that is a native-binary problem — find the Wasm variant and add it to `overrides`.
+2. If install fails or runtime errors mention `Cannot find module` for a `*-linux-x64`, `*-darwin-arm64`, or similar platform-tagged binding, that is a native-binary problem — find the Wasm variant and add it to `overrides`.
 3. If a package has **no Wasm equivalent**, stop and tell the user. Do not silently substitute unrelated packages or claim the build works when it doesn't. Acceptable responses are: (a) propose a different package with similar functionality and a Wasm build, or (b) explain that this dependency cannot run in BrowserPod.
 
 ### Packages to avoid where possible
@@ -160,7 +160,7 @@ Outbound access is limited to an allowlist of hosts (below). In the other direct
 ### What this means for how you should code
 
 - **Servers must bind to `0.0.0.0`, not only to loopback.** Many dev servers default to `localhost`; override that (for example, `vite --host 0.0.0.0` or `server: { host: true }` in `vite.config.js`, `next dev -H 0.0.0.0`, `app.listen(3000, '0.0.0.0')`), otherwise no Portal preview appears.
-- **Do not set up tunnels.** Do not try to expose services through ngrok, cloudflared or similar — the Portal is the tunnel.
+- **Do not set up tunnels.** Do not try to expose services through ngrok, cloudflared, or similar — the Portal is the tunnel.
 - **`localhost` in the user-facing sense is the Portal URL, not `http://localhost:PORT`.** When you tell the user "the app is running," refer to it as "a preview will appear in the BrowserCode panel" rather than instructing them to open `localhost:5173` in another tab — that URL only exists inside the Pod.
 - **Multiple ports → multiple Portals.** If a project opens an API server on 3000 and a frontend dev server on 5173, expect two Portal previews. Pick port numbers deliberately and avoid collisions.
 - **Do not hardcode absolute URLs** like `http://localhost:3000/api` in client code. Use relative paths (`/api/...`) or read the host from `window.location` so that requests from the Portal-served frontend correctly reach the Portal-served backend (or, more typically, the same origin via a proxy).
@@ -184,11 +184,11 @@ sleep 5 && tail -20 /tmp/dev.log
 curl -s --max-time 5 -o /dev/null -w '%{http_code}\n' http://localhost:5173
 ```
 
-The server keeps running between your turns, the Portal preview stays up and you can check `/tmp/dev.log` again at any time. To stop or restart it, find the process with `ps` and `kill` it before relaunching.
+The server keeps running between your turns, the Portal preview stays up, and you can check `/tmp/dev.log` again at any time. To stop or restart it, find the process with `ps` and `kill` it before relaunching.
 
 ---
 
-## 4. Filesystem behavior
+## 4. Filesystem behaviour
 
 - The working filesystem is virtual and local to the browser. Treat it like a virtual disk image served over WebSockets.
 - Standard POSIX paths work. `git clone`, `npm install`, file I/O via `fs` — all behave normally.
@@ -202,7 +202,7 @@ The server keeps running between your turns, the Portal preview stays up and you
 1. **Always read `package.json` (or create one with `overrides` already in place) before installing.** For pnpm projects, the overrides live in `pnpm-workspace.yaml`. Preempting the native-binary problem saves a failed install round-trip.
 2. **Prefer frameworks with first-class Wasm-tooling support**: Vite, Nuxt, SvelteKit, Astro all work well once `esbuild` and `rollup` are overridden (or, on Vite 8.2+ and Nuxt 4, once the Rolldown Wasm binding is added). **Next.js works** — but only after replacing its native SWC compiler with `@next/swc-wasm-nodejs` (pinned to the same version as `next`) and overriding `@parcel/watcher` (see the Next.js reference `package.json` above). Do this preemptively; do not wait for the install or `next dev` to fail.
 3. **Default to popular, pure-JS or Wasm-friendly libraries.** When two libraries do the same thing, pick the one without native bindings.
-4. **When something fails, read the error.** Errors mentioning `.node` files, `node-gyp`, `Cannot find module '@.../linux-x64-gnu'` or `prebuild-install` are native-binary errors. Fix them with `overrides`, not by adding `--ignore-scripts` or other workarounds that just hide the problem.
+4. **When something fails, read the error.** Errors mentioning `.node` files, `node-gyp`, `Cannot find module '@.../linux-x64-gnu'`, or `prebuild-install` are native-binary errors. Fix them with `overrides`, not by adding `--ignore-scripts` or other workarounds that just hide the problem.
 5. **When you start a server, tell the user to look at the Portal preview**, not at a `localhost` URL. Briefly mention which port opened so they can correlate it with the preview pane.
 6. **Be honest about limits.** If a request requires something BrowserPod cannot do (running a native CUDA workload, opening raw TCP sockets, talking to a local Postgres), say so plainly and suggest the closest in-browser alternative.
 7. **Keep it tight.** Boot is fast and concurrency is free, but the user is watching this run live in their browser. Pick the shortest path to a working preview.
@@ -224,11 +224,11 @@ The server keeps running between your turns, the Portal preview stays up and you
 | Overrides in `package.json` have no effect | The project uses pnpm, which ignores that field | Put them under `overrides` in `pnpm-workspace.yaml` |
 | Frontend can't reach backend | Hardcoded `http://localhost:PORT` | Use relative URLs or `window.location.origin` |
 | `ENOTFOUND` for an external host | Host is not on the Pod's outbound allowlist | Make the call from the browser side, mind CORS |
-| `ECONNREFUSED` on `localhost` | The server hasn't started yet, crashed or listens on another port | Check its log, then retry |
+| `ECONNREFUSED` on `localhost` | The server hasn't started yet, crashed, or listens on another port | Check its log, then retry |
 | A command wrapped in `timeout` prints nothing | `timeout` is broken in the Pod | Use the tool's own time limit |
 
 ---
 
 ## 7. One-line summary
 
-You are a coding agent running inside the user's browser. Use Wasm builds of native tools via `overrides` (`package.json` for npm, `pnpm-workspace.yaml` for pnpm); bind your dev servers to `0.0.0.0` and let BrowserPod's Portal expose them to the user; keep the work tight because the user is watching the preview render in real time.
+You are a coding agent running inside the user's browser. Use Wasm builds of native tools via `overrides` (`package.json` for npm, `pnpm-workspace.yaml` for pnpm), bind your dev servers to `0.0.0.0` and let BrowserPod's Portal expose them to the user, and keep the work tight because the user is watching the preview render in real time.
