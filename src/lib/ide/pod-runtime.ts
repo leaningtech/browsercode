@@ -7,7 +7,14 @@ import { podNetworkOptions } from '$lib/pod/api-key';
 import { onTerminalOutput, writePodFile, writeToTerminal } from '$lib/pod/fs';
 import { podBlocker, type PodBlocker } from '$lib/utils/platform';
 import { PodFs } from './pod-fs';
-import { ANSI, BP_RC, BP_RC_PATH } from './shell-rc';
+import {
+	ANSI,
+	BP_RC,
+	BP_RC_PATH,
+	NODE_PRELOAD,
+	NODE_PRELOAD_ENV,
+	NODE_PRELOAD_PATH
+} from './shell-rc';
 import type { BootContext, ProjectSource } from './project-source';
 import { SETUP, STARTING, type IdeRuntime, type RuntimeEnv } from './runtime';
 import type { WorkspaceFs } from './workspace-fs';
@@ -24,6 +31,8 @@ export class PodRuntime implements IdeRuntime {
 	private outputTerminal: Terminal | null = null;
 	/** Set by `boot`; every later hook runs against the boot that set it. */
 	private env: RuntimeEnv | null = null;
+	/** Empty until the preload is on disk: NODE_OPTIONS naming a missing file stops Node starting. */
+	private nodeEnv: string[] = [];
 
 	constructor(
 		private readonly source: ProjectSource,
@@ -68,6 +77,7 @@ export class PodRuntime implements IdeRuntime {
 		onTerminalOutput(this.outputTerminal, env.onOutput);
 		this.writeBanner();
 		await this.writeShellRc(pod);
+		await this.writeNodePreload(pod);
 		if (env.cancelled()) return null;
 
 		pod.onPortal(({ url, port }) => {
@@ -156,7 +166,7 @@ export class PodRuntime implements IdeRuntime {
 	): Promise<void> {
 		if (!this.pod || !this.outputTerminal) return;
 		this.logCommand(command, args);
-		const fullEnv = [...(color ? COLOR_ENV : []), ...env];
+		const fullEnv = [...this.nodeEnv, ...(color ? COLOR_ENV : []), ...env];
 		await this.pod.run(command, args, {
 			echo: false,
 			terminal: this.outputTerminal,
@@ -190,6 +200,16 @@ export class PodRuntime implements IdeRuntime {
 			await writePodFile(pod, BP_RC_PATH, BP_RC);
 		} catch (error) {
 			console.warn('Could not write shell rc:', error);
+		}
+	}
+
+	/** Best-effort: a failed write only skips the polyfill. */
+	private async writeNodePreload(pod: BrowserPod): Promise<void> {
+		try {
+			await writePodFile(pod, NODE_PRELOAD_PATH, NODE_PRELOAD);
+			this.nodeEnv = [NODE_PRELOAD_ENV];
+		} catch (error) {
+			console.warn('Could not write Node preload:', error);
 		}
 	}
 }
