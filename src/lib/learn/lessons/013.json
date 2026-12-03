@@ -1,0 +1,58 @@
+{
+	"id": "013",
+	"series": "bug-hunt",
+	"title": "Sam's late, and Java won't shout",
+	"topic": "strings are immutable",
+	"difficulty": 1,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "Sam's late again. Time to SHOUT 📢",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["SAM!!!", "sam!!!", "Sam!!!", "Error"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "sam!!!"
+			}
+		},
+		{
+			"say": "toUpperCase makes a NEW string. We threw it away.",
+			"highlight": [3, 3]
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "name.toUpperCase()",
+				"replace": "name = name.toUpperCase()"
+			}
+		},
+		{
+			"run": {
+				"expect": "SAM!!!"
+			}
+		},
+		{
+			"say": "Keep the result ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  String name = \"sam\";\n  name.toUpperCase();\n  System.out.println(name + \"!!!\");\n}\n"
+		}
+	]
+}

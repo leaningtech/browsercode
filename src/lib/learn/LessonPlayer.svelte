@@ -41,18 +41,28 @@
 	 * The video's code panel fits the lesson's longest file and widest line, so a three-line
 	 * puzzle is big rather than lost in an empty editor. Up to 14 lines show at once; longer code
 	 * scrolls as it is typed. The font starts from the widest line (28 to 40px) and shrinks at
-	 * mount if the whole lesson, panels included, is too tall for the frame.
+	 * mount if the whole lesson, panels included, is too tall for the frame. Both count the code
+	 * as every edit leaves it, since a fix can be longer than the bug.
 	 */
 	// svelte-ignore state_referenced_locally
-	const stageLines = lesson.files.flatMap(({ content }) => content.replace(/\n$/, '').split('\n'));
-	let stageFont = $state(
-		Math.round(
-			Math.max(28, Math.min(40, 860 / ((Math.max(...stageLines.map((l) => l.length)) + 4.5) * 0.6)))
-		)
-	);
+	const stageVersions = (() => {
+		const files = new Map(lesson.files.map(({ path, content }) => [path, content]));
+		const lines = () => [...files.values()].flatMap((c) => c.replace(/\n$/, '').split('\n'));
+		const versions = [lines()];
+		for (const step of lesson.script) {
+			if (!('edit' in step)) continue;
+			const { file, find, replace } = step.edit;
+			files.set(file, (files.get(file) ?? '').replace(find, replace));
+			versions.push(lines());
+		}
+		return versions;
+	})();
+	const stageWidest = Math.max(...stageVersions.flat().map((line) => line.length));
+	const stageRows = Math.max(...stageVersions.map((lines) => lines.length));
+	let stageFont = $state(Math.round(Math.max(28, Math.min(40, 860 / ((stageWidest + 4.5) * 0.6)))));
 	const stageCode = $derived.by(() => {
 		const lineHeight = Math.round(stageFont * 1.5);
-		const shown = Math.min(14, Math.max(4, stageLines.length));
+		const shown = Math.min(14, Math.max(4, stageRows));
 		// Tab, the code's own padding, and the rows.
 		return { fontSize: stageFont, height: 62 + stageFont + shown * lineHeight };
 	});
@@ -316,6 +326,10 @@
 						{/if}
 					</div>
 					{@render quizOptions(quiz)}
+					<!-- A reel can't take a pick, so its countdown asks for one in the comments. -->
+					<p class="comment-prompt" class:invisible={quiz.remaining === null || quiz.revealed}>
+						Comment your guess before the reveal 💬
+					</p>
 				</div>
 			{/if}
 		</div>
@@ -576,6 +590,13 @@
 		color: #07090e;
 		font-size: 34px;
 		font-weight: 700;
+	}
+	.comment-prompt {
+		margin: 18px 0 0;
+		color: #b8eef4;
+		font-size: 30px;
+		font-weight: 600;
+		text-align: center;
 	}
 	.stage .options {
 		display: grid;

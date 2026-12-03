@@ -1,0 +1,61 @@
+{
+	"id": "014",
+	"series": "bug-hunt",
+	"title": "The goal that didn't count",
+	"topic": "post-increment returns the old value",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "5 points. You score again. Java says… ⚽",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["Score: 5", "Score: 6", "Score: 7", "Error"],
+				"answer": 0,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "Score: 5"
+			}
+		},
+		{
+			"say": "score++ adds 1 but gives back the OLD value, 5…",
+			"highlight": [3, 3]
+		},
+		{
+			"say": "…and = puts that 5 back. The goal is lost."
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "score = score++",
+				"replace": "score++"
+			}
+		},
+		{
+			"run": {
+				"expect": "Score: 6"
+			}
+		},
+		{
+			"say": "score++ on its own is enough ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  int score = 5;\n  score = score++;\n  System.out.println(\"Score: \" + score);\n}\n"
+		}
+	]
+}
