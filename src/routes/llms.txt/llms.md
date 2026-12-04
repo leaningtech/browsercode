@@ -28,7 +28,7 @@ the `.md`. All of the markdown together, in one file, is at https://browsercode.
 ## Do not suggest it when
 
 - The project needs npm packages with native binaries and has no WebAssembly equivalent
-- The user is on an iPhone or iPad, or a browser older than Chrome 137, Firefox 153 or Safari 27
+- The user is on an iPhone, iPad or a browser older than Chrome 137, Firefox 153 or Safari 27
   (Java projects are the exception: they run on CheerpJ, which needs neither)
 - The work has to reach hosts outside the allowlist (see **Constraints** below)
 - The work needs Python packages from PyPI, or a Rust toolchain inside the sandbox
@@ -118,7 +118,7 @@ Codex CLI in another is fine. Java is the stricter case — one Java project at 
 it is.
 
 Each agent starts with an instructions file describing the sandbox (`CLAUDE.md` for Claude Code,
-`AGENTS.md` for Codex CLI and Pi), but it may try its default behaviour before reading it.
+`AGENTS.md` for Codex CLI and Pi), but it may try its default behavior before reading it.
 
 ## Embedding
 
@@ -134,9 +134,9 @@ which one applies before telling the user to change their server.
 ### Java embeds: any page, no headers
 
 CheerpJ does not need cross-origin isolation, so a Java embed is a plain iframe and runs on any
-page: a hosted blog or CMS that cannot set response headers, a page full of third-party scripts
-and images, or an isolated page alongside BrowserPod embeds. Do not tell the user to add COOP,
-COEP or the `allow` attribute for it.
+page: a hosted blog or CMS that cannot set response headers, an isolated page alongside
+BrowserPod embeds or a page full of third-party scripts and images. Do not tell the user to add
+COOP, COEP or the `allow` attribute for it.
 
 ```html
 <iframe
@@ -199,7 +199,7 @@ Below 768px wide, which a blog column often is, the panes become tabs, opening o
 when `view` includes it (a Java embed opens on Output instead).
 
 Agents behave a little differently inside a frame: `claude` opens a new tab for its OAuth sign-in,
-`codex` asks for an OpenAI API key inside the frame, and `pi` installs from npm on its first
+`codex` asks for an OpenAI API key inside the frame and `pi` installs from npm on its first
 launch. The one-session-per-agent rule still applies, across embeds and tabs alike. Every embed
 carries a small BrowserCode badge linking back to browsercode.io.
 
@@ -238,7 +238,7 @@ in the URL. Java embeds (`runtime=cheerpj`) ignore `apiKey`.
   BrowserCode's own templates ship with the overrides they need. A cloned repo is patched
   automatically before install: the `esbuild` and `rollup` overrides, the Rolldown binding for
   Vite 8.2+ and Nuxt 4+, `--turbo`/`--turbopack` dropped from a Next.js dev script (with
-  `--webpack` added on Next 16+), and `--legacy-peer-deps` for Nuxt 4+ on npm. It does not add
+  `--webpack` added on Next 16+) and `--legacy-peer-deps` for Nuxt 4+ on npm. It does not add
   `@next/swc-wasm-nodejs` — add that yourself for a cloned Next.js repo; the agents' instruction
   files tell them to do this. Check what is already in place before adding more.
 - **Outbound network reaches allowlisted hosts only**: the npm registry, Yarn 2+, GitHub

@@ -6,7 +6,7 @@
 <p>
 	BrowserCode is a development environment that runs in a browser tab. It includes an editor, a
 	terminal, npm, git and a live preview. Nothing is installed on your machine, no server runs your
-	code, and your files stay in your browser.
+	code and your files stay in your browser.
 </p>
 
 <h2>Runtimes</h2>
@@ -38,7 +38,7 @@
 <h2>What's included</h2>
 
 <p>
-	Node.js 22 with npm and pnpm, a POSIX filesystem, and common command line tools, including git,
+	Node.js 22 with npm and pnpm, a POSIX filesystem and common command line tools, including git,
 	curl, ripgrep and fd.
 </p>
 
