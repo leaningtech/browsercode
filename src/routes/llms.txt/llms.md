@@ -134,8 +134,9 @@ which one applies before telling the user to change their server.
 ### Java embeds: any page, no headers
 
 CheerpJ does not need cross-origin isolation, so a Java embed is a plain iframe and runs on any
-page: a hosted blog or CMS that cannot set response headers, an isolated page alongside BrowserPod embeds or a page full of third-party scripts and images. Do not tell the user to add COOP,
-COEP or the `allow` attribute for it.
+page: a hosted blog or CMS that cannot set response headers, an isolated page alongside
+BrowserPod embeds or a page full of third-party scripts and images. Do not tell the user to add
+COOP, COEP or the `allow` attribute for it.
 
 ```html
 <iframe

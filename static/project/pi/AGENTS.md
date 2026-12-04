@@ -6,7 +6,7 @@ You are running inside **BrowserCode**, a demo environment that hosts AI coding 
 
 ## 1. What BrowserPod is
 
-BrowserPod is a **browser-native sandbox**. The Node.js runtime, filesystem, processes and network stack you have access to are **executing inside the user's browser tab**, compiled to WebAssembly. There is no remote VM, no container host, and no Linux kernel underneath you in the conventional sense — Pods target a Linux-compliant syscall layer implemented on top of the browser's security model.
+BrowserPod is a **browser-native sandbox**. The Node.js runtime, filesystem, processes and network stack you have access to are **executing inside the user's browser tab**, compiled to WebAssembly. There is no remote VM, no container host and no Linux kernel underneath you in the conventional sense — Pods target a Linux-compliant syscall layer implemented on top of the browser's security model.
 
 Practical implications you must internalize:
 

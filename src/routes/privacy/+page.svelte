@@ -160,7 +160,7 @@
 		<p>
 			BrowserCode's <strong>"Report a bug"</strong> links each open a new issue on our public GitHub repository,
 			pre-filled with the BrowserCode page you were on, the repository you had open, your preview URL,
-			your browser's user agent and the BrowserCode and BrowserPod versions. Nothing is sent until you
+			the BrowserCode and BrowserPod versions and your browser's user agent. Nothing is sent until you
 			submit the issue on GitHub, and you can edit or remove any of it first. Issues are public, and are
 			handled under GitHub's privacy policy. The same applies to anything you post on our Discord server.
 		</p>
