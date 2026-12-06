@@ -2,11 +2,6 @@
 	import Icon from '@iconify/svelte';
 	import { idePath, parseGitHubUrl } from '$lib/github/parse';
 
-	let {
-		autofocus = false,
-		onNavigate
-	}: { autofocus?: boolean; onNavigate?: (path: string) => void } = $props();
-
 	let url = $state('');
 	let error = $state('');
 
@@ -25,16 +20,9 @@
 			error = 'Paste a github.com repo, file, commit or pull request URL';
 			return;
 		}
-		const path = idePath(target);
-		// Callers with a live session to protect (the Sidebar's dialog) pass their own
-		// navigateWithLeaveGuard-backed navigate; the plain /ide landing page has no session yet,
-		// so it's fine to fall back to a full reload here — still the pod-teardown mechanism.
-		if (onNavigate) onNavigate(path);
-		else window.location.href = path;
-	}
-
-	function focusInput(el: HTMLInputElement) {
-		if (autofocus) el.focus();
+		// The /ide landing has no session running yet, so there is nothing for a leave guard to
+		// protect: a plain full reload, which is still the pod-teardown mechanism.
+		window.location.href = idePath(target);
 	}
 </script>
 
@@ -45,7 +33,6 @@
 		: 'border-bc-border'}"
 >
 	<input
-		use:focusInput
 		type="text"
 		value={url}
 		oninput={(e) => handleInput(e.currentTarget)}
