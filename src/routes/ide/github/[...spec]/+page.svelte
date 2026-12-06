@@ -5,21 +5,20 @@
 	import IdeShell from '$lib/components/ide/IdeShell.svelte';
 	import { IdeSession } from '$lib/ide/session.svelte';
 	import { repoSource } from '$lib/ide/repo-source';
-	import { isValidRepoPath } from '$lib/github/parse';
+	import { parseRepoSpec } from '$lib/github/parse';
 	import { SITE_API_KEY } from '$lib/pod/api-key';
 
-	// `[...dir]` matches the empty segment, so /…/tree/<ref> arrives here with dir = ''.
-	const owner = $page.params.owner ?? '';
-	const repo = $page.params.repo ?? '';
-	const ref = $page.params.ref ?? '';
-	const dir = $page.params.dir ?? '';
+	// One catch-all, parsed by the same grammar the clone form uses, so what this route accepts
+	// and what the form accepts cannot drift apart. The ref stays joined to any directory below
+	// it; only the remote can say where one ends and the other begins, so `repoSource` splits it
+	// during hydrate. Read once, like the session it builds: switching repos tears the pod down
+	// by navigating, so a new target arrives as a fresh component, not as changed params.
+	const spec = parseRepoSpec(($page.params.spec ?? '').split('/').filter(Boolean));
 
-	const valid = isValidRepoPath({ owner, repo, ref, dir });
-
-	const session = new IdeSession(repoSource({ owner, repo, ref, dir }), SITE_API_KEY);
+	const session = spec && new IdeSession(repoSource(spec), SITE_API_KEY);
 </script>
 
-{#if valid}
+{#if session}
 	<IdeShell {session} />
 {:else}
 	<div class="bc-page-bg flex h-full w-full items-center justify-center p-4 text-bc-mist">
@@ -31,10 +30,11 @@
 			</div>
 			<h3 class="mb-2 text-sm font-semibold text-bc-text">Invalid repository URL</h3>
 			<p class="text-[12px] leading-relaxed text-bc-text-muted">
-				Expected
-				<code class="text-bc-text"
-					>/ide/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;</code
-				>.
+				Expected <code class="text-bc-text">/ide/github/&lt;owner&gt;/&lt;repo&gt;</code>, on its
+				own or followed by <code class="text-bc-text">/tree/&lt;ref&gt;/&lt;dir&gt;</code>,
+				<code class="text-bc-text">/blob/&lt;ref&gt;/&lt;file&gt;</code>,
+				<code class="text-bc-text">/commit/&lt;sha&gt;</code> or
+				<code class="text-bc-text">/pull/&lt;number&gt;</code>.
 			</p>
 			<a
 				href={resolve('/ide')}

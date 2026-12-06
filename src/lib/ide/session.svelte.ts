@@ -41,8 +41,21 @@ export class IdeSession {
 	readonly source: ProjectSource;
 	/** The machine the project runs on, chosen by the source. */
 	readonly runtime: IdeRuntime;
-	/** Directory the project lives in on the runtime; file paths resolve against it. */
-	readonly workdir: string;
+	/**
+	 * Directory the project lives in on the runtime; file paths resolve against it. Read through
+	 * the source every time, because a clone only learns its sub-directory once the ref its URL
+	 * named has been resolved against the remote, during hydrate.
+	 */
+	get workdir(): string {
+		return this.source.workdir;
+	}
+
+	/**
+	 * How the project is named in the header and in a downloaded zip. Held here rather than read
+	 * from the source each time, because a clone only learns which sub-directory it booted once
+	 * its ref is resolved, and the header has to notice when it does.
+	 */
+	label = $state('');
 
 	projectFiles = $state<string[]>([]);
 	/** Explicitly-known directories (from UI folder actions); lets empty folders render in the tree. */
@@ -81,7 +94,7 @@ export class IdeSession {
 
 	constructor(source: ProjectSource, apiKey: string | undefined) {
 		this.source = source;
-		this.workdir = source.workdir;
+		this.label = source.label;
 		this.runtime = RUNTIMES[source.runtime](source, apiKey);
 	}
 
@@ -137,6 +150,14 @@ export class IdeSession {
 
 			// The project exists on disk now, so the editor may read from it.
 			this.fsReady = true;
+
+			// Whatever the source could fetch ahead of time gives way to what actually landed.
+			const landed = await this.source.relistFiles?.(ctx);
+			if (this.cancelled(token)) return;
+			if (landed) this.projectFiles = landed;
+			// Hydrate may have resolved what the project is called; the header is watching.
+			this.label = this.source.label;
+
 			await this.source.prepare?.(ctx);
 			if (this.cancelled(token)) return;
 

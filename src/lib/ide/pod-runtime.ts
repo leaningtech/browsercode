@@ -125,9 +125,13 @@ export class PodRuntime implements IdeRuntime {
 
 	/** All a source gets of the pod; `cancelled` stays bound to the boot that set `env`. */
 	private context(): BootContext {
+		const { source } = this;
 		return {
 			fs: this.fs,
-			workdir: this.source.workdir,
+			// A getter, not a value: a clone resolves its sub-directory part-way through hydrate.
+			get workdir() {
+				return source.workdir;
+			},
 			write: (data) => this.termWrite(data),
 			run: (command, args, options) => this.runInOutput(command, args, options),
 			cancelled: () => this.env?.cancelled() ?? true
