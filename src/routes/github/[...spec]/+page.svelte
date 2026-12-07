@@ -33,10 +33,10 @@
 				<code class="text-bc-text">/pull/&lt;number&gt;</code>.
 			</p>
 			<a
-				href={resolve('/ide')}
+				href={resolve('/github')}
 				class="mt-4 inline-block rounded-md bg-bc-azure/90 px-3 py-1.5 text-[12px] font-medium text-bc-abyss transition hover:bg-bc-azure"
 			>
-				Back to playground
+				Back to Clone &amp; Run
 			</a>
 		</div>
 	</div>
