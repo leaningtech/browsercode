@@ -93,7 +93,9 @@ function baseMeta(
 	routeId: string | null,
 	params: Partial<Record<string, string>>
 ): Omit<PageMeta, 'site'> {
-	const { tool, owner, repo, id } = params;
+	const { tool, id } = params;
+	// The repo route is one catch-all, so the owner and name are the first two parts of `spec`.
+	const [owner, repo] = (params.spec ?? '').split('/');
 	if (routeId === '/agents/[tool]' && isEnabledTool(tool)) {
 		const { label } = toolItems.find((t) => t.id === tool)!;
 		return {
