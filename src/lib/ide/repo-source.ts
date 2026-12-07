@@ -14,7 +14,6 @@ import { nodeProject } from './node-project';
 import { projectLink } from './project-link';
 import type { BootContext, ProjectSource } from './project-source';
 
-/** Where a captured command leaves its output for the workspace fs to read back. */
 const CAPTURE_PATH = '/tmp/browsercode-capture';
 
 export function repoSource(spec: RepoSpec): ProjectSource {
@@ -23,10 +22,8 @@ export function repoSource(spec: RepoSpec): ProjectSource {
 	const url = `https://github.com/${slug}`;
 	const repoDir = `${POD_HOME}/${repo}`;
 	const { frameworkPort, ...node } = nodeProject(repoDir);
-	// Filled in by hydrate, once the remote's refs say where `rest`'s ref ends. Everything that
-	// depends on the sub-directory reads it through a getter, so it is never captured too early.
+	// Both set during hydrate; `checkout` is read through getters, so nothing reads it too early.
 	let checkout: Checkout | null = null;
-	// For a `/blob/` URL: the file it named, relative to the repo root, once the ref is known.
 	let openFile: string | null = null;
 
 	return {
@@ -76,8 +73,7 @@ export function repoSource(spec: RepoSpec): ProjectSource {
 		},
 		relistFiles: (ctx: BootContext): Promise<string[]> =>
 			listClonedFiles(ctx, repoDir, checkout, slug),
-		// A file the URL named wins, when the clone actually has it. When it does not — a typo, or a
-		// path that only exists on another ref — the repo still boots, on its README.
+		// If the clone lacks the named file (a typo, say), the repo opens on its README instead.
 		initialFile: (files: string[]) =>
 			(openFile && files.includes(openFile) ? openFile : undefined) ??
 			findReadme(files) ??
@@ -88,21 +84,14 @@ export function repoSource(spec: RepoSpec): ProjectSource {
 	};
 }
 
-/** What a URL came to mean once the remote answered. */
 type Plan = {
-	/** Where the project lands, and the ref that got it. */
 	checkout: Checkout;
-	/** The file a `/blob/` URL named, to open once the clone is listed. */
 	openFile: string | null;
 	/** Set when `git clone --branch` cannot reach the target, so it has to be fetched by hand. */
 	fetch: { target: string; branch: string } | null;
 };
 
-/**
- * Turns a URL and the remote's refs into what to check out. Every choice the boot makes about
- * *what* it is cloning is here, with no pod in sight: `hydrate` is then just the two commands
- * that act on it. Throws the message a failed boot should show when the repo has no such thing.
- */
+/** Throws the message a failed boot shows when the repo has no such ref or pull request. */
 function planCheckout(spec: RepoSpec, refs: RemoteRefs, slug: string): Plan {
 	if (spec.kind === 'pull') {
 		if (!refs.pulls.has(spec.number))
@@ -118,8 +107,7 @@ function planCheckout(spec: RepoSpec, refs: RemoteRefs, slug: string): Plan {
 	const resolved = splitRest(spec.rest, refs);
 	if (!resolved) throw new Error(unresolved(slug, spec.rest));
 
-	// A `/blob/` URL's trailing path is a file to open, not a directory to boot from, so it moves
-	// aside and leaves the project rooted where any other clone of this ref would be.
+	// A `/blob/` path is a file to open, so the project stays rooted at the repo.
 	const blob = spec.kind === 'blob';
 	return {
 		checkout: blob ? { ...resolved, dir: '' } : resolved,
@@ -131,11 +119,8 @@ function planCheckout(spec: RepoSpec, refs: RemoteRefs, slug: string): Plan {
 }
 
 /**
- * Brings in a target `git clone --branch` cannot take — a pull request's `refs/pull/<n>/head`, or
- * a bare commit — by building the repo in place: init, fetch that one object shallowly, then put
- * it on a local branch so anyone who opens the terminal can see where they are. GitHub serves a
- * whole SHA whether or not any branch still points at it, and a PR's ref lives on the repo the PR
- * was opened against, which is why a fork needs nothing extra here.
+ * For a PR ref or a bare commit, which `git clone --branch` can't take. A PR's ref lives on the
+ * base repo, so a PR from a fork needs nothing extra. The local branch names it in `git status`.
  */
 async function fetchInto(
 	ctx: BootContext,
@@ -150,10 +135,6 @@ async function fetchInto(
 	await git('-C', repoDir, 'checkout', '-q', '-b', branch, 'FETCH_HEAD');
 }
 
-/**
- * Why nothing in the repo claimed `rest`. A shortened SHA gets its own answer: it is not a typo,
- * and the fix — paste the whole thing — is not something "no such branch" would ever suggest.
- */
 function unresolved(slug: string, rest: string): string {
 	if (!rest) return `${slug} advertises no default branch`;
 	if (shaPrefix(rest) === 'short')
@@ -161,32 +142,27 @@ function unresolved(slug: string, rest: string): string {
 	return `No branch, tag or commit in ${slug} matches "${rest}"`;
 }
 
-/** Names the hydrate step before the remote has been asked, so it reads from the URL alone. */
+/** Shown before the remote answers, so it can only go by the URL. */
 function hydrateLabel(spec: RepoSpec): string {
 	if (spec.kind === 'pull') return 'fetching pull request';
 	return shaPrefix(spec.rest) === 'full' ? 'fetching commit' : 'cloning repository';
 }
 
-/** How a commit is written anywhere a person reads it. */
 function shortSha(ref: string): string {
 	return ref.slice(0, 7);
 }
 
-/** What the URL asked for, for the bug report, before the remote has resolved it. */
+/** Fills a bug report filed before the remote has resolved the ref. */
 function specRef(spec: RepoSpec): string {
 	return spec.kind === 'pull' ? `pull/${spec.number}` : spec.rest;
 }
 
 /**
- * The file tree the pod is still cloning, fetched from the GitHub API so the tree has something
- * in it while the pod boots. It is a guess: the ref hasn't been resolved yet, so this assumes the
- * common shapes — the default branch is `main` or `master`, and a ref holds no slashes. A wrong
- * guess, a private repo or a spent rate limit all come back empty and cost nothing, because
- * `relistFiles` replaces whatever this returns with the clone's own listing.
+ * An early preview from the GitHub API, guessing `main` or `master` and a ref without slashes. A
+ * failure returns empty, and `relistFiles` replaces the result with the clone's listing anyway.
  */
 async function guessRepoTree(spec: RepoSpec): Promise<string[]> {
-	// A pull request's head branch is not in the URL, and asking the API for it would spend the
-	// unauthenticated budget on a preview that `relistFiles` is about to replace anyway.
+	// The URL doesn't name a PR's branch, and looking it up would spend API budget on a preview.
 	if (spec.kind === 'pull') return [];
 
 	const { owner, repo, rest } = spec;
@@ -210,10 +186,7 @@ async function guessRepoTree(spec: RepoSpec): Promise<string[]> {
 	return [];
 }
 
-/**
- * What the clone actually produced, which is the authoritative file list: it survives a spent
- * GitHub rate limit, and it is the only listing that knows which ref `rest` resolved to.
- */
+/** The authoritative list: it survives a spent rate limit and knows which ref `rest` became. */
 async function listClonedFiles(
 	ctx: BootContext,
 	repoDir: string,
@@ -224,14 +197,12 @@ async function listClonedFiles(
 	const scoped = await trackedFiles(ctx, repoDir, dir);
 	if (scoped.length > 0) return scoped;
 
-	// Nothing came back: either the clone never landed, or the URL named a directory the repo
-	// does not have. Telling those apart is worth the one extra command, on a failed boot only.
+	// Tells a missing directory from a failed clone; the extra command runs on failed boots only.
 	if (dir && (await trackedFiles(ctx, repoDir, '')).length > 0)
 		throw new Error(`Directory "${dir}" not found in ${slug}@${checkout?.ref}`);
 	throw new Error(`Nothing was cloned from ${slug}. The clone may have failed — see Output.`);
 }
 
-/** Tracked paths under `dir`, relative to it; `dir` empty lists the whole clone. */
 async function trackedFiles(ctx: BootContext, repoDir: string, dir: string): Promise<string[]> {
 	const scope = dir ? ` -- ${shQuote(dir)}` : '';
 	const output = await capture(ctx, `git -C ${shQuote(repoDir)} ls-files${scope}`);
@@ -244,10 +215,7 @@ async function trackedFiles(ctx: BootContext, repoDir: string, dir: string): Pro
 		.sort();
 }
 
-/**
- * Runs a shell command on the runtime and returns its output. `BootContext.run` only streams to
- * the Output terminal, so the command redirects into a file the workspace fs can read back.
- */
+/** `BootContext.run` only streams to the terminal, so output comes back through a file. */
 async function capture(ctx: BootContext, command: string): Promise<string> {
 	await ctx.run('bash', ['-c', `${command} > ${CAPTURE_PATH} 2>/dev/null`], {
 		cwd: POD_HOME,

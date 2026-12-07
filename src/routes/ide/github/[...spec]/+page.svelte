@@ -8,11 +8,7 @@
 	import { parseRepoSpec } from '$lib/github/parse';
 	import { SITE_API_KEY } from '$lib/pod/api-key';
 
-	// One catch-all, parsed by the same grammar the clone form uses, so what this route accepts
-	// and what the form accepts cannot drift apart. The ref stays joined to any directory below
-	// it; only the remote can say where one ends and the other begins, so `repoSource` splits it
-	// during hydrate. Read once, like the session it builds: switching repos tears the pod down
-	// by navigating, so a new target arrives as a fresh component, not as changed params.
+	// Read once: switching repos reloads the page, so new params always arrive in a new component.
 	const spec = parseRepoSpec(($page.params.spec ?? '').split('/').filter(Boolean));
 
 	const session = spec && new IdeSession(repoSource(spec), SITE_API_KEY);

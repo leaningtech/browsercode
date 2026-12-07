@@ -1,30 +1,21 @@
 /**
- * Turns anything that names a GitHub repo — a pasted URL, a clone URL, an `owner/repo` shorthand
- * — into the `/ide/github/…` path that boots it.
- *
- * Parsing is synchronous and never touches the network, so the Clone action can tell as you type
- * whether an input is cloneable. That is also its limit: a URL says *what* a repo is called, but
- * only the remote knows where a ref's name ends and a sub-directory's path begins, because a
- * branch may itself contain slashes. So `rest` is left joined here and split at boot, against the
- * refs the remote advertises — which is also where a commit SHA is told from a branch name (see
- * `refs.ts` and `repo-source.ts`).
+ * GitHub URLs are parsed offline, so the clone form can validate as you type. `rest` stays joined:
+ * only the remote knows where a ref with slashes ends, so `refs.ts` splits it at boot.
  */
 
-/** What a URL names inside a repo, before anything is resolved against the remote. */
+/** What a URL names inside a repo, before the remote resolves it. */
 export type RepoTarget =
 	| {
 			/** `tree` boots a directory; `blob` boots the repo and opens one file. */
 			kind: 'tree' | 'blob';
 			/**
-			 * Ref and the path below it, still joined, exactly as they followed `/tree/` or
-			 * `/blob/`: `main`, `feat/sitemap`, `main/packages/app`, `main/src/app.ts`, or a commit
-			 * SHA. Empty names the default branch at the root, and only `tree` allows it.
+			 * Ref and the path below it, unsplit (`feat/sitemap/src`, or a SHA). Empty means the
+			 * default branch at the root, and only `tree` allows it.
 			 */
 			rest: string;
 	  }
 	| {
 			kind: 'pull';
-			/** The pull request's number; it boots from `refs/pull/<number>/head`. */
 			number: number;
 	  };
 
@@ -35,13 +26,8 @@ export type RepoSpec = { owner: string; repo: string } & RepoTarget;
 const SEGMENT = /^[\w.-]+$/;
 
 /**
- * Every GitHub path keyword we boot, and what it means here.
- *
- * `tree`, `commits` and `commit` all name a ref to boot at — a branch, a tag or a commit SHA,
- * told apart against the remote rather than here. `blob` and `edit` name one file at a ref; they
- * are the same GitHub page one click apart, and both get pasted. `releases` is deliberately
- * absent, naming a build rather than a tree, and `pull` is handled on its own below because it
- * carries a number where these carry a path.
+ * `commit` and `commits` boot a ref like `tree`; `edit` opens a file like `blob`. `releases` names
+ * a build rather than a tree, so it is left out.
  */
 const KEYWORDS = new Map<string, 'tree' | 'blob'>([
 	['tree', 'tree'],
@@ -52,16 +38,14 @@ const KEYWORDS = new Map<string, 'tree' | 'blob'>([
 ]);
 
 /**
- * Parses a pasted GitHub URL, a clone URL in any of GitHub's transports, or an `owner/repo`
- * shorthand. Returns null when the input isn't a shape we can boot, so callers can say so in
- * place rather than navigating to a dead route.
+ * Takes a repo, file, commit or pull request URL, a clone URL or `owner/repo`. Null for anything
+ * else, so callers refuse it in place.
  */
 export function parseGitHubUrl(input: string): RepoSpec | null {
 	// A pasted URL can carry newlines or stray spaces; the whole thing is one value.
 	const compact = input.trim().replace(/\s+/g, '');
 
-	// `owner/repo#123` is how a pull request is written in prose. Read it before the fragment is
-	// dropped below along with the `#readme` and `?tab=…` that ride on URLs copied from GitHub.
+	// Read the `owner/repo#123` shorthand before the `#…` fragment is stripped below.
 	const pull = /#(\d+)$/.exec(compact);
 
 	const cleaned = compact
@@ -77,26 +61,20 @@ export function parseGitHubUrl(input: string): RepoSpec | null {
 		.replace(/\/+$/, '');
 
 	const segments = cleaned.split('/').filter(Boolean);
-	// A bare `owner/repo` carrying a number is that repo's pull request.
 	if (pull && segments.length === 2) segments.push('pull', pull[1]);
 	return parseRepoSpec(segments);
 }
 
-/**
- * The grammar itself, over already-split path segments. The `/ide/github/[...spec]` route and the
- * clone form both come through here, so there is one answer to what a bootable path looks like.
- */
+/** Shared by the `[...spec]` route and the clone form, so both accept the same paths. */
 export function parseRepoSpec(segments: string[]): RepoSpec | null {
 	const [owner, repo, keyword, ...rest] = segments;
 	if (!owner || !repo || !isOwner(owner) || !isSegment(repo)) return null;
 
-	// `owner/repo` alone: the repo's default branch, whatever the remote says it is.
 	if (keyword === undefined) return { owner, repo, kind: 'tree', rest: '' };
 
 	if (keyword === 'pull') {
 		const number = pullNumber(rest[0]);
-		// Anything after the number is the tab GitHub happened to be on — `/files`, `/commits` —
-		// which describes its own UI, not the ref, so it is ignored rather than refused.
+		// Anything after the number is a GitHub tab, such as `/files`, not part of the ref.
 		return number === null ? null : { owner, repo, kind: 'pull', number };
 	}
 
@@ -120,23 +98,18 @@ export function idePath(spec: RepoSpec): string {
 	return `/ide/github/${specPath(spec)}`;
 }
 
-/** A positive pull request number, or null for anything else in that position. */
 function pullNumber(segment: string | undefined): number | null {
 	if (segment === undefined || !/^\d+$/.test(segment)) return null;
 	const number = Number(segment);
 	return number > 0 ? number : null;
 }
 
-/**
- * A GitHub account name. Dots are the giveaway that an input named some other host, since GitHub
- * allows none in a user or organization name — without this, `gitlab.com/group` would parse as the
- * owner `gitlab.com` and only fail once the clone had already started.
- */
+/** GitHub allows no dots in account names, so `gitlab.com/group` fails here, not at clone. */
 function isOwner(segment: string): boolean {
 	return !segment.includes('.') && isSegment(segment);
 }
 
-/** One path segment, with no traversal and nothing the route or a git ref would refuse. */
+/** Rejects `.` and `..`, so a path can't climb out of the clone. */
 function isSegment(segment: string): boolean {
 	return segment !== '.' && segment !== '..' && SEGMENT.test(segment);
 }

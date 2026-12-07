@@ -1,14 +1,9 @@
 /**
- * Reading a remote's refs, and splitting a URL's `rest` against them.
- *
- * `github.com/o/r/tree/feat/sitemap/src` is ambiguous on its face: `feat/sitemap` could be a
- * branch holding a `src` directory, or a `feat` branch holding `sitemap/src`. Only the repo can
- * say. GitHub resolves this server-side; we resolve it from `git ls-remote`, which costs one
- * request to the remote we are about to clone from and nothing from the GitHub API's 60/hr
- * unauthenticated budget.
+ * `tree/feat/sitemap/src` may mean branch `feat/sitemap` or branch `feat`, and only the repo knows.
+ * It is asked with `git ls-remote`, which spends none of the GitHub API's 60/hr budget.
  */
 
-/** What a remote advertises: its default branch, every branch and tag, and its pull requests. */
+/** The default branch, branch and tag names, and the pull request a URL asked for. */
 export type RemoteRefs = {
 	/** From the `HEAD` symref, so `owner/repo` alone boots the branch GitHub shows. */
 	defaultBranch: string | null;
@@ -23,27 +18,17 @@ export type Checkout = {
 	/** A branch or tag name, or a full commit SHA. */
 	ref: string;
 	dir: string;
-	/**
-	 * True when `ref` is a commit rather than a branch or tag. `git clone --branch` takes only a
-	 * name, so a commit has to be fetched into a repo that already exists.
-	 */
+	/** `git clone --branch` takes only a name, so a commit is fetched into an empty repo instead. */
 	commit: boolean;
 };
 
-/** A commit git can ask a remote for by name. GitHub serves any whole one, abbreviated none. */
+/** GitHub serves a commit by its whole SHA, never an abbreviated one. */
 const FULL_SHA = /^[0-9a-f]{40}$/i;
 
-/**
- * Hex and commit-shaped, but shorter than the remote will answer to. Seven is where git's own
- * abbreviation starts, and it keeps ordinary words that happen to be hex out of this.
- */
+/** Seven is git's default abbreviation length, and keeps short hex words like `cafe` out. */
 const SHORT_SHA = /^[0-9a-f]{7,39}$/i;
 
-/**
- * Whether `rest` opens with a commit SHA, and whether git can fetch it as written. A short one is
- * worth naming: the remote serves only what it advertises or a whole SHA, so "no such branch"
- * would be the wrong thing to tell someone who pasted seven characters from `git log`.
- */
+/** Spots a short SHA, so the error can ask for the full one rather than say "no such branch". */
 export function shaPrefix(rest: string): 'full' | 'short' | null {
 	const first = rest.split('/')[0];
 	if (FULL_SHA.test(first)) return 'full';
@@ -51,20 +36,7 @@ export function shaPrefix(rest: string): 'full' | 'short' | null {
 	return null;
 }
 
-/**
- * Parses `git ls-remote --symref <url>`:
- *
- * ```
- * ref: refs/heads/main	HEAD
- * 33e810f…	refs/heads/feat/sitemap
- * a1b2c3d…	refs/tags/v1.0.0
- * 7f3a91c…	refs/pull/98/head
- * ```
- *
- * Peeled tags (`refs/tags/v1^{}`) are dropped as duplicates, and so are the `refs/pull/<n>/merge`
- * refs: that is a merge commit GitHub keeps only while the PR can be merged cleanly, whereas
- * `/head` is the branch the author actually pushed, which is what the URL named.
- */
+/** Parses `git ls-remote --symref`; peeled tags (`v1^{}`) repeat their tag, so they are skipped. */
 export function parseLsRemote(output: string): RemoteRefs {
 	let defaultBranch: string | null = null;
 	const names = new Set<string>();
@@ -90,14 +62,8 @@ export function parseLsRemote(output: string): RemoteRefs {
 }
 
 /**
- * Splits `rest` into the ref it starts with and the directory below it, preferring the longest
- * ref that matches — the same rule GitHub applies, and the one that makes `feat/sitemap/src`
- * come out as `feat/sitemap` + `src` when both `feat` and `feat/sitemap` exist.
- *
- * An empty `rest` means the default branch at the repo root. A commit SHA is what is left once no
- * name has claimed the start of `rest` — names win, because a ref is what the URL usually meant
- * and a branch named like a SHA is pathological. Null when nothing matches at all, which is a
- * typo, a shortened SHA, or a branch that has since been deleted.
+ * The longest matching name wins, as on GitHub, and a full SHA is tried only after every name.
+ * Null means a typo, a short SHA or a deleted branch.
  */
 export function splitRest(rest: string, { defaultBranch, names }: RemoteRefs): Checkout | null {
 	if (rest === '') return defaultBranch ? { ref: defaultBranch, dir: '', commit: false } : null;

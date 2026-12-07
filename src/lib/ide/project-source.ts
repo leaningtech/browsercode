@@ -51,11 +51,7 @@ export type ProjectSource = {
 	/** Fetched before the runtime boots, so the file tree renders while the project arrives. */
 	listFiles: () => Promise<string[]>;
 	hydrate: (ctx: BootContext, files: string[]) => Promise<void>;
-	/**
-	 * The file list as it actually landed, read from the runtime after `hydrate`. A source whose
-	 * `listFiles` can only guess — a clone, whose ref is resolved against the remote as it boots —
-	 * corrects the tree here. Absent where `listFiles` is already the whole truth.
-	 */
+	/** Replaces the tree after `hydrate`, for a source whose `listFiles` could only guess. */
 	relistFiles?: (ctx: BootContext) => Promise<string[]>;
 	/** Runs once the files are readable, before the first tab opens. */
 	prepare?: (ctx: BootContext) => Promise<void>;

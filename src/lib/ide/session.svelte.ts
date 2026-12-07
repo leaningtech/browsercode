@@ -42,18 +42,16 @@ export class IdeSession {
 	/** The machine the project runs on, chosen by the source. */
 	readonly runtime: IdeRuntime;
 	/**
-	 * Directory the project lives in on the runtime; file paths resolve against it. Read through
-	 * the source every time, because a clone only learns its sub-directory once the ref its URL
-	 * named has been resolved against the remote, during hydrate.
+	 * Directory the project lives in on the runtime; file paths resolve against it. Read live,
+	 * because a clone learns its sub-directory only during hydrate.
 	 */
 	get workdir(): string {
 		return this.source.workdir;
 	}
 
 	/**
-	 * How the project is named in the header and in a downloaded zip. Held here rather than read
-	 * from the source each time, because a clone only learns which sub-directory it booted once
-	 * its ref is resolved, and the header has to notice when it does.
+	 * The project's name in the header and a downloaded zip. State, not a read of the source, so
+	 * the header updates when a clone resolves its ref during hydrate.
 	 */
 	label = $state('');
 
@@ -151,7 +149,6 @@ export class IdeSession {
 			// The project exists on disk now, so the editor may read from it.
 			this.fsReady = true;
 
-			// Whatever the source could fetch ahead of time gives way to what actually landed.
 			const landed = await this.source.relistFiles?.(ctx);
 			if (this.cancelled(token)) return;
 			if (landed) this.projectFiles = landed;
