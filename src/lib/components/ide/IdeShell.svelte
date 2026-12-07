@@ -158,7 +158,12 @@
 	}
 
 	// Recomputed as the preview moves ports, so a report always carries the live portal URL.
-	let bugReportHref = $derived(bugReportUrl({ repo: session.source.repo, previewUrl: portal.url }));
+	// `source.repo` isn't reactive, and a clone only resolves its ref during hydrate; reading
+	// `fsReady`, set once hydrate is done, recomputes the link with the ref that was cloned.
+	let bugReportHref = $derived.by(() => {
+		void session.fsReady;
+		return bugReportUrl({ repo: session.source.repo, previewUrl: portal.url });
+	});
 
 	// A keyless pod serves no portals, so its loader hands over to the KeylessPreview card once the
 	// dev server starts. One-way: a later `run` resets the stage, and the card should stay put.
