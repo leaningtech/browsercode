@@ -35,7 +35,7 @@
 		of records and streams.
 	</li>
 	<li>
-		A <a href={resolve('/clone')}>public GitHub repo</a>. Paste its URL on the
+		A <a href={resolve('/github')}>public GitHub repo</a>. Paste its URL on the
 		<strong>Clone &amp; Run</strong> page, which the GitHub entry in the sidebar opens, or into the clone
 		field on the JavaScript page.
 	</li>

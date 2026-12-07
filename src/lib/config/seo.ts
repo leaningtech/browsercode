@@ -161,7 +161,7 @@ function baseMeta(
 			description: `Run ${list(enabledTools.map((t) => t.label))} in a sandbox in your browser tab: nothing to install and no access to your machine. ${SITE_NAME}.`
 		};
 	}
-	if (routeId === '/clone') {
+	if (routeId === '/github') {
 		return {
 			title: titled('Clone & Run a GitHub repo in your browser'),
 			description:

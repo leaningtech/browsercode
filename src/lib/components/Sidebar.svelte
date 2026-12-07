@@ -26,11 +26,11 @@
 	let isAgentsSection = $derived($page.route.id?.startsWith('/agents') ?? false);
 	// /ide is JavaScript and /java is Java: two destinations under one IDE entry, which the rail
 	// nested beneath it lights one of. A cloned repo also lives under /ide, but it belongs to the
-	// GitHub entry, alongside the /clone page that starts one.
+	// GitHub entry, alongside the /github page that starts one.
 	let isJavaSection = $derived($page.route.id === '/java');
 	let isJsSection = $derived($page.route.id?.startsWith('/ide') ?? false);
 	let isRepoSection = $derived($page.route.id?.startsWith('/ide/github') ?? false);
-	let isCloneSection = $derived($page.route.id === '/clone' || isRepoSection);
+	let isCloneSection = $derived($page.route.id === '/github' || isRepoSection);
 	let isIdeSection = $derived((isJsSection && !isRepoSection) || isJavaSection);
 	let isDocsSection = $derived($page.route.id?.startsWith('/docs') ?? false);
 
@@ -411,7 +411,7 @@
 			{/if}
 		</div>
 		<!-- Clone & Run: a GitHub repo is a third way in, as much a destination as the IDE or the
-		     agents, so it sits at their level rather than nested under the IDE. It opens the /clone
+		     agents, so it sits at their level rather than nested under the IDE. It opens the /github
 		     page, and an open repo (/ide/github/…) lights it too. No menu of its own, so it dismisses
 		     the Agents one on the way in, which would otherwise hang beside it for the grace period. -->
 		<div
@@ -420,7 +420,7 @@
 			onmouseenter={closeFlyoutNow}
 		>
 			<button
-				onclick={() => navigate('/clone')}
+				onclick={() => navigate('/github')}
 				aria-label="Clone & Run from GitHub"
 				aria-current={isCloneSection ? 'page' : undefined}
 				class="relative flex w-full items-center justify-center rounded-md p-2.5 transition-all duration-150
