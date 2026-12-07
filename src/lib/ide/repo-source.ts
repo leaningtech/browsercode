@@ -50,7 +50,15 @@ export function repoSource(spec: RepoSpec): ProjectSource {
 		},
 		listFiles: () => guessRepoTree(spec),
 		hydrate: async (ctx: BootContext): Promise<void> => {
-			const refs = parseLsRemote(await capture(ctx, `git ls-remote --symref ${url}.git`));
+			// Without GIT_TERMINAL_PROMPT=0, a missing or private repo hangs the boot on a username
+			// prompt. Every pull request adds two refs, so only the one the URL names is listed.
+			const pull = spec.kind === 'pull' ? ` refs/pull/${spec.number}/head` : '';
+			const refs = parseLsRemote(
+				await capture(
+					ctx,
+					`GIT_TERMINAL_PROMPT=0 git ls-remote --symref ${url}.git HEAD 'refs/heads/*' 'refs/tags/*'${pull}`
+				)
+			);
 			if (refs.names.length === 0)
 				throw new Error(`Could not read ${slug}. Does it exist, and is it public?`);
 
