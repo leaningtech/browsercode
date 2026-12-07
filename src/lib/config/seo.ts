@@ -28,7 +28,7 @@ const NOINDEX_ROUTES = ['/embed', '/learn'];
  * pages of disabled tools, which are prerendered for exactly that reason.
  *
  * A <meta> tag only reaches URLs that have their own file. Everything else gets the SPA shell,
- * 404.html: with a 404 status for unknown URLs, and with a 200 for /ide/github/… repo views
+ * 404.html: with a 404 status for unknown URLs, and with a 200 for /github/… repo views
  * (static/_redirects), which take `X-Robots-Tag` from static/_headers instead. The legacy
  * /<tool> URLs are redirected in static/_redirects.
  *
@@ -101,9 +101,8 @@ function baseMeta(
 			description: `Run ${label}, unmodified, in a sandbox in your browser tab: nothing to install and no access to your machine. ${SITE_NAME}.`
 		};
 	}
-	// Before /ide, whose JavaScript title would otherwise claim a repo that may be in any language.
 	// Named for the repo, so several open in tabs can be told apart.
-	if (routeId?.startsWith('/ide/github/')) {
+	if (routeId?.startsWith('/github/')) {
 		const name = owner && repo ? `${owner}/${repo}` : undefined;
 		return {
 			title: titled(name ?? 'GitHub repo'),

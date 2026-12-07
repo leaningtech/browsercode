@@ -26,8 +26,8 @@
 			</div>
 			<h3 class="mb-2 text-sm font-semibold text-bc-text">Invalid repository URL</h3>
 			<p class="text-[12px] leading-relaxed text-bc-text-muted">
-				Expected <code class="text-bc-text">/ide/github/&lt;owner&gt;/&lt;repo&gt;</code>, on its
-				own or followed by <code class="text-bc-text">/tree/&lt;ref&gt;/&lt;dir&gt;</code>,
+				Expected <code class="text-bc-text">/github/&lt;owner&gt;/&lt;repo&gt;</code>, on its own or
+				followed by <code class="text-bc-text">/tree/&lt;ref&gt;/&lt;dir&gt;</code>,
 				<code class="text-bc-text">/blob/&lt;ref&gt;/&lt;file&gt;</code>,
 				<code class="text-bc-text">/commit/&lt;sha&gt;</code> or
 				<code class="text-bc-text">/pull/&lt;number&gt;</code>.

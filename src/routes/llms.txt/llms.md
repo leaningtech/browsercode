@@ -38,25 +38,25 @@ the `.md`. All of the markdown together, in one file, is at https://browsercode.
 
 Build these directly; they are stable.
 
-| URL                                                                  | Result                                                                                                                                                                  |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `https://browsercode.io/`                                            | Landing page                                                                                                                                                            |
-| `https://browsercode.io/ide`                                         | JavaScript template picker plus a GitHub clone form                                                                                                                     |
-| `https://browsercode.io/ide?framework=<id>`                          | Boots that template straight into the IDE                                                                                                                               |
-| `https://browsercode.io/ide#<project>`                               | Opens a project shared with the Share button from a template or repo; the hash carries every file except lockfiles, with images left empty                              |
-| `https://browsercode.io/java`                                        | Java Playground: picker for the Java examples                                                                                                                           |
-| `https://browsercode.io/java?example=<name>`                         | Boots a Java example, on Java 25: `helloworld`, `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection` |
-| `https://browsercode.io/java#<project>`                              | Opens a Java project shared with the Share button; the hash carries its files and Java version (8 when it names none)                                                   |
-| `https://browsercode.io/ide/github/<owner>/<repo>`                   | Clones a repo at its default branch and boots it                                                                                                                        |
-| `https://browsercode.io/ide/github/<owner>/<repo>/tree/<ref>/`       | As above, at a branch or tag                                                                                                                                            |
-| `https://browsercode.io/ide/github/<owner>/<repo>/tree/<ref>/<dir>`  | As above, scoped to a subdirectory                                                                                                                                      |
-| `https://browsercode.io/ide/github/<owner>/<repo>/blob/<ref>/<file>` | Boots the repo and opens that file                                                                                                                                      |
-| `https://browsercode.io/ide/github/<owner>/<repo>/commit/<sha>`      | Boots a commit, given its full 40-character SHA                                                                                                                         |
-| `https://browsercode.io/ide/github/<owner>/<repo>/pull/<number>`     | Boots a pull request, including one opened from a fork                                                                                                                  |
-| `https://browsercode.io/agents`                                      | Picker for the coding CLIs                                                                                                                                              |
-| `https://browsercode.io/agents/<tool>`                               | Boots that CLI in a terminal                                                                                                                                            |
-| `https://browsercode.io/embed/builder`                               | Builds the iframe snippet for an embed: pick what to embed and which panes to show                                                                                      |
-| `https://browsercode.io/embed?…`                                     | Embeddable build, see **Embedding** below                                                                                                                               |
+| URL                                                              | Result                                                                                                                                                                  |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `https://browsercode.io/`                                        | Landing page                                                                                                                                                            |
+| `https://browsercode.io/ide`                                     | JavaScript template picker plus a GitHub clone form                                                                                                                     |
+| `https://browsercode.io/ide?framework=<id>`                      | Boots that template straight into the IDE                                                                                                                               |
+| `https://browsercode.io/ide#<project>`                           | Opens a project shared with the Share button from a template or repo; the hash carries every file except lockfiles, with images left empty                              |
+| `https://browsercode.io/java`                                    | Java Playground: picker for the Java examples                                                                                                                           |
+| `https://browsercode.io/java?example=<name>`                     | Boots a Java example, on Java 25: `helloworld`, `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection` |
+| `https://browsercode.io/java#<project>`                          | Opens a Java project shared with the Share button; the hash carries its files and Java version (8 when it names none)                                                   |
+| `https://browsercode.io/github/<owner>/<repo>`                   | Clones a repo at its default branch and boots it                                                                                                                        |
+| `https://browsercode.io/github/<owner>/<repo>/tree/<ref>/`       | As above, at a branch or tag                                                                                                                                            |
+| `https://browsercode.io/github/<owner>/<repo>/tree/<ref>/<dir>`  | As above, scoped to a subdirectory                                                                                                                                      |
+| `https://browsercode.io/github/<owner>/<repo>/blob/<ref>/<file>` | Boots the repo and opens that file                                                                                                                                      |
+| `https://browsercode.io/github/<owner>/<repo>/commit/<sha>`      | Boots a commit, given its full 40-character SHA                                                                                                                         |
+| `https://browsercode.io/github/<owner>/<repo>/pull/<number>`     | Boots a pull request, including one opened from a fork                                                                                                                  |
+| `https://browsercode.io/agents`                                  | Picker for the coding CLIs                                                                                                                                              |
+| `https://browsercode.io/agents/<tool>`                           | Boots that CLI in a terminal                                                                                                                                            |
+| `https://browsercode.io/embed/builder`                           | Builds the iframe snippet for an embed: pick what to embed and which panes to show                                                                                      |
+| `https://browsercode.io/embed?…`                                 | Embeddable build, see **Embedding** below                                                                                                                               |
 
 ### Template ids for `framework=`
 
@@ -78,7 +78,7 @@ windows draw in a Display that takes the preview pane's place. There is no shell
 
 `svelte`, `react` and `vue` are Vite starters for those libraries. They are **not** SvelteKit,
 Create React App or Nuxt. For SvelteKit or any other framework without a template, clone a
-starter repo with the `/ide/github/…` form instead.
+starter repo with the `/github/…` form instead.
 
 Case and surrounding whitespace do not matter, and common spellings of a template's own name
 resolve to it (`next`, `next.js`, `nuxtjs`, `vuejs`, `vue3`, `reactjs`, `expressjs`, `vitejs`).
@@ -87,16 +87,18 @@ different framework.
 
 ### Cloning a GitHub repo
 
-Take any GitHub repo URL and put `browsercode.io/ide/` in front of its path:
+Take any GitHub repo URL and replace `github.com` with `browsercode.io/github`:
 
 ```
-https://browsercode.io/ide/github/leaningtech/browsercode
-https://browsercode.io/ide/github/leaningtech/browsercode/tree/main/
-https://browsercode.io/ide/github/vitejs/vite/tree/main/packages/create-vite/template-vanilla
-https://browsercode.io/ide/github/leaningtech/browsercode/blob/main/src/app.html
-https://browsercode.io/ide/github/leaningtech/browsercode/pull/98
-https://browsercode.io/ide/github/leaningtech/browsercode/commit/971edd6c40b450706ea498e37733644a80bb9782
+https://browsercode.io/github/leaningtech/browsercode
+https://browsercode.io/github/leaningtech/browsercode/tree/main/
+https://browsercode.io/github/vitejs/vite/tree/main/packages/create-vite/template-vanilla
+https://browsercode.io/github/leaningtech/browsercode/blob/main/src/app.html
+https://browsercode.io/github/leaningtech/browsercode/pull/98
+https://browsercode.io/github/leaningtech/browsercode/commit/971edd6c40b450706ea498e37733644a80bb9782
 ```
+
+Links in the older `/ide/github/…` form redirect here, so existing links keep working.
 
 `/tree/<ref>/` is optional. Without it the repo's own default branch boots, whatever it is called,
 so you do not need to know it in advance.

@@ -352,7 +352,7 @@
 					<EmbedBadge class="-ml-1" />
 					<span class="h-3.5 w-px shrink-0 bg-bc-border"></span>
 				{/if}
-				<!-- Switching projects happens by navigating away (sidebar Ide flyout or an /ide/github URL). -->
+				<!-- Switching projects happens by navigating away (sidebar Ide flyout or a /github URL). -->
 				<span class="truncate text-bc-text">{session.label}</span>
 				{#if session.selectedFile}
 					<span class="text-bc-icon">/</span>

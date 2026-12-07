@@ -25,13 +25,12 @@
 	let isHome = $derived($page.route.id === '/');
 	let isAgentsSection = $derived($page.route.id?.startsWith('/agents') ?? false);
 	// /ide is JavaScript and /java is Java: two destinations under one IDE entry, which the rail
-	// nested beneath it lights one of. A cloned repo also lives under /ide, but it belongs to the
-	// GitHub entry, alongside the /github page that starts one.
+	// nested beneath it lights one of.
 	let isJavaSection = $derived($page.route.id === '/java');
 	let isJsSection = $derived($page.route.id?.startsWith('/ide') ?? false);
-	let isRepoSection = $derived($page.route.id?.startsWith('/ide/github') ?? false);
-	let isCloneSection = $derived($page.route.id === '/github' || isRepoSection);
-	let isIdeSection = $derived((isJsSection && !isRepoSection) || isJavaSection);
+	let isRepoSection = $derived($page.route.id?.startsWith('/github/') ?? false);
+	let isCloneSection = $derived($page.route.id?.startsWith('/github') ?? false);
+	let isIdeSection = $derived(isJsSection || isJavaSection);
 	let isDocsSection = $derived($page.route.id?.startsWith('/docs') ?? false);
 
 	// Route id rather than pathname, so a trailing slash cannot break the match.
@@ -63,9 +62,9 @@
 	let isJavaLandingOnly = $derived(isJavaSection && !opensAProject);
 
 	let isActiveAgentSession = $derived($page.route.id === '/agents/[tool]');
-	// A booted framework (/ide?framework=...) or cloned GitHub repo (/ide/github/...) — the bare
+	// A booted framework (/ide?framework=...) or cloned GitHub repo (/github/...) — the bare
 	// landing picker has nothing running yet, so it's excluded.
-	let isActiveIdeSession = $derived(isJsSection && opensAProject);
+	let isActiveIdeSession = $derived((isJsSection || isRepoSection) && opensAProject);
 	let isActiveJavaSession = $derived(isJavaSection && opensAProject);
 
 	// Full reloads are deliberate here: they're the teardown mechanism for a running pod
@@ -103,8 +102,7 @@
 			// A single heading's worth: the frameworks are one list, where Java's examples are four.
 			groups: [{ id: 'frameworks', label: 'Frameworks', items: frameworkRailItems }],
 			open: (item) => `/ide?framework=${item.id}`,
-			// A cloned repo also lives under /ide, but it lights the sidebar's GitHub entry instead.
-			current: () => isJsSection && !isRepoSection,
+			current: () => isJsSection,
 			landingOnly: () => isIdeLandingOnly
 		},
 		{
@@ -412,7 +410,7 @@
 		</div>
 		<!-- Clone & Run: a GitHub repo is a third way in, as much a destination as the IDE or the
 		     agents, so it sits at their level rather than nested under the IDE. It opens the /github
-		     page, and an open repo (/ide/github/…) lights it too. No menu of its own, so it dismisses
+		     page, and an open repo (/github/…) lights it too. No menu of its own, so it dismisses
 		     the Agents one on the way in, which would otherwise hang beside it for the grace period. -->
 		<div
 			class="group relative flex items-center justify-center"

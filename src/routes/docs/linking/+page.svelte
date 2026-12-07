@@ -40,11 +40,11 @@
 
 <pre><code
 		>https://github.com/leaningtech/browsercode/tree/main/static
-https://browsercode.io/ide/github/leaningtech/browsercode/tree/main/static</code
+https://browsercode.io/github/leaningtech/browsercode/tree/main/static</code
 	></pre>
 
 <p>
-	Replace <code>github.com</code> with <code>browsercode.io/ide/github</code>. The rest of the path
+	Replace <code>github.com</code> with <code>browsercode.io/github</code>. The rest of the path
 	stays the same, including a subdirectory. BrowserCode clones the repo, installs dependencies and
 	runs the project's dev script.
 </p>
@@ -87,13 +87,13 @@ https://browsercode.io/ide/github/leaningtech/browsercode/tree/main/static</code
 
 <p>In Markdown:</p>
 
-<pre><code>[Open in BrowserCode](https://browsercode.io/ide/github/you/your-repo/tree/main/)</code
+<pre><code>[Open in BrowserCode](https://browsercode.io/github/you/your-repo/tree/main/)</code
 	></pre>
 
 <p>In HTML:</p>
 
 <pre><code
-		>&lt;a href="https://browsercode.io/ide/github/you/your-repo/tree/main/"&gt;
+		>&lt;a href="https://browsercode.io/github/you/your-repo/tree/main/"&gt;
   Open in BrowserCode
 &lt;/a&gt;</code
 	></pre>

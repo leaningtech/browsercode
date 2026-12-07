@@ -23,23 +23,23 @@
 		>
 		<tr><td><code>/ide#&lt;project&gt;</code></td><td>A shared JavaScript project.</td></tr>
 		<tr
-			><td><code>/ide/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;</code></td><td
-				>A cloned GitHub repo. See <a href="#ide-github">/ide/github</a>.</td
+			><td><code>/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;</code></td><td
+				>A cloned GitHub repo. See <a href="#ide-github">/github</a>.</td
 			></tr
 		>
 		<tr
-			><td><code>/ide/github/&lt;owner&gt;/&lt;repo&gt;/blob/&lt;ref&gt;/&lt;file&gt;</code></td><td
-				>A cloned repo with one file open. See <a href="#ide-github">/ide/github</a>.</td
+			><td><code>/github/&lt;owner&gt;/&lt;repo&gt;/blob/&lt;ref&gt;/&lt;file&gt;</code></td><td
+				>A cloned repo with one file open. See <a href="#ide-github">/github</a>.</td
 			></tr
 		>
 		<tr
-			><td><code>/ide/github/&lt;owner&gt;/&lt;repo&gt;/commit/&lt;sha&gt;</code></td><td
-				>A repo at one commit. See <a href="#ide-github">/ide/github</a>.</td
+			><td><code>/github/&lt;owner&gt;/&lt;repo&gt;/commit/&lt;sha&gt;</code></td><td
+				>A repo at one commit. See <a href="#ide-github">/github</a>.</td
 			></tr
 		>
 		<tr
-			><td><code>/ide/github/&lt;owner&gt;/&lt;repo&gt;/pull/&lt;number&gt;</code></td><td
-				>A cloned pull request. See <a href="#ide-github">/ide/github</a>.</td
+			><td><code>/github/&lt;owner&gt;/&lt;repo&gt;/pull/&lt;number&gt;</code></td><td
+				>A cloned pull request. See <a href="#ide-github">/github</a>.</td
 			></tr
 		>
 		<tr><td><code>/java</code></td><td>The Java example picker.</td></tr>
@@ -128,14 +128,16 @@
 
 <p>An unknown id opens the picker, with a message that names the rejected value.</p>
 
-<h2 id="ide-github">/ide/github</h2>
+<h2 id="ide-github">/github</h2>
+
+<p>Links in the older <code>/ide/github/…</code> form redirect here.</p>
 
 <pre><code
-		>/ide/github/&lt;owner&gt;/&lt;repo&gt;
-/ide/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;
-/ide/github/&lt;owner&gt;/&lt;repo&gt;/blob/&lt;ref&gt;/&lt;file&gt;
-/ide/github/&lt;owner&gt;/&lt;repo&gt;/commit/&lt;sha&gt;
-/ide/github/&lt;owner&gt;/&lt;repo&gt;/pull/&lt;number&gt;</code
+		>/github/&lt;owner&gt;/&lt;repo&gt;
+/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;
+/github/&lt;owner&gt;/&lt;repo&gt;/blob/&lt;ref&gt;/&lt;file&gt;
+/github/&lt;owner&gt;/&lt;repo&gt;/commit/&lt;sha&gt;
+/github/&lt;owner&gt;/&lt;repo&gt;/pull/&lt;number&gt;</code
 	></pre>
 
 <p>

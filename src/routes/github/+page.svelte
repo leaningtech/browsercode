@@ -333,7 +333,7 @@
 				</div>
 				<p class="max-w-md text-[13px] leading-relaxed text-bc-text-muted">
 					On any GitHub page, swap <span class="font-mono text-bc-mist">github.com</span> in the
-					address bar for <span class="font-mono text-bc-mist">browsercode.io/ide/github</span>.
+					address bar for <span class="font-mono text-bc-mist">browsercode.io/github</span>.
 				</p>
 				<div
 					class="flex w-full max-w-xl flex-col items-stretch gap-2 font-mono text-[12.5px] sm:flex-row sm:items-center sm:justify-center"
@@ -350,7 +350,7 @@
 					/>
 					<span
 						class="truncate rounded-lg border border-bc-azure/30 bg-bc-azure/8 px-3 py-2 text-bc-text sm:flex-none"
-						><span class="text-bc-azure">browsercode.io/ide/github</span>/owner/repo</span
+						><span class="text-bc-azure">browsercode.io/github</span>/owner/repo</span
 					>
 				</div>
 			</div>

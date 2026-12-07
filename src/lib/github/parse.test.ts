@@ -130,5 +130,5 @@ test('the route parses its own path segments with the same grammar', () => {
 test('idePath is the route a parsed spec boots at', () => {
 	const spec = parseGitHubUrl('github.com/o/r/tree/main');
 	assert.ok(spec);
-	assert.equal(idePath(spec), '/ide/github/o/r/tree/main');
+	assert.equal(idePath(spec), '/github/o/r/tree/main');
 });
