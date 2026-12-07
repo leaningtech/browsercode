@@ -5,8 +5,7 @@
 	import { idePath, parseGitHubUrl, specPath, type RepoSpec } from '$lib/github/parse';
 	import { trackEvent } from '$lib/utils/useLazyTracking';
 
-	// ── The form. Parsing is synchronous (parse.ts), so the readout under the field can say what
-	// a URL resolves to while it is still being typed, before anything touches the network.
+	// Parsing is synchronous, so the readout under the field can name the target while it is typed.
 	let url = $state('');
 	let error = $state('');
 	let input = $state<HTMLInputElement>();
@@ -14,12 +13,10 @@
 
 	function handleInput(el: HTMLInputElement) {
 		error = '';
-		// A pasted URL can carry newlines or stray spaces; the field holds one value.
-		if (/\s/.test(el.value)) el.value = el.value.replace(/\s+/g, '');
 		url = el.value;
 	}
 
-	/** A full reload, not a client-side hop: it is the pod's teardown mechanism (see CLAUDE.md). */
+	/** A full load, as for every cross-section navigation, so one page never holds two pods. */
 	function boot(spec: RepoSpec, from: string) {
 		remember(spec);
 		trackEvent('Clicked Clone', { from });
@@ -43,7 +40,6 @@
 		input?.focus();
 	}
 
-	/** What the readout calls the slice of the repo a spec names. */
 	function describe(spec: RepoSpec): { icon: string; label: string; detail: string } {
 		if (spec.kind === 'pull')
 			return {
@@ -58,8 +54,7 @@
 		return { icon: 'mingcute:git-branch-line', label: 'Branch', detail: 'default' };
 	}
 
-	// ── Recent repos, kept in this browser only. Storage can be missing or blocked (a private
-	// window, a prerender), and the page reads fine without it.
+	// Storage can be missing or blocked (a private window, a prerender); the page works without it.
 	const RECENT_KEY = 'bc-clone-recent';
 	const RECENT_MAX = 4;
 	let recent = $state<string[]>([]);
@@ -70,7 +65,7 @@
 		try {
 			localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
 		} catch {
-			/* storage unavailable: nothing to keep */
+			// Nothing to keep the list in; it lasts for this visit.
 		}
 	}
 
@@ -79,16 +74,13 @@
 		try {
 			localStorage.removeItem(RECENT_KEY);
 		} catch {
-			/* storage unavailable */
+			// Nothing stored to clear.
 		}
 	}
 
-	// ── Content.
-	/** What the tags under the subtitle promise: the link you already have open is fine. */
 	const LINK_KINDS = ['Repo', 'Branch', 'Folder', 'File', 'Commit', 'Pull request', 'owner/repo'];
 
 	const VITE = 'github.com/vitejs/vite/tree/main/packages/create-vite';
-	/** One click to boot something known to work. */
 	const STARTERS = [
 		{ label: 'Vanilla', icon: 'simple-icons:vite', url: `${VITE}/template-vanilla` },
 		{ label: 'React', icon: 'simple-icons:react', url: `${VITE}/template-react` },
@@ -134,7 +126,7 @@
 			if (Array.isArray(stored))
 				recent = stored.filter((p) => typeof p === 'string').slice(0, RECENT_MAX);
 		} catch {
-			/* storage unavailable or unreadable */
+			// Unreadable storage starts the list empty.
 		}
 		requestAnimationFrame(() => (entered = true));
 	});
@@ -145,7 +137,6 @@
 		class="panel-sheet absolute inset-0 overflow-y-auto"
 		style="opacity: {entered ? 1 : 0}; transition: opacity 0.5s ease;"
 	>
-		<!-- ── Hero ─────────────────────────────────────────────────────────────────────────── -->
 		<section class="relative isolate flex min-h-[88vh] flex-col justify-center px-6 py-24 sm:py-32">
 			<div
 				class="bc-hero-dust"
@@ -169,7 +160,6 @@
 					Paste <span class="font-semibold text-bc-azure">any GitHub URL</span> and run it right in this
 					tab.
 				</p>
-				<!-- Says up front that the link you already have open is fine, whatever page it is. -->
 				<ul
 					class="mb-12 flex max-w-xl flex-wrap items-center justify-center gap-1.5 text-[12px] text-bc-text-muted"
 					aria-label="Accepted links"
@@ -225,7 +215,6 @@
 					</label>
 				</form>
 
-				<!-- What the field resolves to, live: says the URL is understood before it's sent. -->
 				<div
 					id="clone-status"
 					class="mt-3 flex min-h-7 items-center justify-center"
@@ -282,7 +271,7 @@
 					<div class="mt-12 w-full max-w-md text-left">
 						<div class="mb-2 flex items-center justify-between px-1">
 							<span class="text-[10.5px] font-medium tracking-widest text-bc-mist/50 uppercase"
-								>Recently run</span
+								>Recent</span
 							>
 							<button
 								type="button"
@@ -322,7 +311,6 @@
 			</div>
 		</section>
 
-		<!-- ── The URL trick ────────────────────────────────────────────────────────────────── -->
 		<section class="px-6 pb-16">
 			<div
 				class="glass-panel mx-auto flex max-w-3xl flex-col items-center gap-4 rounded-2xl border border-bc-border px-6 py-7 text-center"
@@ -356,7 +344,6 @@
 			</div>
 		</section>
 
-		<!-- ── How it works ─────────────────────────────────────────────────────────────────── -->
 		<section class="px-6 pb-16">
 			<div class="mx-auto max-w-4xl">
 				<h2
@@ -383,7 +370,6 @@
 			</div>
 		</section>
 
-		<!-- ── Accepted links ───────────────────────────────────────────────────────────────── -->
 		<section class="px-6 pb-20">
 			<div class="mx-auto max-w-4xl">
 				<h2
@@ -473,10 +459,8 @@
 			0 10px 40px -12px rgb(0 0 0 / 0.45);
 	}
 
-	/* A small light that runs around the field's border while it waits to be clicked: a conic
-	   gradient, mostly transparent, masked down to a thin ring over the border and turned by
-	   animating its start angle. It is one small layer, it goes away (and stops) once the field has
-	   focus or shows an error, and it is off entirely for anyone who asks for less motion. */
+	/* A light circling the border until the field is focused or shows an error: a conic gradient
+	   masked to a thin ring, turned by animating its start angle. Off for reduced motion. */
 	@property --clone-light-angle {
 		syntax: '<angle>';
 		initial-value: 0deg;
