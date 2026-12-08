@@ -27,6 +27,21 @@
 				>A cloned GitHub repo. See <a href="#ide-github">/ide/github</a>.</td
 			></tr
 		>
+		<tr
+			><td><code>/ide/github/&lt;owner&gt;/&lt;repo&gt;/blob/&lt;ref&gt;/&lt;file&gt;</code></td><td
+				>A cloned repo with one file open. See <a href="#ide-github">/ide/github</a>.</td
+			></tr
+		>
+		<tr
+			><td><code>/ide/github/&lt;owner&gt;/&lt;repo&gt;/commit/&lt;sha&gt;</code></td><td
+				>A repo at one commit. See <a href="#ide-github">/ide/github</a>.</td
+			></tr
+		>
+		<tr
+			><td><code>/ide/github/&lt;owner&gt;/&lt;repo&gt;/pull/&lt;number&gt;</code></td><td
+				>A cloned pull request. See <a href="#ide-github">/ide/github</a>.</td
+			></tr
+		>
 		<tr><td><code>/java</code></td><td>The Java example picker.</td></tr>
 		<tr
 			><td><code>/java?example=&lt;name&gt;</code></td><td
@@ -115,7 +130,20 @@
 
 <h2 id="ide-github">/ide/github</h2>
 
-<pre><code>/ide/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;</code></pre>
+<pre><code
+		>/ide/github/&lt;owner&gt;/&lt;repo&gt;
+/ide/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;
+/ide/github/&lt;owner&gt;/&lt;repo&gt;/blob/&lt;ref&gt;/&lt;file&gt;
+/ide/github/&lt;owner&gt;/&lt;repo&gt;/commit/&lt;sha&gt;
+/ide/github/&lt;owner&gt;/&lt;repo&gt;/pull/&lt;number&gt;</code
+	></pre>
+
+<p>
+	GitHub's other spellings of these pages are read the same way, so a URL copied from any of them
+	works unedited: <code>/commits/&lt;ref&gt;</code>, the history page, is read as
+	<code>/tree/&lt;ref&gt;</code>, and <code>/edit/&lt;ref&gt;/&lt;file&gt;</code> as
+	<code>/blob/&lt;ref&gt;/&lt;file&gt;</code>.
+</p>
 
 <table>
 	<thead>
@@ -125,13 +153,34 @@
 		<tr><td><code>owner</code></td><td>Yes</td><td>GitHub user or organization.</td></tr>
 		<tr><td><code>repo</code></td><td>Yes</td><td>Repository name. Public repos only.</td></tr>
 		<tr
-			><td><code>ref</code></td><td>Yes</td><td
-				>Branch, tag or commit SHA. Branch names that contain <code>/</code> are not supported.</td
+			><td><code>ref</code></td><td>No</td><td
+				>Branch, tag or full 40-character commit SHA; a branch name may contain <code>/</code>.
+				Defaults to the repo's default branch. A branch or tag always wins over a SHA.</td
 			></tr
 		>
 		<tr
 			><td><code>dir</code></td><td>No</td><td
 				>Subdirectory to boot from. Defaults to the repo root.</td
+			></tr
+		>
+		<tr
+			><td><code>file</code></td><td>Yes, after <code>/blob/</code></td><td
+				>File to open in the editor, below the ref. The project is still rooted at the repo, since a
+				file's URL says nothing about where the project starts. A file the clone does not have falls
+				back to the README. A <code>#L42</code> line anchor is ignored.</td
+			></tr
+		>
+		<tr
+			><td><code>sha</code></td><td>Yes, after <code>/commit/</code></td><td
+				>Full 40-character commit SHA, optionally followed by a subdirectory. A shortened SHA is
+				refused: GitHub serves a commit by its whole name or not at all. The commit need not still
+				be on a branch. Same as <code>/tree/&lt;sha&gt;</code>.</td
+			></tr
+		>
+		<tr
+			><td><code>number</code></td><td>Yes, after <code>/pull/</code></td><td
+				>Pull request number, booted at the commit its author pushed. Works for a PR opened from a
+				fork, and for one already merged or closed. Replaces <code>/tree/</code>, not added to it.</td
 			></tr
 		>
 	</tbody>
@@ -287,8 +336,10 @@
 		<tr><td><code>framework</code></td><td>A template id. See <a href="#ide">/ide</a>.</td></tr>
 		<tr
 			><td><code>repo</code></td><td
-				>A GitHub URL or <code>owner/repo</code>, optionally followed by
-				<code>/tree/&lt;ref&gt;/&lt;dir&gt;</code>. Without a ref, the <code>main</code> branch is cloned.</td
+				>A GitHub URL, a clone URL or <code>owner/repo</code>, optionally followed by
+				<code>/tree/&lt;ref&gt;/&lt;dir&gt;</code>, <code>/blob/&lt;ref&gt;/&lt;file&gt;</code>,
+				<code>/commit/&lt;sha&gt;</code> or <code>/pull/&lt;number&gt;</code>. Without any of those,
+				the repo's default branch is cloned.</td
 			></tr
 		>
 		<tr
