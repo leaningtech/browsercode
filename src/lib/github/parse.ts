@@ -49,16 +49,17 @@ export function parseGitHubUrl(input: string): RepoSpec | null {
 	const pull = /#(\d+)$/.exec(compact);
 
 	const cleaned = compact
-		// Clone URLs come in every transport GitHub offers; only the path after the host matters.
-		.replace(/^(?:https?|ssh|git|git\+https?):\/\//, '')
+		// Clone URLs in every transport GitHub offers, plus npm's `git+`; only the path matters.
+		.replace(/^(?:https?|ssh|git|git\+(?:https?|ssh)):\/\//i, '')
 		// The `git@` of `git@github.com:owner/repo.git` and of its `ssh://` spelling.
 		.replace(/^[\w.-]+@/, '')
-		.replace(/^www\./, '')
+		.replace(/^www\./i, '')
 		// `:` is the separator in the scp-like form, `/` everywhere else.
-		.replace(/^github\.com[:/]/, '')
+		.replace(/^github\.com[:/]/i, '')
 		.replace(/[?#].*$/, '')
-		.replace(/\.git$/, '')
-		.replace(/\/+$/, '');
+		// Slashes first, so `repo.git/` loses its `.git` too.
+		.replace(/\/+$/, '')
+		.replace(/\.git$/, '');
 
 	const segments = cleaned.split('/').filter(Boolean);
 	if (pull && segments.length === 2) segments.push('pull', pull[1]);
