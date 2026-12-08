@@ -92,7 +92,7 @@ Take any GitHub repo URL and replace `github.com` with `browsercode.io/github`:
 ```
 https://browsercode.io/github/leaningtech/browsercode
 https://browsercode.io/github/leaningtech/browsercode/tree/main/
-https://browsercode.io/github/vitejs/vite/tree/main/packages/create-vite/template-vanilla
+https://browsercode.io/github/socketio/socket.io/tree/main/examples/chat
 https://browsercode.io/github/leaningtech/browsercode/blob/main/src/app.html
 https://browsercode.io/github/leaningtech/browsercode/pull/98
 https://browsercode.io/github/leaningtech/browsercode/commit/971edd6c40b450706ea498e37733644a80bb9782

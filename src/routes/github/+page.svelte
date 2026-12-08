@@ -80,12 +80,18 @@
 
 	const LINK_KINDS = ['Repo', 'Branch', 'Folder', 'File', 'Commit', 'Pull request', 'owner/repo'];
 
-	const VITE = 'github.com/vitejs/vite/tree/main/packages/create-vite';
+	const CHAT = 'github.com/socketio/socket.io/tree/main/examples/chat';
+
+	// Plain Node servers, because a create-vite template installs Vite 8.4.1+, which calls
+	// WebAssembly.validate at startup and dies in the pod. A starter that fails is worse than no
+	// starter at all, so the framework ones come back once that polyfill lands.
 	const STARTERS = [
-		{ label: 'Vanilla', icon: 'simple-icons:vite', url: `${VITE}/template-vanilla` },
-		{ label: 'React', icon: 'simple-icons:react', url: `${VITE}/template-react` },
-		{ label: 'Svelte', icon: 'simple-icons:svelte', url: `${VITE}/template-svelte` },
-		{ label: 'Vue', icon: 'simple-icons:vuedotjs', url: `${VITE}/template-vue` }
+		{
+			label: 'Express',
+			icon: 'simple-icons:express',
+			url: 'github.com/heroku/node-js-getting-started'
+		},
+		{ label: 'Socket.IO', icon: 'simple-icons:socketdotio', url: CHAT }
 	];
 
 	const STEPS = [
@@ -109,10 +115,10 @@
 	const FORMATS = [
 		{ label: 'Repository', example: 'github.com/sveltejs/kit' },
 		{ label: 'Shorthand', example: 'sveltejs/kit' },
-		{ label: 'Branch or folder', example: `${VITE}/template-svelte` },
+		{ label: 'Branch or folder', example: CHAT },
 		{
 			label: 'Single file',
-			example: 'github.com/vitejs/vite/blob/main/packages/create-vite/template-vue/src/App.vue'
+			example: 'github.com/socketio/socket.io/blob/main/examples/chat/index.js'
 		},
 		{ label: 'Pull request', example: 'github.com/sveltejs/kit/pull/1' },
 		{ label: 'Clone URL', example: 'git@github.com:sveltejs/kit.git' }
