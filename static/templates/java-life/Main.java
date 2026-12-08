@@ -161,7 +161,7 @@ public class Main {
 		boolean[][] next = new boolean[rows][cols];
 		for (int row = 0; row < rows; row++) {
 			for (int col = 0; col < cols; col++) {
-				int n = neighbors(row, col);
+				int n = neighbours(row, col);
 				next[row][col] = n == 3 || (n == 2 && cells[row][col]);
 			}
 		}
@@ -177,7 +177,7 @@ public class Main {
 		updateTitle();
 	}
 
-	int neighbors(int row, int col) {
+	int neighbours(int row, int col) {
 		int count = 0;
 		for (int dr = -1; dr <= 1; dr++) {
 			for (int dc = -1; dc <= 1; dc++) {
