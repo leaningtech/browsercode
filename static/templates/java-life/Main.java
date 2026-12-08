@@ -15,7 +15,7 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-/** Conway's Game of Life: a live cell survives with 2 or 3 neighbours, a dead one is born with 3. */
+/** Conway's Game of Life: a live cell survives with 2 or 3 neighbors, a dead one is born with 3. */
 public class Main {
 	static final int CELL = 10;
 	/**
@@ -161,7 +161,7 @@ public class Main {
 		boolean[][] next = new boolean[rows][cols];
 		for (int row = 0; row < rows; row++) {
 			for (int col = 0; col < cols; col++) {
-				int n = neighbours(row, col);
+				int n = neighbors(row, col);
 				next[row][col] = n == 3 || (n == 2 && cells[row][col]);
 			}
 		}
@@ -177,7 +177,7 @@ public class Main {
 		updateTitle();
 	}
 
-	int neighbours(int row, int col) {
+	int neighbors(int row, int col) {
 		int count = 0;
 		for (int dr = -1; dr <= 1; dr++) {
 			for (int dc = -1; dc <= 1; dc++) {

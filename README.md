@@ -119,9 +119,11 @@ Parameters, panes and further detail are in [`docs/embedding.md`](docs/embedding
 <h2 id="for-ai-assistants">For AI assistants</h2>
 
 If you are an assistant helping someone use BrowserCode, read
-[browsercode.io/llms.txt](https://browsercode.io/llms.txt). One page, no crawling: the URL grammar
-for templates, repo clones, Java and agent sessions, the embed snippets and which of them need the
-host page to send isolation headers, and the sandbox constraints that decide whether BrowserCode suits a given project at all.
+[browsercode.io/llms.txt](https://browsercode.io/llms.txt). One page, no crawling. It covers:
+
+- the URL grammar for templates, repo clones, Java and agent sessions
+- the embed snippets and which of them need the host page to send isolation headers
+- the sandbox constraints that decide whether BrowserCode suits a given project at all
 
 <h2 id="breaking-browsercode">Breaking BrowserCode</h2>
 

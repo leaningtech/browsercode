@@ -52,10 +52,10 @@
 		<p>
 			We measure use of BrowserCode with Plausible Analytics, which we host ourselves. Plausible
 			does not use cookies and does not identify you. It records the pages you visit, referring
-			pages, links you follow to other websites, and your browser, operating system, device type and
-			country. In the playground IDE, the address of the page can include the owner, name, branch
-			and folder of a public GitHub repository you open. Plausible also records the following
-			events:
+			pages and links you follow to other websites. It also records your browser, operating system,
+			device type and country. In the playground IDE, the address of the page can include the owner,
+			name, branch and folder of a public GitHub repository you open. Plausible also records the
+			following events:
 		</p>
 		<ul>
 			<li>which agent you launch, such as Claude Code or Codex CLI;</li>
