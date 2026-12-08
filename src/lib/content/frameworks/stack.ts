@@ -9,17 +9,21 @@ export type StackItem = {
 	icon: { name: string } | { image: string };
 	/** Documentation for the version the template actually installs. */
 	docs: string;
+	/** The npm package, whose locked version the page shows beside the name. */
+	pkg?: string;
 };
 
 const vite: StackItem = {
 	name: 'Vite',
+	pkg: 'vite',
 	role: 'Dev server and bundler',
 	icon: { name: 'simple-icons:vite' },
 	docs: 'https://vite.dev/guide/'
 };
 
 const vue: StackItem = {
-	name: 'Vue 3',
+	name: 'Vue',
+	pkg: 'vue',
 	role: 'UI framework',
 	icon: { name: 'simple-icons:vuedotjs' },
 	docs: 'https://vuejs.org/guide/introduction.html'
@@ -52,7 +56,8 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 	vite: [vite],
 	svelte: [
 		{
-			name: 'Svelte 5',
+			name: 'Svelte',
+			pkg: 'svelte',
 			role: 'UI framework',
 			icon: { name: 'simple-icons:svelte' },
 			docs: 'https://svelte.dev/docs/svelte/overview'
@@ -60,6 +65,7 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 		vite,
 		{
 			name: 'vite-plugin-svelte',
+			pkg: '@sveltejs/vite-plugin-svelte',
 			role: 'Compiles .svelte files for Vite',
 			icon: { name: 'mingcute:plugin-2-line' },
 			docs: 'https://github.com/sveltejs/vite-plugin-svelte'
@@ -67,7 +73,8 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 	],
 	react: [
 		{
-			name: 'React 19',
+			name: 'React',
+			pkg: 'react',
 			role: 'UI library',
 			icon: { name: 'simple-icons:react' },
 			docs: 'https://react.dev/learn'
@@ -75,6 +82,7 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 		vite,
 		{
 			name: '@vitejs/plugin-react',
+			pkg: '@vitejs/plugin-react',
 			role: 'JSX and Fast Refresh for Vite',
 			icon: { name: 'mingcute:plugin-2-line' },
 			docs: 'https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react'
@@ -85,6 +93,7 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 		vite,
 		{
 			name: '@vitejs/plugin-vue',
+			pkg: '@vitejs/plugin-vue',
 			role: 'Compiles .vue files for Vite',
 			icon: { name: 'mingcute:plugin-2-line' },
 			docs: 'https://github.com/vitejs/vite-plugin-vue/tree/main/packages/plugin-vue'
@@ -92,13 +101,15 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 	],
 	nextjs: [
 		{
-			name: 'Next.js 13',
+			name: 'Next.js',
+			pkg: 'next',
 			role: 'React framework',
 			icon: { name: 'simple-icons:nextdotjs' },
 			docs: 'https://nextjs.org/docs/13'
 		},
 		{
-			name: 'React 18',
+			name: 'React',
+			pkg: 'react',
 			role: 'UI library',
 			icon: { name: 'simple-icons:react' },
 			docs: 'https://18.react.dev/learn'
@@ -106,7 +117,8 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 	],
 	nuxt: [
 		{
-			name: 'Nuxt 3',
+			name: 'Nuxt',
+			pkg: 'nuxt',
 			role: 'Vue framework',
 			icon: { name: 'simple-icons:nuxtdotjs' },
 			docs: 'https://nuxt.com/docs/3.x/getting-started/introduction'
@@ -116,7 +128,8 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 	],
 	express: [
 		{
-			name: 'Express 4',
+			name: 'Express',
+			pkg: 'express',
 			role: 'Web server framework',
 			icon: { name: 'simple-icons:express' },
 			docs: 'https://expressjs.com/en/4x/api.html'
