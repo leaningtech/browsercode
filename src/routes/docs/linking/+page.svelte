@@ -4,7 +4,7 @@
 
 <p>
 	A link is the simplest way to send someone to BrowserCode. It works anywhere you can paste a URL,
-	including places where an iframe cannot be used: a GitHub README, a chat message, a changelog, or
+	including places where an iframe cannot be used: a GitHub README, a chat message, a changelog or
 	documentation on a site you do not control. Links need no headers, API key or configuration.
 </p>
 <p>

@@ -15,7 +15,7 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-/** Conway's Game of Life: a live cell survives with 2 or 3 neighbours, a dead one is born with 3. */
+/** Conway's Game of Life: a live cell survives with 2 or 3 neighbors, a dead one is born with 3. */
 public class Main {
 	static final int CELL = 10;
 	/**

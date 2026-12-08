@@ -16,7 +16,7 @@
   <h1>Run AI coding CLIs and frameworks in the browser</h1>
 
   <p>
- BrowserCode is a browser-based playground for fast-prototyping full-stack apps and sharing them instantly. It runs on <a href="https://browserpod.io">BrowserPod</a>, a multi-language WebAssembly sandbox (Node.js, Rust, and Python in preview), with no installs, no servers, and no cloud compute.
+ BrowserCode is a browser-based playground for fast-prototyping full-stack apps and sharing them instantly. It runs on <a href="https://browserpod.io">BrowserPod</a>, a multi-language WebAssembly sandbox (Node.js, with Rust and Python in preview), with no installs, no servers and no cloud compute.
   </p>
 </div>
 
@@ -45,7 +45,7 @@ BrowserCode is a browser-based coding sandbox. It's a working example of Browser
 
 BrowserCode started out as a way to run AI coding CLIs entirely client-side. It's since grown into a full IDE: alongside the CLIs, it can boot and preview web frameworks directly in the browser, so you can prototype an agent's output without ever leaving the tab.
 
-BrowserCode 2.2.0 is our latest beta release. It runs a full code editor, development environment, and unmodified versions of Claude Code, Codex CLI and Pi, completely client-side.
+BrowserCode 2.2.0 is our latest beta release. It runs a full code editor, development environment and unmodified versions of Claude Code, Codex CLI and Pi, completely client-side.
 
 <h2 id="quickstart">Quickstart</h2>
 
@@ -58,7 +58,7 @@ Want to try BrowserCode without installing anything? Use the hosted app.
 
 <h2 id="make-it-your-own">Make it your own</h2>
 
-Want to run your own copy, customize the CLIs, or contribute? Clone the repo and run it locally.
+Want to run your own copy, customize the CLIs or contribute? Clone the repo and run it locally.
 
 1. Clone the repository and install dependencies
 
@@ -119,9 +119,11 @@ Parameters, panes and further detail are in [`docs/embedding.md`](docs/embedding
 <h2 id="for-ai-assistants">For AI assistants</h2>
 
 If you are an assistant helping someone use BrowserCode, read
-[browsercode.io/llms.txt](https://browsercode.io/llms.txt). One page, no crawling: the URL grammar
-for templates, repo clones, Java and agent sessions, the embed snippets and which of them need the
-host page to send isolation headers, and the sandbox constraints that decide whether BrowserCode suits a given project at all.
+[browsercode.io/llms.txt](https://browsercode.io/llms.txt). One page, no crawling. It covers:
+
+- the URL grammar for templates, repo clones, Java and agent sessions
+- the embed snippets and which of them need the host page to send isolation headers
+- the sandbox constraints that decide whether BrowserCode suits a given project at all
 
 <h2 id="breaking-browsercode">Breaking BrowserCode</h2>
 
