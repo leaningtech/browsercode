@@ -13,7 +13,7 @@ import { decodeProjectLink } from './project-link';
 
 export function opensProject(routeId: string | null | undefined, url: URL): boolean {
 	// A cloned repo carries its owner and name in the path, so there is nothing to resolve.
-	if (routeId?.startsWith('/ide/')) return true;
+	if (routeId?.startsWith('/github/')) return true;
 	const hash = url.hash.slice(1);
 	if (routeId === '/ide') {
 		if (hash) return decodeProjectLink(hash) !== null;

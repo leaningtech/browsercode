@@ -96,7 +96,7 @@ export function specPath(spec: RepoSpec): string {
 
 /** Where a spec boots, and the canonical form of every link we generate. */
 export function idePath(spec: RepoSpec): string {
-	return `/ide/github/${specPath(spec)}`;
+	return `/github/${specPath(spec)}`;
 }
 
 function pullNumber(segment: string | undefined): number | null {

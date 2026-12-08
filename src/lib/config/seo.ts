@@ -28,7 +28,7 @@ const NOINDEX_ROUTES = ['/embed', '/learn'];
  * pages of disabled tools, which are prerendered for exactly that reason.
  *
  * A <meta> tag only reaches URLs that have their own file. Everything else gets the SPA shell,
- * 404.html: with a 404 status for unknown URLs, and with a 200 for /ide/github/… repo views
+ * 404.html: with a 404 status for unknown URLs, and with a 200 for /github/… repo views
  * (static/_redirects), which take `X-Robots-Tag` from static/_headers instead. The legacy
  * /<tool> URLs are redirected in static/_redirects.
  *
@@ -93,7 +93,9 @@ function baseMeta(
 	routeId: string | null,
 	params: Partial<Record<string, string>>
 ): Omit<PageMeta, 'site'> {
-	const { tool, owner, repo, id } = params;
+	const { tool, id } = params;
+	// The repo route is one catch-all, so the owner and name are the first two parts of `spec`.
+	const [owner, repo] = (params.spec ?? '').split('/');
 	if (routeId === '/agents/[tool]' && isEnabledTool(tool)) {
 		const { label } = toolItems.find((t) => t.id === tool)!;
 		return {
@@ -101,9 +103,8 @@ function baseMeta(
 			description: `Run ${label}, unmodified, in a sandbox in your browser tab: nothing to install and no access to your machine. ${SITE_NAME}.`
 		};
 	}
-	// Before /ide, whose JavaScript title would otherwise claim a repo that may be in any language.
 	// Named for the repo, so several open in tabs can be told apart.
-	if (routeId?.startsWith('/ide/github/')) {
+	if (routeId?.startsWith('/github/')) {
 		const name = owner && repo ? `${owner}/${repo}` : undefined;
 		return {
 			title: titled(name ?? 'GitHub repo'),
@@ -159,6 +160,13 @@ function baseMeta(
 		return {
 			title: titled('AI coding agents in your browser'),
 			description: `Run ${list(enabledTools.map((t) => t.label))} in a sandbox in your browser tab: nothing to install and no access to your machine. ${SITE_NAME}.`
+		};
+	}
+	if (routeId === '/github') {
+		return {
+			title: titled('Clone & Run a GitHub repo in your browser'),
+			description:
+				'Paste a GitHub URL and run the repo in your browser tab: a branch, a folder, a commit or a pull request. Nothing to install, free, no login.'
 		};
 	}
 	if (routeId === '/embed/builder') {

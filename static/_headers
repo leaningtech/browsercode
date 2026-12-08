@@ -11,7 +11,7 @@
 
 # One URL per repo, not content of ours. static/_redirects serves them the SPA fallback,
 # 404.html, so no <meta> noindex can reach them; the header can.
-/ide/github/*
+/github/*
   X-Robots-Tag: noindex
 
 # Markdown copies of our pages (and every one of them in llms-full.txt), for agents: served as
