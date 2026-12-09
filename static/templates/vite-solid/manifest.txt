@@ -1,0 +1,16 @@
+index.html
+manifest.txt
+package.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+public/favicon.svg
+public/icons.svg
+src/App.css
+src/App.jsx
+src/assets/hero.png
+src/assets/solid.svg
+src/assets/vite.svg
+src/counter.js
+src/index.css
+src/index.jsx
+vite.config.js

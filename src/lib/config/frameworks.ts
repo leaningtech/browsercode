@@ -6,9 +6,13 @@ export type FrameworkId =
 	| 'svelte'
 	| 'react'
 	| 'vue'
+	| 'solid'
+	| 'lit'
+	| 'tanstack-router'
 	| 'nextjs'
 	| 'nuxt'
 	| 'express'
+	| 'hono'
 	| 'java'
 	| 'java-swing'
 	| 'java-mandelbrot'
@@ -122,6 +126,35 @@ export const frameworkConfigs: Record<FrameworkId, FrameworkConfig> = {
 		setupCommandArgs: [['install']],
 		devCommandArgs: ['run', 'dev']
 	},
+	solid: {
+		id: 'solid',
+		label: 'Vite + Solid',
+		sourceRoot: '/templates/vite-solid',
+		defaultFile: 'src/App.jsx',
+		icon: 'simple-icons:solid',
+		setupCommandArgs: [['install']],
+		devCommandArgs: ['run', 'dev']
+	},
+	lit: {
+		id: 'lit',
+		label: 'Vite + Lit',
+		sourceRoot: '/templates/vite-lit',
+		defaultFile: 'src/my-element.js',
+		icon: 'simple-icons:lit',
+		setupCommandArgs: [['install']],
+		devCommandArgs: ['run', 'dev']
+	},
+	// TanStack Router as a client-side router. TanStack Start needs Vite 8, which the pod can't
+	// run.
+	'tanstack-router': {
+		id: 'tanstack-router',
+		label: 'Vite + TanStack Router',
+		sourceRoot: '/templates/vite-tanstack-router',
+		defaultFile: 'src/routes/index.jsx',
+		icon: 'simple-icons:tanstack',
+		setupCommandArgs: [['install']],
+		devCommandArgs: ['run', 'dev']
+	},
 	nextjs: {
 		id: 'nextjs',
 		label: 'Next.js',
@@ -149,6 +182,16 @@ export const frameworkConfigs: Record<FrameworkId, FrameworkConfig> = {
 		sourceRoot: '/templates/express',
 		defaultFile: 'server.js',
 		icon: 'simple-icons:nodedotjs',
+		setupCommandArgs: [['install']],
+		devCommandArgs: ['run', 'dev'],
+		appPort: 4000
+	},
+	hono: {
+		id: 'hono',
+		label: 'Hono',
+		sourceRoot: '/templates/hono',
+		defaultFile: 'server.js',
+		icon: 'simple-icons:hono',
 		setupCommandArgs: [['install']],
 		devCommandArgs: ['run', 'dev'],
 		appPort: 4000
@@ -357,8 +400,13 @@ const frameworkAliases: Record<string, FrameworkId> = {
 	vue3: 'vue',
 	'react.js': 'react',
 	reactjs: 'react',
+	'solid.js': 'solid',
+	tanstackrouter: 'tanstack-router',
+	'tanstack-react-router': 'tanstack-router',
+	solidjs: 'solid',
 	'express.js': 'express',
 	expressjs: 'express',
+	'hono.js': 'hono',
 	'vite.js': 'vite',
 	vitejs: 'vite'
 };
