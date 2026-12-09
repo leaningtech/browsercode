@@ -88,7 +88,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	// Repo views are one URL per repo and are served by the SPA fallback, so a <meta> noindex can
 	// never reach them. Mirrors the rule in static/_headers.
-	if (event.url.pathname.startsWith('/ide/github/')) {
+	if (event.url.pathname.startsWith('/github/')) {
 		response.headers.set('X-Robots-Tag', 'noindex');
 	}
 

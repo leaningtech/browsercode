@@ -7,13 +7,13 @@ import {
 } from '$lib/config/frameworks';
 import { isEnabledTool, type ToolId } from '$lib/config/tools';
 import { decodeSharedProject, type SharedProject } from '$lib/java/shared-project';
-import { parseGitHubUrl, type ParsedRepo } from '$lib/github/parse';
+import { parseGitHubUrl, type RepoSpec } from '$lib/github/parse';
 import { decodeProjectLink, type SharedFiles } from '$lib/ide/project-link';
 import type { ShellOptions } from '$lib/ide/shell-options';
 
 export type EmbedSource =
 	| { kind: 'framework'; id: FrameworkId }
-	| { kind: 'repo'; ref: ParsedRepo }
+	| { kind: 'repo'; ref: RepoSpec }
 	| { kind: 'agent'; id: ToolId }
 	| { kind: 'shared-project'; project: SharedProject }
 	| { kind: 'files'; project: SharedFiles };

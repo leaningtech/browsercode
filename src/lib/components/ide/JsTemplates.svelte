@@ -115,7 +115,7 @@
 					<span>
 						Paste the GitHub URL of a working template, for example;
 						<span class="block font-mono text-[11.5px] break-all text-bc-mist">
-							github.com/vitejs/vite/tree/main/packages/create-vite/template-vanilla
+							github.com/socketio/socket.io/tree/main/examples/chat
 						</span>
 					</span>
 					<span class="text-bc-text-muted">

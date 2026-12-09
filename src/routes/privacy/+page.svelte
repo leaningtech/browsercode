@@ -36,7 +36,7 @@
 			BrowserCode runs in your web browser. The code you write, the files you create, the
 			repositories you clone and the commands you run are processed inside your browser, not on our
 			servers. BrowserCode has no accounts, and we do not receive your code, your prompts to AI
-			agents, or the credentials you use to sign in to them.
+			agents or the credentials you use to sign in to them.
 		</p>
 		<p>
 			We do receive limited information about how BrowserCode is used, and about the network
@@ -47,21 +47,21 @@
 		<p>
 			When you visit BrowserCode, our hosting provider receives the information your browser sends
 			with every request, including your IP address, browser type and language, the page requested,
-			the referring page, and the date and time of the request.
+			the referring page and the date and time of the request.
 		</p>
 		<p>
 			We measure use of BrowserCode with Plausible Analytics, which we host ourselves. Plausible
 			does not use cookies and does not identify you. It records the pages you visit, referring
-			pages, links you follow to other websites, and your browser, operating system, device type and
-			country. In the playground IDE, the address of the page can include the owner, name, branch
-			and folder of a public GitHub repository you open. Plausible also records the following
-			events:
+			pages and links you follow to other websites. It also records your browser, operating system,
+			device type and country. In the playground IDE, the address of the page can include the owner,
+			name, branch and folder of a public GitHub repository you open. Plausible also records the
+			following events:
 		</p>
 		<ul>
 			<li>which agent you launch, such as Claude Code or Codex CLI;</li>
 			<li>which framework template you open in the playground IDE;</li>
 			<li>the owner and name of a public GitHub repository you open in the playground IDE; and</li>
-			<li>when you open the help menu, start the tour, or open a bug report.</li>
+			<li>when you open the help menu, start the tour or open a bug report.</li>
 		</ul>
 		<p>
 			Your IP address is used only to derive your country and to count unique visits within a day,
@@ -107,10 +107,10 @@
 			are still there when you come back. This information is not sent to us:
 		</p>
 		<ul>
-			<li>your colour theme, editor settings, and whether you have seen the tour;</li>
+			<li>your color theme, editor settings and whether you have seen the tour;</li>
 			<li>the OpenAI API key you enter to use Codex CLI; and</li>
 			<li>
-				each Pod's files, including your projects, cloned repositories, shell history, and the
+				each Pod's files, including your projects, cloned repositories, shell history and the
 				sign-in credentials an agent stores, such as Claude Code's.
 			</li>
 		</ul>
@@ -160,7 +160,7 @@
 		<p>
 			BrowserCode's <strong>"Report a bug"</strong> links each open a new issue on our public GitHub repository,
 			pre-filled with the BrowserCode page you were on, the repository you had open, your preview URL,
-			the BrowserCode and BrowserPod versions, and your browser's user agent. Nothing is sent until you
+			the BrowserCode and BrowserPod versions and your browser's user agent. Nothing is sent until you
 			submit the issue on GitHub, and you can edit or remove any of it first. Issues are public, and are
 			handled under GitHub's privacy policy. The same applies to anything you post on our Discord server.
 		</p>
@@ -178,10 +178,10 @@
 			</li>
 			<li>understand how people discover BrowserCode and BrowserPod;</li>
 			<li>
-				keep BrowserPod secure and available, investigate suspected misuse, and respond to abuse
+				keep BrowserPod secure and available, investigate suspected misuse and respond to abuse
 				reports and lawful requests about traffic generated through BrowserCode;
 			</li>
-			<li>respond to bug reports, enquiries and other communications; and</li>
+			<li>respond to bug reports, inquiries and other communications; and</li>
 			<li>protect our rights and our users, and comply with legal obligations.</li>
 		</ul>
 		<p>
@@ -193,7 +193,7 @@
 		<ul>
 			<li>
 				<strong>legitimate interests</strong>, to operate and secure BrowserCode, measure its use
-				with Plausible, keep Logging Information, and respond to bug reports and enquiries, where
+				with Plausible, keep Logging Information and respond to bug reports and inquiries, where
 				those interests are not overridden by your rights; and
 			</li>
 			<li><strong>legal obligation</strong>, where the law requires us to process information.</li>
@@ -214,27 +214,27 @@
 			</li>
 			<li>
 				<strong
-					>professional advisers, regulators, courts, law enforcement or other authorities</strong
+					>professional advisors, regulators, courts, law enforcement or other authorities</strong
 				> where disclosure is required by law or reasonably necessary to protect the rights, property
 				or safety of Leaning Technologies, our users or others. This may include Logging Information about
 				traffic generated through BrowserCode; and
 			</li>
 			<li>
 				<strong>a buyer, successor or other transaction counterparty</strong> if we are involved in a
-				merger, acquisition, financing, reorganisation or sale of all or part of our business.
+				merger, acquisition, financing, reorganization or sale of all or part of our business.
 			</li>
 		</ul>
 		<p>We do not sell your personal information.</p>
 		<h2>12. Hosting, Data Location and Subprocessors</h2>
 		<p>
-			BrowserCode is served through Cloudflare's global infrastructure, at the data centre closest
+			BrowserCode is served through Cloudflare's global infrastructure, at the data center closest
 			to you. Our key subprocessors for BrowserCode currently include:
 		</p>
 		<ul>
 			<li>
-				<strong>Cloudflare, Inc.</strong>, which hosts and delivers BrowserCode, and runs the
-				BrowserPod infrastructure that relays a Pod's network connections and Portals, and stores
-				Logging Information. Logging Information is stored in data centres in the European Union.
+				<strong>Cloudflare, Inc.</strong>, which hosts and delivers BrowserCode, stores Logging
+				Information and runs the BrowserPod infrastructure that relays a Pod's network connections
+				and Portals. Logging Information is stored in data centers in the European Union.
 			</li>
 		</ul>
 		<p>Plausible Analytics runs on our own infrastructure, hosted in the European Union.</p>
@@ -247,7 +247,7 @@
 		<p>
 			We keep personal information only for as long as reasonably necessary for the purposes
 			described in this policy, including to resolve disputes, enforce agreements and comply with
-			legal obligations. We may continue to use information that has been anonymised or aggregated
+			legal obligations. We may continue to use information that has been anonymized or aggregated
 			so that it is no longer personal data. More specifically:
 		</p>
 		<ul>

@@ -43,7 +43,7 @@ export async function downloadProject(session: IdeSession): Promise<void> {
 		files[path] = await session.fs.readBinaryFile(`${session.workdir}/${path}`);
 	}
 
-	triggerDownload(zipSync(files), zipFilename(session.source.label), 'application/zip');
+	triggerDownload(zipSync(files), zipFilename(session.label), 'application/zip');
 }
 
 /** Downloads a single project-relative file under its own name. */

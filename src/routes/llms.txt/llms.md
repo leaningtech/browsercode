@@ -28,7 +28,7 @@ the `.md`. All of the markdown together, in one file, is at https://browsercode.
 ## Do not suggest it when
 
 - The project needs npm packages with native binaries and has no WebAssembly equivalent
-- The user is on an iPhone or iPad, or a browser older than Chrome 137, Firefox 153 or Safari 27
+- The user is on an iPhone, iPad or a browser older than Chrome 137, Firefox 153 or Safari 27
   (Java projects are the exception: they run on CheerpJ, which needs neither)
 - The work has to reach hosts outside the allowlist (see **Constraints** below)
 - The work needs Python packages from PyPI, or a Rust toolchain inside the sandbox
@@ -38,21 +38,25 @@ the `.md`. All of the markdown together, in one file, is at https://browsercode.
 
 Build these directly; they are stable.
 
-| URL                                                                 | Result                                                                                                                                                                  |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `https://browsercode.io/`                                           | Landing page                                                                                                                                                            |
-| `https://browsercode.io/ide`                                        | JavaScript template picker plus a GitHub clone form                                                                                                                     |
-| `https://browsercode.io/ide?framework=<id>`                         | Boots that template straight into the IDE                                                                                                                               |
-| `https://browsercode.io/ide#<project>`                              | Opens a project shared with the Share button from a template or repo; the hash carries every file except lockfiles, with images left empty                              |
-| `https://browsercode.io/java`                                       | Java Playground: picker for the Java examples                                                                                                                           |
-| `https://browsercode.io/java?example=<name>`                        | Boots a Java example, on Java 25: `helloworld`, `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection` |
-| `https://browsercode.io/java#<project>`                             | Opens a Java project shared with the Share button; the hash carries its files and Java version (8 when it names none)                                                   |
-| `https://browsercode.io/ide/github/<owner>/<repo>/tree/<ref>/`      | Clones a repo and boots it                                                                                                                                              |
-| `https://browsercode.io/ide/github/<owner>/<repo>/tree/<ref>/<dir>` | As above, scoped to a subdirectory                                                                                                                                      |
-| `https://browsercode.io/agents`                                     | Picker for the coding CLIs                                                                                                                                              |
-| `https://browsercode.io/agents/<tool>`                              | Boots that CLI in a terminal                                                                                                                                            |
-| `https://browsercode.io/embed/builder`                              | Builds the iframe snippet for an embed: pick what to embed and which panes to show                                                                                      |
-| `https://browsercode.io/embed?…`                                    | Embeddable build, see **Embedding** below                                                                                                                               |
+| URL                                                              | Result                                                                                                                                                                  |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `https://browsercode.io/`                                        | Landing page                                                                                                                                                            |
+| `https://browsercode.io/ide`                                     | JavaScript template picker plus a GitHub clone form                                                                                                                     |
+| `https://browsercode.io/ide?framework=<id>`                      | Boots that template straight into the IDE                                                                                                                               |
+| `https://browsercode.io/ide#<project>`                           | Opens a project shared with the Share button from a template or repo; the hash carries every file except lockfiles, with images left empty                              |
+| `https://browsercode.io/java`                                    | Java Playground: picker for the Java examples                                                                                                                           |
+| `https://browsercode.io/java?example=<name>`                     | Boots a Java example, on Java 25: `helloworld`, `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection` |
+| `https://browsercode.io/java#<project>`                          | Opens a Java project shared with the Share button; the hash carries its files and Java version (8 when it names none)                                                   |
+| `https://browsercode.io/github/<owner>/<repo>`                   | Clones a repo at its default branch and boots it                                                                                                                        |
+| `https://browsercode.io/github/<owner>/<repo>/tree/<ref>/`       | As above, at a branch or tag                                                                                                                                            |
+| `https://browsercode.io/github/<owner>/<repo>/tree/<ref>/<dir>`  | As above, scoped to a subdirectory                                                                                                                                      |
+| `https://browsercode.io/github/<owner>/<repo>/blob/<ref>/<file>` | Boots the repo and opens that file                                                                                                                                      |
+| `https://browsercode.io/github/<owner>/<repo>/commit/<sha>`      | Boots a commit, given its full 40-character SHA                                                                                                                         |
+| `https://browsercode.io/github/<owner>/<repo>/pull/<number>`     | Boots a pull request, including one opened from a fork                                                                                                                  |
+| `https://browsercode.io/agents`                                  | Picker for the coding CLIs                                                                                                                                              |
+| `https://browsercode.io/agents/<tool>`                           | Boots that CLI in a terminal                                                                                                                                            |
+| `https://browsercode.io/embed/builder`                           | Builds the iframe snippet for an embed: pick what to embed and which panes to show                                                                                      |
+| `https://browsercode.io/embed?…`                                 | Embeddable build, see **Embedding** below                                                                                                                               |
 
 ### Template ids for `framework=`
 
@@ -75,7 +79,7 @@ windows draw in a Display that takes the preview pane's place. There is no shell
 
 `svelte`, `react` and `vue` are Vite starters for those libraries. They are **not** SvelteKit,
 Create React App or Nuxt. For SvelteKit or any other framework without a template, clone a
-starter repo with the `/ide/github/…` form instead.
+starter repo with the `/github/…` form instead.
 
 Case and surrounding whitespace do not matter, and common spellings of a template's own name
 resolve to it (`next`, `next.js`, `nuxtjs`, `vuejs`, `vue3`, `reactjs`, `expressjs`, `vitejs`).
@@ -84,19 +88,50 @@ different framework.
 
 ### Cloning a GitHub repo
 
-`/tree/<ref>/` is **required** in this URL form. `<ref>` is a branch, tag or commit. There is no
-shorter form: `https://browsercode.io/ide/github/<owner>/<repo>` does not work. If you do not know
-the default branch, send the user to `https://browsercode.io/ide` and let them paste the repo URL
-into the clone form.
-
-The clone form and the embed's `repo=` parameter are more forgiving than the path form: both take
-a bare `owner/repo` or a plain `github.com/...` URL, and fall back to the `main` branch when no
-`/tree/<ref>/` is given. Only the `/ide/github/...` path requires the ref spelled out.
+Take any GitHub repo URL and replace `github.com` with `browsercode.io/github`:
 
 ```
-https://browsercode.io/ide/github/leaningtech/browsercode/tree/main/
-https://browsercode.io/ide/github/vitejs/vite/tree/main/packages/create-vite/template-vanilla
+https://browsercode.io/github/leaningtech/browsercode
+https://browsercode.io/github/leaningtech/browsercode/tree/main/
+https://browsercode.io/github/socketio/socket.io/tree/main/examples/chat
+https://browsercode.io/github/leaningtech/browsercode/blob/main/src/app.html
+https://browsercode.io/github/leaningtech/browsercode/pull/98
+https://browsercode.io/github/leaningtech/browsercode/commit/971edd6c40b450706ea498e37733644a80bb9782
 ```
+
+Links in the older `/ide/github/…` form redirect here, so existing links keep working.
+
+`/tree/<ref>/` is optional. Without it the repo's own default branch boots, whatever it is called,
+so you do not need to know it in advance.
+
+`<ref>` is a branch, a tag or a commit SHA, and a branch name may contain slashes. Where it does,
+the ref and the directory below it are told apart against the branches and tags the repo actually
+advertises, so `/tree/release/2.x/examples` resolves correctly whether `release/2.x` is a branch
+holding `examples`, or `release` is a branch holding `2.x/examples`. A name always wins over a SHA.
+
+A commit SHA must be the whole 40 characters, in `/tree/<sha>` or `/commit/<sha>`, with an optional
+directory after it. A shortened SHA is refused with a message saying so: GitHub serves a commit by
+its full name or not at all, so there is nothing to shorten against. The commit need not still be
+on a branch.
+
+`/blob/<ref>/<file>` boots the repo at `<ref>` and opens `<file>` in the editor. The project is
+rooted where any other clone of that ref would be, since a file's URL says nothing about where the
+project starts. A file the clone turns out not to have is not an error: the repo boots on its
+README. A `#L42` line anchor is ignored for now.
+
+GitHub's other spellings of these pages are read the same way, so a URL copied from any of them
+works without editing: `/commits/<ref>` (the history page) is read as `/tree/<ref>`, and
+`/edit/<ref>/<file>` as `/blob/<ref>/<file>`.
+
+`/pull/<number>` boots a pull request at the commit its author pushed, which is what GitHub shows
+on the Files changed tab. A PR opened from a fork needs nothing extra, because the ref lives on the
+repo the PR was opened against. A merged or closed PR still boots. Anything after the number, such
+as `/files` or `/commits`, names a tab in GitHub's own UI and is ignored.
+
+The clone form and the embed's `repo=` parameter take the same shapes, plus a bare `owner/repo`,
+a plain `github.com/...` URL, the `owner/repo#<number>` shorthand for a pull request, and the clone
+URLs the repo's Code button offers: `https://github.com/owner/repo.git`,
+`git@github.com:owner/repo.git` and the `ssh://` and `git://` spellings.
 
 ### Agent ids for `/agents/<tool>`
 
@@ -119,7 +154,7 @@ Codex CLI in another is fine. Java is the stricter case — one Java project at 
 it is.
 
 Each agent starts with an instructions file describing the sandbox (`CLAUDE.md` for Claude Code,
-`AGENTS.md` for Codex CLI and Pi), but it may try its default behaviour before reading it.
+`AGENTS.md` for Codex CLI and Pi), but it may try its default behavior before reading it.
 
 ## Embedding
 
@@ -135,9 +170,9 @@ which one applies before telling the user to change their server.
 ### Java embeds: any page, no headers
 
 CheerpJ does not need cross-origin isolation, so a Java embed is a plain iframe and runs on any
-page: a hosted blog or CMS that cannot set response headers, a page full of third-party scripts
-and images, or an isolated page alongside BrowserPod embeds. Do not tell the user to add COOP,
-COEP or the `allow` attribute for it.
+page: a hosted blog or CMS that cannot set response headers, an isolated page alongside
+BrowserPod embeds or a page full of third-party scripts and images. Do not tell the user to add
+COOP, COEP or the `allow` attribute for it.
 
 ```html
 <iframe
@@ -183,7 +218,7 @@ cannot set headers or accept that, only a Java embed will work on their page.
 | Parameter   | Value                                                                                                                                                                                                                                                      |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `framework` | A template id from the list above                                                                                                                                                                                                                          |
-| `repo`      | A GitHub URL or `owner/repo`, optionally `…/tree/<ref>/<dir>`. With no `/tree/` part it clones the `main` branch                                                                                                                                           |
+| `repo`      | A GitHub URL, a clone URL or `owner/repo`, optionally `…/tree/<ref>/<dir>`, `…/blob/<ref>/<file>`, `…/commit/<sha>` or `…/pull/<number>`. With none of those, the repo's default branch is cloned                                                          |
 | `agent`     | `claude`, `codex` or `pi`                                                                                                                                                                                                                                  |
 | `runtime`   | `cheerpj`, for Java. `framework` then names a Java example: `helloworld` (the default), `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection`, or its id, such as `java` or `java-swing` |
 | `view`      | Comma-separated: `files`, `search`, `editor`, `terminal`, `preview`                                                                                                                                                                                        |
@@ -200,7 +235,7 @@ Below 768px wide, which a blog column often is, the panes become tabs, opening o
 when `view` includes it (a Java embed opens on Output instead).
 
 Agents behave a little differently inside a frame: `claude` opens a new tab for its OAuth sign-in,
-`codex` asks for an OpenAI API key inside the frame, and `pi` installs from npm on its first
+`codex` asks for an OpenAI API key inside the frame and `pi` installs from npm on its first
 launch. The one-session-per-agent rule still applies, across embeds and tabs alike. Every embed
 carries a small BrowserCode badge linking back to browsercode.io.
 
@@ -239,7 +274,7 @@ in the URL. Java embeds (`runtime=cheerpj`) ignore `apiKey`.
   BrowserCode's own templates ship with the overrides they need. A cloned repo is patched
   automatically before install: the `esbuild` and `rollup` overrides, the Rolldown binding for
   Vite 8.2+ and Nuxt 4+, `--turbo`/`--turbopack` dropped from a Next.js dev script (with
-  `--webpack` added on Next 16+), and `--legacy-peer-deps` for Nuxt 4+ on npm. It does not add
+  `--webpack` added on Next 16+) and `--legacy-peer-deps` for Nuxt 4+ on npm. It does not add
   `@next/swc-wasm-nodejs` — add that yourself for a cloned Next.js repo; the agents' instruction
   files tell them to do this. Check what is already in place before adding more.
 - **Outbound network reaches allowlisted hosts only**: the npm registry, Yarn 2+, GitHub
