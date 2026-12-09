@@ -1,11 +1,6 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
-	import { parseGitHubUrl } from '$lib/github/parse';
-
-	let {
-		autofocus = false,
-		onNavigate
-	}: { autofocus?: boolean; onNavigate?: (path: string) => void } = $props();
+	import { idePath, parseGitHubUrl } from '$lib/github/parse';
 
 	let url = $state('');
 	let error = $state('');
@@ -22,20 +17,12 @@
 
 	function openRepo() {
 		if (!target) {
-			error = 'Use github.com/owner/repo or …/tree/branch/optional/dir';
+			error = 'Paste a github.com repo, file, commit or pull request URL';
 			return;
 		}
-		const { owner, repo, ref, dir } = target;
-		const path = `/ide/github/${owner}/${repo}/tree/${ref}${dir ? `/${dir}` : ''}`;
-		// Callers with a live session to protect (the Sidebar's dialog) pass their own
-		// navigateWithLeaveGuard-backed navigate; the plain /ide landing page has no session yet,
-		// so it's fine to fall back to a full reload here — still the pod-teardown mechanism.
-		if (onNavigate) onNavigate(path);
-		else window.location.href = path;
-	}
-
-	function focusInput(el: HTMLInputElement) {
-		if (autofocus) el.focus();
+		// The /ide landing has no session running yet, so there is nothing for a leave guard to
+		// protect: a plain full reload, which is still the pod-teardown mechanism.
+		window.location.href = idePath(target);
 	}
 </script>
 
@@ -46,7 +33,6 @@
 		: 'border-bc-border'}"
 >
 	<input
-		use:focusInput
 		type="text"
 		value={url}
 		oninput={(e) => handleInput(e.currentTarget)}
@@ -61,7 +47,7 @@
 		aria-label="GitHub repository URL"
 		aria-invalid={error ? 'true' : undefined}
 		aria-describedby={error ? 'clone-error' : undefined}
-		placeholder="github.com/owner/repo/tree/main/dir"
+		placeholder="github.com/owner/repo"
 		class="min-w-0 flex-1 bg-transparent px-2 py-1 text-[13px] leading-5 text-ellipsis whitespace-nowrap text-bc-text outline-none placeholder:text-bc-icon"
 	/>
 	<!-- Fills in only once the URL resolves to a repo: the action reflects what the field holds. -->

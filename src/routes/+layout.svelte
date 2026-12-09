@@ -36,14 +36,15 @@
 		($page.route.id === '/ide' || $page.route.id === '/java') && !opensAProject
 	);
 
-	// Show on the landing surfaces (Home, /agents, the bare IDE and Java pickers) and during tour
-	// step 6.
+	// Show on the landing surfaces (Home, /agents, /github, the bare IDE and Java pickers) and
+	// during tour step 6.
 	let showRibbon = $derived(
 		!zenState.on &&
 			!bare &&
 			(ribbonAboveTour ||
 				$page.route.id === '/' ||
 				$page.route.id === '/agents' ||
+				$page.route.id === '/github' ||
 				isPlaygroundLanding)
 	);
 

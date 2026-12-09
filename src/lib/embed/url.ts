@@ -1,7 +1,7 @@
 /** Builds `/embed` URLs, the inverse of `parseEmbedOptions`. */
 import type { FrameworkId } from '$lib/config/frameworks';
 import type { ToolId } from '$lib/config/tools';
-import type { ParsedRepo } from '$lib/github/parse';
+import { specPath, type RepoSpec } from '$lib/github/parse';
 import { decodeProjectLink } from '$lib/ide/project-link';
 import { decodeSharedProject } from '$lib/java/shared-project';
 import { VIEWS, type View } from './options';
@@ -9,7 +9,7 @@ import { VIEWS, type View } from './options';
 export type EmbedTarget =
 	| { kind: 'framework'; id: FrameworkId }
 	| { kind: 'java'; example: string }
-	| { kind: 'repo'; repo: ParsedRepo }
+	| { kind: 'repo'; repo: RepoSpec }
 	| { kind: 'agent'; id: ToolId }
 	/** A Share link's hash; `java` when it came from `/java`. */
 	| { kind: 'link'; hash: string; java: boolean };
@@ -68,7 +68,7 @@ export function embedUrl(target: EmbedTarget, views: readonly View[], keyless: b
 	const params: string[] = [];
 	if (target.kind === 'framework') params.push(`framework=${target.id}`);
 	if (target.kind === 'java') params.push('runtime=cheerpj', `framework=${target.example}`);
-	if (target.kind === 'repo') params.push(`repo=${repoPath(target.repo)}`);
+	if (target.kind === 'repo') params.push(`repo=${specPath(target.repo)}`);
 	if (target.kind === 'agent') params.push(`agent=${target.id}`);
 	if (target.kind === 'link' && target.java) params.push('runtime=cheerpj');
 	if (views.length < VIEWS.length)
@@ -76,8 +76,4 @@ export function embedUrl(target: EmbedTarget, views: readonly View[], keyless: b
 	if (keyless) params.push('apiKey=');
 	const query = params.length ? `?${params.join('&')}` : '';
 	return `/embed${query}${target.kind === 'link' ? `#${target.hash}` : ''}`;
-}
-
-function repoPath({ owner, repo, ref, dir }: ParsedRepo): string {
-	return `${owner}/${repo}/tree/${ref}${dir ? `/${dir}` : ''}`;
 }

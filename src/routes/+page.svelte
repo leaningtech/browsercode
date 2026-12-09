@@ -235,16 +235,16 @@
 				<p class="mb-4 text-[14.5px] leading-relaxed text-bc-mist">
 					BrowserCode is a web-based IDE and AI coding agent playground that works entirely inside
 					your browser tab. There's nothing to install and nothing running on a server somewhere:
-					every terminal, filesystem, and dev server lives in a sandboxed WebAssembly environment on
+					every terminal, filesystem and dev server lives in a sandboxed WebAssembly environment on
 					your machine.
 				</p>
 
 				<p class="mb-4 text-[14.5px] leading-relaxed text-bc-mist">
 					It ships two experiences: a <span class="text-bc-text">playground IDE</span> with an
-					editor, file tree, terminals, and live preview for popular frameworks, and a set of
+					editor, file tree, terminals and live preview for popular frameworks, and a set of
 					<span class="text-bc-text">AI coding CLIs</span>
 					that you can run unmodified, with real file access and networking, without touching your local
-					machine, including Claude Code, Codex CLI and Pi today, with more on the way.
+					machine. Claude Code, Codex CLI and Pi are available today, with more on the way.
 				</p>
 
 				<p class="mb-10 text-[14.5px] leading-relaxed text-bc-mist">
@@ -257,8 +257,7 @@
 					>
 						BrowserPod
 					</a>, a sandboxed multi-language runtime compiled to WebAssembly with a persistent
-					filesystem, POSIX CLI tools (bash, git, npm), and instant app previews through portal
-					URLs.
+					filesystem, POSIX CLI tools (bash, git, npm) and instant app previews through portal URLs.
 				</p>
 
 				<div class="mb-2 text-[11px] font-medium tracking-widest text-bc-mist uppercase">
@@ -304,7 +303,7 @@
 						<div>
 							<div class="text-[13px] font-medium text-bc-text">GitHub</div>
 							<div class="text-[11.5px] text-bc-text-muted">
-								Star the repo, open issues, or send a PR
+								Star the repo, open issues or send a PR
 							</div>
 						</div>
 					</a>
