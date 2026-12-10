@@ -40,7 +40,12 @@ export async function downloadProject(session: IdeSession): Promise<void> {
 	// Read sequentially; projects are small.
 	const files: Record<string, Uint8Array> = {};
 	for (const path of session.projectFiles) {
-		files[path] = await session.fs.readBinaryFile(`${session.workdir}/${path}`);
+		try {
+			files[path] = await session.fs.readBinaryFile(`${session.workdir}/${path}`);
+		} catch (error) {
+			// Deleted from the terminal, which the tree doesn't follow.
+			console.warn(`Left ${path} out of the zip, as it could not be read:`, error);
+		}
 	}
 
 	triggerDownload(zipSync(files), zipFilename(session.label), 'application/zip');
