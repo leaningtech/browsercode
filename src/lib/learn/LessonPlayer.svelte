@@ -44,15 +44,14 @@
 	 * mount if the whole lesson, panels included, is too tall for the frame. Both count the code
 	 * as every edit leaves it, since a fix can be longer than the bug.
 	 */
-	// svelte-ignore state_referenced_locally
 	const stageVersions = (() => {
-		const files = new Map(lesson.files.map(({ path, content }) => [path, content]));
-		const lines = () => [...files.values()].flatMap((c) => c.replace(/\n$/, '').split('\n'));
+		const files = Object.fromEntries(lesson.files.map(({ path, content }) => [path, content]));
+		const lines = () => Object.values(files).flatMap((c) => c.replace(/\n$/, '').split('\n'));
 		const versions = [lines()];
 		for (const step of lesson.script) {
 			if (!('edit' in step)) continue;
 			const { file, find, replace } = step.edit;
-			files.set(file, (files.get(file) ?? '').replace(find, replace));
+			files[file] = (files[file] ?? '').replace(find, replace);
 			versions.push(lines());
 		}
 		return versions;
