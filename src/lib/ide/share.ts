@@ -104,14 +104,22 @@ async function currentFiles(
 ): Promise<{ files: ProjectFile[]; emptied: string[] }> {
 	// Flush unsaved edits first so the link matches the editor.
 	await session.saveAll();
-	const read = await Promise.all(
-		session.projectFiles.map(async (path) => {
-			// Saves wait for the runtime to be up, so open tabs are read from the editor.
-			const tab = session.openFiles.find((file) => file.path === path && !file.image);
-			const content = tab?.content ?? (await session.fs.readFile(`${session.workdir}/${path}`));
-			return { path, content };
-		})
-	);
+	const read = (
+		await Promise.all(
+			session.projectFiles.map(async (path) => {
+				// An open tab is read from the editor, which a save still in flight may not have written.
+				const tab = session.openFiles.find((file) => file.path === path && !file.image);
+				try {
+					const content = tab?.content ?? (await session.fs.readFile(`${session.workdir}/${path}`));
+					return [{ path, content }];
+				} catch (error) {
+					// Deleted from the terminal, which the tree doesn't follow.
+					console.warn(`Left ${path} out of the link, as it could not be read:`, error);
+					return [];
+				}
+			})
+		)
+	).flat();
 	return {
 		files: read.map(({ path, content }) => ({
 			path,
