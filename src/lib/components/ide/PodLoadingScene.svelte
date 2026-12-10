@@ -1,5 +1,6 @@
 <script lang="ts">
 	import mark from '$lib/assets/browserpod.svg';
+	import { themeState } from '$lib/stores/theme.svelte';
 	import BootLog from './BootLog.svelte';
 	import type { LoadingSceneProps } from './loading-scenes';
 
@@ -20,6 +21,33 @@
 	const NEAR_Z = 70; // closest the pod gets on arrival (smaller z = bigger, perspective growth)
 	const HORIZON_FRAC = 0.46; // horizon height as a fraction of the canvas
 	const FOCAL_FRAC = 0.55; // focal length as a fraction of the longest side
+
+	// One set of colours per theme, shared by the canvas and the readout so they can't drift
+	// apart. `ink` is an "r g b" triplet: the canvas wraps it in rgba(), the CSS in rgb(var(--ink)).
+	// The light road sits on the light theme's page colour (--color-bc-abyss), as the CheerpJ
+	// loader does, with slate lines; the haze turns slate too, since a white glow can't show on a
+	// near-white page. The arrival bloom stays white in both: it hands over to the preview.
+	const PALETTES = {
+		dark: {
+			bg: '#050505',
+			ink: '255 255 255',
+			haze: 0.1,
+			rows: 0.32,
+			cols: 0.22,
+			cursorGlow: '0 0 8px rgb(255 255 255 / 50%)'
+		},
+		light: {
+			bg: '#f6f8fb',
+			ink: '15 23 42',
+			haze: 0.06,
+			rows: 0.2,
+			cols: 0.14,
+			cursorGlow: 'none'
+		}
+	} as const;
+
+	let palette = $derived(PALETTES[themeState.current]);
+	const rgba = (ink: string, alpha: number) => `rgba(${ink.replaceAll(' ', ',')},${alpha})`;
 
 	// Canvas size, tracked so the stage rail can sit right under where the mark rests on the road.
 	let sceneW = $state(0);
@@ -59,15 +87,16 @@
 		const scene: CanvasRenderingContext2D = ctx;
 
 		// BrowserPod's mark is a raster (a base64 PNG wrapped in SVG). Drawing a bitmap rescaled every
-		// frame makes its edges shimmer as it drifts, so bake a flat-white copy (source-in keeps the
-		// shape's alpha) at roughly its on-screen size and draw that ~1:1. A vector mark gets the same
-		// bake, which also flattens its colours to the scene's white.
+		// frame makes its edges shimmer as it drifts, so bake a flat copy in the theme's ink (source-in
+		// keeps the shape's alpha) at roughly its on-screen size and draw that ~1:1. A vector mark gets
+		// the same bake, which also flattens its colours to the scene's ink.
 		const markImage = new Image();
 		// Height over width, read from the image so each runtime's mark keeps its own shape.
 		let markAspect = 1;
 		const markWorldW = (): number => Math.min(MARK_MAX_W, MARK_MAX_H / markAspect);
-		let whiteMark: HTMLCanvasElement | null = null;
-		let whiteMarkPx = 0;
+		let inkMark: HTMLCanvasElement | null = null;
+		let inkMarkPx = 0;
+		let inkMarkInk = '';
 
 		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -78,14 +107,16 @@
 		let scroll = 0;
 		let launchAt: number | null = null;
 
-		// Rebuild the white mark at the mark's cruise (resting) size in device pixels, so the
-		// per-frame blit is ~1:1 and translates smoothly instead of shimmering.
-		function buildWhiteMark() {
+		// Rebuild the inked mark at the mark's cruise (resting) size in device pixels, so the
+		// per-frame blit is ~1:1 and translates smoothly instead of shimmering. Also re-run each frame,
+		// where it's a no-op unless the theme changed the ink.
+		function buildInkMark() {
 			if (!markImage.complete || !markImage.naturalWidth || !w || !h) return;
 			const dpr = Math.min(window.devicePixelRatio || 1, 2);
 			const focal = Math.max(w, h) * FOCAL_FRAC;
 			const px = Math.max(1, Math.round(((focal * markWorldW()) / CRUISE_Z) * dpr));
-			if (whiteMark && whiteMarkPx === px) return;
+			const ink = palette.ink;
+			if (inkMark && inkMarkPx === px && inkMarkInk === ink) return;
 			const oc = document.createElement('canvas');
 			oc.width = px;
 			oc.height = Math.max(1, Math.round(px * markAspect));
@@ -95,14 +126,15 @@
 			octx.imageSmoothingQuality = 'high';
 			octx.drawImage(markImage, 0, 0, oc.width, oc.height);
 			octx.globalCompositeOperation = 'source-in';
-			octx.fillStyle = '#ffffff';
+			octx.fillStyle = rgba(ink, 1);
 			octx.fillRect(0, 0, oc.width, oc.height);
-			whiteMark = oc;
-			whiteMarkPx = px;
+			inkMark = oc;
+			inkMarkPx = px;
+			inkMarkInk = ink;
 		}
 		markImage.onload = () => {
 			markAspect = markImage.naturalHeight / markImage.naturalWidth;
-			buildWhiteMark();
+			buildInkMark();
 		};
 		markImage.src = mark;
 
@@ -118,7 +150,7 @@
 			// Setting canvas.width resets smoothing to the default low quality — restore it.
 			scene.imageSmoothingEnabled = true;
 			scene.imageSmoothingQuality = 'high';
-			buildWhiteMark();
+			buildInkMark();
 		});
 		ro.observe(canvas);
 
@@ -150,14 +182,18 @@
 
 			if (!reduceMotion) scroll += dt * (60 + ease * 1400); // road rushes as the pod accelerates in
 
-			scene.fillStyle = '#050505';
+			// Read per frame rather than captured, so a theme switch mid-boot repaints straight away.
+			const { bg, ink, haze, rows, cols: colAlpha } = palette;
+			buildInkMark();
+
+			scene.fillStyle = bg;
 			scene.fillRect(0, 0, w, h);
 
 			// glow centred on the horizon, filled full-height so the haze fades on both sides of the
 			// horizon instead of cutting off in a hard seam at y = horizon
 			const sky = scene.createRadialGradient(cx, horizon, 0, cx, horizon, h * 0.55);
-			sky.addColorStop(0, 'rgba(255,255,255,0.1)');
-			sky.addColorStop(1, 'rgba(255,255,255,0)');
+			sky.addColorStop(0, rgba(ink, haze));
+			sky.addColorStop(1, rgba(ink, 0));
 			scene.fillStyle = sky;
 			scene.fillRect(0, 0, w, h);
 
@@ -170,7 +206,7 @@
 				const nearness = (y - horizon) / roadH; // 0 at horizon → 1 at bottom
 				// alpha must reach zero at the horizon: far rows land sub-pixel apart there, and any
 				// constant floor stacks them into a bright band with a hard cutoff at Z_FAR
-				scene.strokeStyle = `rgba(255,255,255,${nearness * 0.32})`;
+				scene.strokeStyle = rgba(ink, nearness * rows);
 				scene.beginPath();
 				scene.moveTo(0, y);
 				scene.lineTo(w, y);
@@ -183,8 +219,8 @@
 			for (let m = -cols; m <= cols; m++) {
 				const xBottom = cx + m * CELL * spread;
 				const g = scene.createLinearGradient(cx, horizon, xBottom, h);
-				g.addColorStop(0, 'rgba(255,255,255,0)');
-				g.addColorStop(1, 'rgba(255,255,255,0.22)');
+				g.addColorStop(0, rgba(ink, 0));
+				g.addColorStop(1, rgba(ink, colAlpha));
 				scene.strokeStyle = g;
 				scene.beginPath();
 				scene.moveTo(cx, horizon);
@@ -203,8 +239,8 @@
 			const roadY = horizon + (focal * CAM_H) / z;
 			const centerY = roadY - markH / 2;
 
-			if (whiteMark) {
-				scene.drawImage(whiteMark, markX - size / 2, centerY - markH / 2, size, markH);
+			if (inkMark) {
+				scene.drawImage(inkMark, markX - size / 2, centerY - markH / 2, size, markH);
 			}
 
 			// arrival bloom: a soft radial light from the pod (no hard white slab) so the overlay
@@ -230,7 +266,12 @@
 	}
 </script>
 
-<div class="road-scene">
+<div
+	class="road-scene"
+	style:background={palette.bg}
+	style:--ink={palette.ink}
+	style:--cursor-glow={palette.cursorGlow}
+>
 	<canvas class="road-canvas" use:roadScene aria-hidden="true"></canvas>
 
 	<!-- The boot log carries the current step to screen readers. -->
@@ -246,7 +287,12 @@
 		</div>
 	</div>
 
-	<BootLog {lines} {activeLine} hidden={flash} />
+	<BootLog
+		{lines}
+		{activeLine}
+		hidden={flash}
+		surface={themeState.current === 'light' ? 'light' : 'dark'}
+	/>
 </div>
 
 <style>
@@ -254,7 +300,6 @@
 		position: absolute;
 		inset: 0;
 		overflow: hidden;
-		background: #050505;
 	}
 	.road-canvas {
 		position: absolute;
@@ -293,21 +338,21 @@
 		white-space: nowrap;
 	}
 	.clock {
-		color: rgba(255, 255, 255, 0.4);
+		color: rgb(var(--ink) / 40%);
 		font-variant-numeric: tabular-nums;
 		/* fixed width so the ticking digit never nudges the label */
 		min-width: 3.6em;
 		text-align: right;
 	}
 	.label {
-		color: rgba(255, 255, 255, 0.92);
+		color: rgb(var(--ink) / 92%);
 		animation: label-in 0.22s ease both;
 	}
 	.cursor {
 		width: 7px;
 		height: 13px;
-		background: #ffffff;
-		box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+		background: rgb(var(--ink));
+		box-shadow: var(--cursor-glow);
 		animation: cursor-blink 1s steps(2, start) infinite;
 	}
 	@keyframes label-in {
