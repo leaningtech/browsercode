@@ -342,8 +342,9 @@ export class LessonPlayer {
 	private async ask({ quiz, hold }: QuizStep, generation: number): Promise<void> {
 		this.cursor = null;
 		const seconds = quiz.seconds ?? 3;
-		// A visitor may have picked while the code typed, when this quiz was already on screen.
-		const shown = this.quiz?.options === quiz.options && !this.quiz.revealed;
+		// A visitor may have picked while the code typed, when this quiz was already on screen. Not
+		// `this.quiz.options === quiz.options`: $state proxies the array, so that never matches.
+		const shown = quiz === this.openingQuiz()?.quiz && !this.quiz?.revealed;
 		const picked = shown ? (this.quiz?.picked ?? null) : null;
 		this.quiz = {
 			...quiz,
