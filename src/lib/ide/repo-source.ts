@@ -11,6 +11,7 @@ import {
 import { POD_HOME } from '$lib/pod/fs';
 import { trackEvent } from '$lib/utils/useLazyTracking';
 import { nodeProject } from './node-project';
+import { shQuote } from './pod-fs';
 import { projectLink } from './project-link';
 import type { BootContext, ProjectSource } from './project-source';
 
@@ -227,11 +228,6 @@ async function capture(ctx: BootContext, command: string): Promise<string> {
 		// A command that never ran leaves no file; its caller reports the empty result.
 		return '';
 	}
-}
-
-/** Single-quotes a value for `bash -c`; the parser already limits these to `[\w.-]` segments. */
-function shQuote(value: string): string {
-	return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
 /** The top-level README the repo page on GitHub would show, preferring Markdown. */
