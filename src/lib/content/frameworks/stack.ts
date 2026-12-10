@@ -29,7 +29,15 @@ const vue: StackItem = {
 	docs: 'https://vuejs.org/guide/introduction.html'
 };
 
-/** What every pod template runs on, listed after the template's own stack. */
+/** What runs every pod template, so it leads every template's list. */
+const browserpod: StackItem = {
+	name: 'BrowserPod',
+	role: 'Runs Node.js in your browser',
+	icon: { image: browserpodLogo },
+	docs: 'https://browserpod.io/docs/overview?utm_source=browsercode&utm_medium=referral&utm_content=template-page'
+};
+
+/** The tooling every pod template uses, listed after the template's own stack. */
 const runtime: StackItem[] = [
 	{
 		name: 'Node.js',
@@ -42,12 +50,6 @@ const runtime: StackItem[] = [
 		role: 'Package manager',
 		icon: { name: 'simple-icons:pnpm' },
 		docs: 'https://pnpm.io/motivation'
-	},
-	{
-		name: 'BrowserPod',
-		role: 'Runs Node.js in your browser',
-		icon: { image: browserpodLogo },
-		docs: 'https://browserpod.io/docs/overview'
 	}
 ];
 
@@ -139,5 +141,5 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 
 export function stackFor(id: FrameworkId): StackItem[] {
 	const own = templateStacks[id];
-	return own ? [...own, ...runtime] : [];
+	return own ? [browserpod, ...own, ...runtime] : [];
 }

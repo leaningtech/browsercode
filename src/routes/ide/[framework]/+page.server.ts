@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { frameworkRailItems, resolveFrameworkId } from '$lib/config/frameworks';
-import { goingFurther, howItRuns } from '$lib/content/frameworks/shared';
+import { howItRuns } from '$lib/content/frameworks/shared';
 import { stackFor } from '$lib/content/frameworks/stack';
 import { lockedVersions } from '$lib/content/frameworks/versions';
 import type { EntryGenerator, PageServerLoad } from './$types';
@@ -26,9 +26,29 @@ const tryThese = import.meta.glob<string>('/src/lib/content/frameworks/try/*.md'
 	eager: true
 });
 
-function tryThis(id: string): string | null {
+type TryStep = {
+	/** The bold lead-in, without its markers or full stop: "Edit the page". */
+	title: string;
+	/** The rest of the step, as markdown: paragraphs and fenced code blocks. */
+	body: string;
+};
+
+/**
+ * Splits the numbered list into its steps: `1. **Title.** What to do.`, with any code blocks or
+ * further paragraphs indented under it.
+ */
+function tryThis(id: string): TryStep[] {
 	const steps = tryThese[`/src/lib/content/frameworks/try/${id}.md`]?.trim();
-	return steps ? `## Try this\n\nThe project above is live: edit it there.\n\n${steps}` : null;
+	if (!steps) return [];
+	return steps.split(/^\d+\.\s+/m).flatMap((step) => {
+		// Drop the list item's indent, so code blocks come out as code and not as nested content.
+		const text = step.replace(/^ {1,3}/gm, '').trim();
+		if (!text) return [];
+		const lead = /^\*\*(.+?)\.?\*\*\s*/.exec(text);
+		return [
+			lead ? { title: lead[1], body: text.slice(lead[0].length) } : { title: '', body: text }
+		];
+	});
 }
 
 // One prerendered page per JavaScript template, the same set `/ide?framework=` accepts.
@@ -38,14 +58,13 @@ export const entries: EntryGenerator = () =>
 export const load: PageServerLoad = ({ params }) => {
 	const id = resolveFrameworkId(params.framework);
 	if (!id) error(404, 'Not found');
-	// Steps to try first, then the shared sections framing the template's own write-up.
-	const parts = [tryThis(id), howItRuns(id), writeupFor(id)?.trim(), goingFurther(id)].filter(
-		Boolean
-	);
+	// The shared section, then the template's own write-up.
+	const parts = [howItRuns(id), writeupFor(id)?.trim()].filter(Boolean);
 	const packages = stackFor(id).flatMap((item) => (item.pkg ? [item.pkg] : []));
 	return {
 		id,
 		markdown: parts.length ? parts.join('\n\n') : null,
+		steps: tryThis(id),
 		versions: lockedVersions(id, packages)
 	};
 };

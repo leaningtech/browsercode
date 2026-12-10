@@ -1,9 +1,9 @@
 import { frameworkConfigs, type FrameworkId } from '$lib/config/frameworks';
 
 /**
- * The "How it runs" and "Going further" sections every pod template's page shares. Each template's
- * own markdown sits between them. Commands are read from the template's `package.json` and ports
- * from its config, so the pages stay in step with what the pod actually runs.
+ * The "How it runs" section every pod template's page shares, ahead of the template's own markdown.
+ * Commands are read from the template's `package.json` and ports from its config, so the page stays
+ * in step with what the pod actually runs.
  */
 
 type PackageJson = { scripts?: Record<string, string> };
@@ -19,11 +19,9 @@ type ServerFacts = {
 	server: string;
 	/** The port the server listens on, when the config sets no `appPort`. */
 	port?: number;
-	/** Where `pnpm build` writes, when the template has a build script. */
-	buildOutput?: string;
 };
 
-const vite: ServerFacts = { server: 'Vite', port: 5173, buildOutput: 'dist/' };
+const vite: ServerFacts = { server: 'Vite', port: 5173 };
 
 const serverFacts: Partial<Record<FrameworkId, ServerFacts>> = {
 	vite,
@@ -31,7 +29,7 @@ const serverFacts: Partial<Record<FrameworkId, ServerFacts>> = {
 	react: vite,
 	vue: vite,
 	nextjs: { server: 'Next.js', port: 3000 },
-	nuxt: { server: 'Nuxt', buildOutput: '.output/' },
+	nuxt: { server: 'Nuxt' },
 	express: { server: 'the Express app' }
 };
 
@@ -58,8 +56,7 @@ function wasmParagraph(id: FrameworkId): string {
 	if (!swaps.length) return '';
 	const names = swaps.map((s) => s.name).join(' and ');
 	const builds = swaps.map((s) => `\`${s.wasm}\``).join(' and ');
-	const s = swaps.length === 1 ? '' : 's';
-	return `\n\nThe pod cannot run native binaries, which ${names} normally install. The template's \`pnpm-workspace.yaml\` overrides them with the WebAssembly build${s}, ${builds}, for every package that depends on them.`;
+	return `\n\nNative binaries can't run in the pod, so \`pnpm-workspace.yaml\` replaces ${names} with ${builds}.`;
 }
 
 export function howItRuns(id: FrameworkId): string | null {
@@ -69,31 +66,15 @@ export function howItRuns(id: FrameworkId): string | null {
 	const devArgs = config.devCommandArgs ?? ['run', 'dev'];
 	const script = devArgs[0] === 'run' ? scriptsFor(id)[devArgs[1]] : undefined;
 	const port = config.appPort ?? facts.port;
-	const listens = port ? `listens on port ${port}` : 'is listening';
 
 	return `## How it runs
 
-There is no remote server behind this page. BrowserCode boots a BrowserPod: a small Linux environment with Node.js compiled to WebAssembly, running inside your browser tab. The dev server, package manager and terminal you see all execute locally, in the pod.
+There's no remote server: everything runs in this tab, in a [BrowserPod](https://browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=template-page) (a Linux environment with Node.js compiled to WebAssembly). Opening the template:
 
-When the template opens, BrowserCode goes through four steps:
+1. Boots the pod and attaches the terminal.
+2. Copies the project into \`/home/user\`.
+3. Runs \`pnpm install\`.
+4. Runs \`pnpm ${devArgs.join(' ')}\`${script ? ` (\`${script}\`)` : ''}.
 
-1. **Boot the pod.** BrowserPod starts, and the IDE attaches a terminal to it.
-2. **Copy the project.** The template's files are written into \`/home/user\` in the pod.
-3. **Install dependencies.** \`pnpm install\` fetches packages from the npm registry.
-4. **Start the dev server.** \`pnpm ${devArgs.join(' ')}\`${script ? ` runs \`${script}\`` : ''}.
-
-Once ${facts.server} ${listens}, BrowserPod opens a [_portal_](https://browserpod.io/docs/understanding-browserpod/portals): a URL that routes requests into the pod. The preview pane loads that URL, so the page you see is served by ${facts.server} running in this tab.${wasmParagraph(id)}`;
-}
-
-export function goingFurther(id: FrameworkId): string | null {
-	const facts = serverFacts[id];
-	if (!facts) return null;
-	const build =
-		scriptsFor(id).build && facts.buildOutput
-			? `, run \`pnpm build\` to produce a production build in \`${facts.buildOutput}\``
-			: '';
-
-	return `## Going further
-
-The Terminal tab is a real bash shell in the same pod. You can add packages with \`pnpm add\`${build} or run any other Node tooling. Packages with native binaries will fail to run unless a WebAssembly build is available.`;
+The preview loads a [Portal](https://browserpod.io/docs/understanding-browserpod/portals?utm_source=browsercode&utm_medium=referral&utm_content=template-page) URL, which routes requests to ${facts.server}${port ? ` on port ${port}` : ''} inside the pod.${wasmParagraph(id)}`;
 }

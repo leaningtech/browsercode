@@ -1,7 +1,6 @@
 ## Vue specifics
 
-A Vite + Vue 3 app made of single-file components: `src/App.vue` and `src/components/HelloWorld.vue`. `src/main.js` creates the app with `createApp(App)` and mounts it on `#app`. `App.vue` only renders `HelloWorld`, which holds the whole page. `@vitejs/plugin-vue` compiles each `.vue` file and an edit hot-swaps only the component that changed, keeping its state.
-
-Both components use `<script setup>` and the Composition API. The counter is `const count = ref(0)`: in the script you read and write it as `count.value`, while the template unwraps it, so `{{ count }}` and `count++` work directly.
-
-Images are imported in `<script setup>` and bound with `:src`. The template turns off the plugin's rewriting of asset URLs (`transformAssetUrls` in `vite.config.js`), so a plain `src="./assets/…"` in a template is not resolved. Import the file instead.
+- **Structure:** Vue 3 single-file components. `src/main.js` mounts `src/App.vue`, which renders `src/components/HelloWorld.vue`, the whole page.
+- **Hot updates:** an edit swaps only the changed component and keeps its state.
+- **State:** `<script setup>` with `const count = ref(0)`. Use `count.value` in the script. The template unwraps it, so `{{ count }}` works directly.
+- **Images:** import them and bind with `:src`. Asset URL rewriting is off (`transformAssetUrls` in `vite.config.js`), so `src="./assets/…"` won't resolve.

@@ -10,6 +10,12 @@
 			"options": {
 				"parser": "svelte"
 			}
+		},
+		{
+			"files": "src/lib/content/frameworks/try/*.md",
+			"options": {
+				"embeddedLanguageFormatting": "off"
+			}
 		}
 	],
 	"tailwindStylesheet": "./src/routes/layout.css"
