@@ -157,6 +157,15 @@ Cross-Origin-Embedder-Policy: require-corp</code
 	</p>
 </div>
 
+<h2>Choosing a theme</h2>
+
+<p>
+	Embeds are dark by default. Add <code>theme=light</code> for the light theme, or
+	<code>theme=auto</code> to follow the viewer's system setting. An <code>auto</code> embed switches along
+	with the system, as most sites with their own light and dark modes do. The embed builder adds this parameter
+	for you.
+</p>
+
 <h2>Keyless embeds</h2>
 
 <p>

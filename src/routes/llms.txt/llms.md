@@ -222,14 +222,16 @@ cannot set headers or accept that, only a Java embed will work on their page.
 | `runtime`   | `cheerpj`, for Java. `framework` then names a Java example: `helloworld` (the default), `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection`, or its id, such as `java` or `java-swing` |
 | `view`      | Comma-separated: `files`, `search`, `editor`, `terminal`, `preview`                                                                                                                                                                                        |
 | `apiKey`    | Empty (`apiKey=`) for keyless mode; see below                                                                                                                                                                                                              |
+| `theme`     | `dark` (the default), `light`, or `auto` to follow the viewer's system setting                                                                                                                                                                             |
 
 Pass one of `agent`, `runtime`, `repo` or `framework`. With none, a default template boots.
 A shared project link's hash can stand in for `framework`: `/embed?runtime=cheerpj#<project>`.
 A template or repo project shared with Share embeds as `/embed#<project>`, with its hash in place
 of `framework` or `repo`.
-`view` defaults to every pane, and names it does not know are ignored. Any other value that
-cannot be resolved is reported as an error rather than silently replaced. Agents are
-terminal-first, so for them `view` only decides whether the preview comes along.
+`view` defaults to every pane, and names it does not know are ignored, as are unknown `theme`
+values. Any other value that cannot be resolved is reported as an error rather than silently
+replaced. Agents are terminal-first, so for them `view` only decides whether the preview comes
+along.
 Below 768px wide, which a blog column often is, the panes become tabs, opening on the preview
 when `view` includes it (a Java embed opens on Output instead).
 
@@ -245,6 +247,7 @@ in the URL. Java embeds (`runtime=cheerpj`) ignore `apiKey`.
 
 ```
 /embed?framework=vite&view=preview
+/embed?framework=vite&view=preview&theme=light
 /embed?framework=vite&view=terminal&apiKey=
 /embed?framework=nextjs&view=files,editor,terminal
 /embed?repo=https://github.com/user/repo/tree/main/examples/demo

@@ -5,13 +5,24 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="theme-color" content="#000000" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-		<!-- Content pages arrive rendered, so the stored theme has to be on <html> before first
-		     paint, not once theme.svelte.ts loads. Same key and default as that module. -->
+		<!-- Content pages arrive rendered, so the theme has to be on <html> before first paint, not
+		     once theme.svelte.ts loads. Same rules as that module: an embed's `?theme=` (dark, light
+		     or auto) first, then the stored theme, then dark. -->
 		<script>
-			try {
-				if (localStorage.getItem('bc-theme') === 'light')
-					document.documentElement.dataset.theme = 'light';
-			} catch {}
+			(function () {
+				var theme = null;
+				if (location.pathname === '/embed') {
+					theme = new URLSearchParams(location.search).get('theme');
+					if (theme === 'auto')
+						theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+				}
+				if (theme !== 'light' && theme !== 'dark') {
+					try {
+						theme = localStorage.getItem('bc-theme');
+					} catch {}
+				}
+				if (theme === 'light') document.documentElement.dataset.theme = 'light';
+			})();
 		</script>
 		<!-- Machine-readable counterparts, the way Cloudflare, Anthropic and Vercel declare theirs: the
 		     site-wide guide for AI assistants, and (bc.extra, filled by hooks.server.ts) this page's own

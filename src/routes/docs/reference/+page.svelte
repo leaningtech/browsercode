@@ -368,6 +368,12 @@
 			></tr
 		>
 		<tr
+			><td><code>theme</code></td><td
+				><code>dark</code> (the default), <code>light</code>, or <code>auto</code> to follow the viewer's
+				system setting. Unknown values are ignored.</td
+			></tr
+		>
+		<tr
 			><td><code>#&lt;project&gt;</code></td><td
 				>A shared project, in place of <code>framework</code> or <code>repo</code>. For a Java
 				project, also pass <code>runtime=cheerpj</code>.</td
