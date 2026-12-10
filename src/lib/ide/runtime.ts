@@ -35,8 +35,6 @@ export type RuntimeEnv = {
 	onPortal: (update: PortalUpdate) => void;
 	/** Fires whenever the output view prints, including while it is hidden. */
 	onOutput: () => void;
-	/** Says saves are safe from now on; until then the editor keeps edits to itself. */
-	onSavable: () => void;
 	/** Reports a stage past `HYDRATING`, as an index into `stages`. */
 	onStage: (index: number) => void;
 	/** True once the boot was superseded or the session unmounted; the runtime must stop. */
