@@ -34,7 +34,22 @@ function apply(theme: Theme) {
 	}
 }
 
-if (browser) apply(themeState.current);
+if (browser) {
+	apply(themeState.current);
+
+	// A toggle elsewhere on the site, such as the embed builder around its live preview iframe or
+	// another tab, only writes storage; this document never hears about it otherwise and would keep
+	// its old theme until a reload. The `storage` event fires in every other same-origin document
+	// sharing this storage (never the one that wrote it), so following it keeps them all in step.
+	// A key of null means storage was cleared, which falls back to dark like readStored() does.
+	window.addEventListener('storage', (event) => {
+		if (event.key !== STORAGE_KEY && event.key !== null) return;
+		const next: Theme = event.newValue === 'light' ? 'light' : 'dark';
+		if (next === themeState.current) return;
+		themeState.current = next;
+		document.documentElement.dataset.theme = next;
+	});
+}
 
 export function toggleTheme() {
 	themeState.current = themeState.current === 'dark' ? 'light' : 'dark';
