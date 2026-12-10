@@ -401,12 +401,13 @@ const frameworkAliases: Record<string, FrameworkId> = {
 	'react.js': 'react',
 	reactjs: 'react',
 	'solid.js': 'solid',
+	solidjs: 'solid',
 	tanstackrouter: 'tanstack-router',
 	'tanstack-react-router': 'tanstack-router',
-	solidjs: 'solid',
 	'express.js': 'express',
 	expressjs: 'express',
 	'hono.js': 'hono',
+	honojs: 'hono',
 	'vite.js': 'vite',
 	vitejs: 'vite'
 };
