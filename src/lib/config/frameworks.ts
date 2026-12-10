@@ -144,8 +144,8 @@ export const frameworkConfigs: Record<FrameworkId, FrameworkConfig> = {
 		setupCommandArgs: [['install']],
 		devCommandArgs: ['run', 'dev']
 	},
-	// TanStack Router as a client-side router. TanStack Start needs Vite 8, which the pod can't
-	// run.
+	// TanStack Router as a client-side router. TanStack Start renders on the server in dev, and
+	// Vite's SSR module runner compiles modules with AsyncFunction, which BrowserPod doesn't support.
 	'tanstack-router': {
 		id: 'tanstack-router',
 		label: 'Vite + TanStack Router',
