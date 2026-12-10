@@ -9,6 +9,7 @@
 	import LeaveWarningModal from '$lib/components/LeaveWarningModal.svelte';
 	import RetiredSiteNotice from '$lib/components/RetiredSiteNotice.svelte';
 	import { browser } from '$app/environment';
+	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { NOT_FOUND, pageMeta } from '$lib/config/seo';
 	import { stepperState } from '$lib/stores/stepper.svelte';
@@ -16,6 +17,7 @@
 	import { zenState } from '$lib/stores/zen.svelte';
 	import { aboutPanelState } from '$lib/stores/aboutPanel.svelte';
 	import { announcementState } from '$lib/stores/announcement.svelte';
+	import { navigateWithLeaveGuard } from '$lib/stores/leaveWarning.svelte';
 
 	let { children } = $props();
 
@@ -52,6 +54,14 @@
 	// repo, or a Java project. The bare pickers (/agents, and an /ide or /java URL with nothing to
 	// open) aren't booted yet.
 	let isBootedSession = $derived($page.route.id === '/agents/[tool]' || opensAProject);
+
+	// An in-app link or Back would swap the page without a reload, so the session's pod outlives
+	// it (an agent) or goes unasked (a project); every exit takes the guarded full reload instead.
+	beforeNavigate((navigation) => {
+		if (!isBootedSession || navigation.willUnload || !navigation.to) return;
+		navigation.cancel();
+		navigateWithLeaveGuard(navigation.to.url.href, true);
+	});
 
 	// Everywhere but a booted session (whose vertical space belongs to the terminal and editor),
 	// zen mode, embeds and lessons, until dismissed.
