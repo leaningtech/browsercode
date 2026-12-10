@@ -66,7 +66,7 @@ export class IdeSession {
 	revealRequest = $state<{ path: string; line: number; column: number } | null>(null);
 	loading = $state(true);
 	isSaving = $state(false);
-	/** Set once the runtime says saves are safe. */
+	/** Set once the project is on disk and the source has finished changing it. */
 	canSave = $state(false);
 	/** True once the project is on disk, so files can be read and changed. */
 	fsReady = $state(false);
@@ -136,7 +136,6 @@ export class IdeSession {
 				outputEl: terminalEl,
 				onPortal: onPortalUpdate,
 				onOutput,
-				onSavable: () => (this.canSave = true),
 				onStage: (index) => (this.bootStage = index),
 				cancelled: () => this.cancelled(token)
 			});
@@ -157,6 +156,8 @@ export class IdeSession {
 
 			await this.source.prepare?.(ctx);
 			if (this.cancelled(token)) return;
+			// After prepare, whose manifest patch an earlier save could race.
+			this.canSave = true;
 
 			const initialFile = this.source.initialFile(this.projectFiles);
 			// A Markdown file, typically a repo's README, greets the user rendered.
