@@ -82,7 +82,7 @@ export class IdeSession {
 	/** Why the boot failed; set with `phase = 'failed'`. */
 	failure = $state<string | null>(null);
 
-	/** Paths with a save in flight; a second save of the same file waits for the next edit. */
+	/** Paths with a save in flight; a second save of the same file is left to the first. */
 	private savingPaths = new SvelteSet<string>();
 	/** Tabs pinned (double-clicked) while their first read was still in flight. */
 	private pendingPins = new SvelteSet<string>();
@@ -413,15 +413,19 @@ export class IdeSession {
 		this.savingPaths.add(entry.path);
 		this.isSaving = true;
 		const content = entry.content;
+		let saved = false;
 		try {
 			await this.fs.writeFile(this.abs(entry.path), content);
 			entry.savedContent = content;
+			saved = true;
 		} catch (error) {
 			console.error('Failed to save file:', error);
 		} finally {
 			this.savingPaths.delete(entry.path);
 			this.isSaving = this.savingPaths.size > 0;
 		}
+		// Any save asked for during the write was skipped, and a closed tab gets no other.
+		if (saved && entry.content !== content) await this.saveEntry(entry);
 	}
 
 	/**
