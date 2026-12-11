@@ -90,8 +90,6 @@ export class CheerpjRuntime implements IdeRuntime {
 	}
 
 	async launch(): Promise<void> {
-		// Without a dev server to wait for, saves are safe as soon as the files are in.
-		this.env?.onSavable();
 		await this.run();
 	}
 
