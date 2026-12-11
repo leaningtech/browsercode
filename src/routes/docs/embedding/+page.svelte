@@ -157,6 +157,20 @@ Cross-Origin-Embedder-Policy: require-corp</code
 	</p>
 </div>
 
+<h2>Choosing a theme</h2>
+
+<p>
+	Embeds on your site are dark unless you add <code>theme</code>. Add <code>theme=light</code> for
+	the light theme, or <code>theme=auto</code> to follow the viewer's system setting. An
+	<code>auto</code> embed switches along with the system, as most sites with their own light and dark
+	modes do. The embed builder adds this parameter for you.
+</p>
+<p>
+	A missing or unknown <code>theme</code> falls back to the theme the viewer picked on browsercode.io.
+	An embed can only see that choice on browsercode.io itself, like the demos on this page. On any other
+	site, the browser keeps the embed's storage separate, so it is dark.
+</p>
+
 <h2>Keyless embeds</h2>
 
 <p>

@@ -9,6 +9,7 @@
 	} from '$lib/config/frameworks';
 	import { defaultToolId, toolItems, type ToolId } from '$lib/config/tools';
 	import { VIEWS, type View } from '$lib/embed/options';
+	import { THEME_SETTINGS, type ThemeSetting } from '$lib/stores/theme.svelte';
 	import {
 		embedSnippet,
 		embedUrl,
@@ -47,6 +48,11 @@
 		terminal: 'Terminal',
 		preview: 'Preview'
 	};
+	const THEME_LABELS: Record<ThemeSetting, string> = {
+		dark: 'Dark',
+		light: 'Light',
+		auto: 'Auto'
+	};
 	const agents = toolItems.filter((item) => !item.disabled);
 	/** What the host page has to send for BrowserPod; copied as one block. */
 	const EMBED_HEADERS = `Cross-Origin-Opener-Policy: same-origin
@@ -61,6 +67,7 @@ Cross-Origin-Embedder-Policy: require-corp`;
 	let views = $state<View[]>([...VIEWS]);
 	let agentPreview = $state(true);
 	let keyless = $state(false);
+	let theme = $state<ThemeSetting>('dark');
 	let height = $state(600);
 	// An emptied number field binds null.
 	let iframeHeight = $derived(height || 600);
@@ -90,18 +97,17 @@ Cross-Origin-Embedder-Policy: require-corp`;
 	let canKeyless = $derived(
 		target?.kind === 'framework' || (target?.kind === 'link' && !target.java)
 	);
-	let url = $derived(target && embedUrl(target, shownViews, canKeyless && keyless));
+	let url = $derived(target && embedUrl(target, shownViews, canKeyless && keyless, theme));
 	let absoluteUrl = $derived(url && `${location.origin}${url}`);
 	let snippet = $derived(target && absoluteUrl && embedSnippet(absoluteUrl, target, iframeHeight));
 	/** Sums the panes and options up beside their step heading, to read back at a glance. */
 	let paneSummary = $derived(
 		tab === 'agent'
-			? agentPreview
-				? 'Terminal and preview'
-				: 'Terminal only'
+			? [agentPreview ? 'Terminal and preview' : 'Terminal only', THEME_LABELS[theme]].join(' · ')
 			: [
 					views.length === VIEWS.length ? 'All panes' : `${views.length} of ${VIEWS.length} panes`,
 					`${iframeHeight}px`,
+					THEME_LABELS[theme],
 					...(canKeyless && keyless ? ['no API key'] : [])
 				].join(' · ')
 	);
@@ -223,6 +229,23 @@ Cross-Origin-Embedder-Policy: require-corp`;
 			/>
 			px
 		</label>
+		<!-- Pinned in the URL: an embed on another site can't see the viewer's BrowserCode theme. -->
+		<div class="flex flex-col gap-1">
+			<div class="flex flex-wrap items-center gap-x-4 gap-y-2" role="radiogroup" aria-label="Theme">
+				Theme
+				{#each THEME_SETTINGS as setting (setting)}
+					<label class="flex items-center gap-2">
+						<input type="radio" bind:group={theme} value={setting} class="accent-bc-azure" />
+						{THEME_LABELS[setting]}
+					</label>
+				{/each}
+			</div>
+			{#if theme === 'auto'}
+				<span class="text-[12px] text-bc-text-muted">
+					Follows the viewer's system light or dark setting.
+				</span>
+			{/if}
+		</div>
 		{#if canKeyless}
 			<label class="flex items-start gap-2">
 				<input type="checkbox" bind:checked={keyless} class="mt-1 accent-bc-azure" />
