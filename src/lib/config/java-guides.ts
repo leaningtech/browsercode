@@ -25,7 +25,7 @@ export type JavaGuide = {
 
 /**
  * Landing pages for Java searches, one query each. One source for each page's heading, its
- * <title> (seo.ts) and the Guides list on /java. /java itself is titled "Java Playground", so no
+ * <title> (seo.ts) and the list on /docs/ide/java. /java itself is titled "Java Playground", so no
  * guide targets that query: two pages chasing one search split it.
  */
 export const javaGuides: JavaGuide[] = [
