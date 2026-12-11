@@ -1,0 +1,62 @@
+{
+	"id": "017",
+	"series": "bug-hunt",
+	"title": "A tie Java can't see",
+	"topic": "Integer caching and ==",
+	"difficulty": 3,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "You: 128 points. Me: 128. It's a tie? 🎮",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["Tie!", "I win!", "Error"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "I win!"
+			}
+		},
+		{
+			"say": "Integer is an object. == asks: the SAME object?",
+			"highlight": [3, 3]
+		},
+		{
+			"say": "Java shares them only from -128 to 127. 128 makes two.",
+			"highlight": [2, 2]
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "(you == me)",
+				"replace": "(you.equals(me))"
+			}
+		},
+		{
+			"run": {
+				"expect": "Tie!"
+			}
+		},
+		{
+			"say": ".equals() compares the numbers ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  Integer you = 128, me = 128;\n  if (you == me) {\n    System.out.println(\"Tie!\");\n  } else {\n    System.out.println(\"I win!\");\n  }\n}\n"
+		}
+	]
+}
