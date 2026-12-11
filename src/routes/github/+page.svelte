@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
 	import heroDust from '$lib/assets/hero-dust.webp';
+	import lights from '$lib/assets/lights-clone.svg';
+	import lightsMobile from '$lib/assets/lights-clone-mobile.svg';
 	import { idePath, parseGitHubUrl, specPath, type RepoSpec } from '$lib/github/parse';
 	import { trackEvent } from '$lib/utils/useLazyTracking';
 
@@ -177,7 +179,7 @@
 
 				<!-- Field and action share one shell, so the row keeps its height whatever the URL. -->
 				<form
-					class="w-full"
+					class="relative w-full"
 					onsubmit={(e) => {
 						e.preventDefault();
 						submit();
@@ -219,6 +221,12 @@
 							<Icon icon="mingcute:arrow-right-line" width="18" height="18" />
 						</button>
 					</label>
+					<picture
+						class="pointer-events-none absolute top-0 left-1/2 z-10 w-[106%] -translate-x-1/2 -translate-y-1/2"
+					>
+						<source media="(min-width: 640px)" srcset={lights} />
+						<img src={lightsMobile} alt="" class="w-full" />
+					</picture>
 				</form>
 
 				<div
