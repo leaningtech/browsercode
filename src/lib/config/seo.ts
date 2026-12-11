@@ -1,4 +1,5 @@
 import { docsEntries, findDocsEntry } from '$lib/config/docs';
+import { findJavaGuide } from '$lib/config/java-guides';
 import { isEnabledTool, toolItems } from '$lib/config/tools';
 import { findLesson } from '$lib/learn/lessons';
 
@@ -134,6 +135,8 @@ function baseMeta(
 		};
 	}
 	// Java pages: CheerpJ, not BrowserPod, runs them.
+	const guide = findJavaGuide(routeId);
+	if (guide) return { title: titledJava(guide.query), description: guide.description };
 	if (routeId === '/java') {
 		return {
 			title: titledJava('Java Playground'),

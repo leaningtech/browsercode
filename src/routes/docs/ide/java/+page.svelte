@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { javaGuides } from '$lib/config/java-guides';
 </script>
 
 <p>
@@ -106,3 +107,13 @@
 	conflict, because browsers keep each site's storage separate. See
 	<a href={resolve('/docs/embedding')}>Embedding BrowserCode</a>.
 </p>
+
+<h2>Java guides</h2>
+
+<p>Short pages on one topic each, with an example to run:</p>
+
+<ul>
+	{#each javaGuides as guide (guide.path)}
+		<li><a href={resolve(guide.path)}>{guide.query}</a></li>
+	{/each}
+</ul>
