@@ -112,6 +112,17 @@
 			></tr
 		>
 		<tr
+			><td><code>solid</code></td><td>Vite + Solid</td><td
+				><code>solid.js</code>, <code>solidjs</code></td
+			></tr
+		>
+		<tr><td><code>lit</code></td><td>Vite + Lit</td><td></td></tr>
+		<tr
+			><td><code>tanstack-router</code></td><td>Vite + TanStack Router</td><td
+				><code>tanstackrouter</code>, <code>tanstack-react-router</code></td
+			></tr
+		>
+		<tr
 			><td><code>nextjs</code></td><td>Next.js</td><td><code>next</code>, <code>next.js</code></td
 			></tr
 		>
@@ -122,6 +133,9 @@
 			><td><code>express</code></td><td>Express</td><td
 				><code>express.js</code>, <code>expressjs</code></td
 			></tr
+		>
+		<tr
+			><td><code>hono</code></td><td>Hono</td><td><code>hono.js</code>, <code>honojs</code></td></tr
 		>
 	</tbody>
 </table>

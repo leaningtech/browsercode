@@ -13,18 +13,24 @@
 <p>
 	<a href="{resolve('/ide')}?framework=vite">Vite</a> on its own, or with
 	<a href="{resolve('/ide')}?framework=react">React</a>,
-	<a href="{resolve('/ide')}?framework=svelte">Svelte</a> or
-	<a href="{resolve('/ide')}?framework=vue">Vue</a>, plus
+	<a href="{resolve('/ide')}?framework=svelte">Svelte</a>,
+	<a href="{resolve('/ide')}?framework=vue">Vue</a>,
+	<a href="{resolve('/ide')}?framework=solid">Solid</a>,
+	<a href="{resolve('/ide')}?framework=lit">Lit</a> or
+	<a href="{resolve('/ide')}?framework=tanstack-router">TanStack Router</a>, plus
 	<a href="{resolve('/ide')}?framework=nextjs">Next.js</a>,
-	<a href="{resolve('/ide')}?framework=nuxt">Nuxt</a> and
-	<a href="{resolve('/ide')}?framework=express">Express</a>. Templates are preconfigured for
-	BrowserCode, so you can start editing right away.
+	<a href="{resolve('/ide')}?framework=nuxt">Nuxt</a>,
+	<a href="{resolve('/ide')}?framework=express">Express</a> and
+	<a href="{resolve('/ide')}?framework=hono">Hono</a>. Templates are preconfigured for BrowserCode,
+	so you can start editing right away.
 </p>
 
 <div class="docs-note">
 	<p>
-		The React, Svelte and Vue templates are plain Vite projects, not Create React App or SvelteKit.
-		To use one of those, clone a starter repo. Next.js and Nuxt have their own templates.
+		The React, Svelte, Vue, Solid and Lit templates are plain Vite projects, not Create React App or
+		SvelteKit. To use one of those, clone a starter repo. Next.js and Nuxt have their own templates.
+		The TanStack Router template runs in the browser only: TanStack Start, which renders on the
+		server, does not run in BrowserCode yet.
 	</p>
 </div>
 

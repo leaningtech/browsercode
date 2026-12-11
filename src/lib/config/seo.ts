@@ -130,7 +130,7 @@ function baseMeta(
 		return {
 			title: titled('JavaScript Playground'),
 			description:
-				'Build and preview Node.js web apps on Vite, React, Svelte, Vue, Next.js, Nuxt or Express, or any GitHub repo, in your browser tab. Free, no login.'
+				'Build and preview Node.js web apps on Vite, React, Svelte, Vue, Solid, Lit, TanStack Router, Next.js, Nuxt, Express, Hono or any GitHub repo, in your browser tab. Free, no login.'
 		};
 	}
 	// Java pages: CheerpJ, not BrowserPod, runs them.

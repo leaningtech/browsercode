@@ -22,11 +22,15 @@
 	<li>
 		A <a href={resolve('/ide')}>JavaScript template</a>: Vite on its own or with
 		<a href="{resolve('/ide')}?framework=react">React</a>,
-		<a href="{resolve('/ide')}?framework=svelte">Svelte</a> or
-		<a href="{resolve('/ide')}?framework=vue">Vue</a>, plus
+		<a href="{resolve('/ide')}?framework=svelte">Svelte</a>,
+		<a href="{resolve('/ide')}?framework=vue">Vue</a>,
+		<a href="{resolve('/ide')}?framework=solid">Solid</a>,
+		<a href="{resolve('/ide')}?framework=lit">Lit</a> or
+		<a href="{resolve('/ide')}?framework=tanstack-router">TanStack Router</a>, plus
 		<a href="{resolve('/ide')}?framework=nextjs">Next.js</a>,
-		<a href="{resolve('/ide')}?framework=nuxt">Nuxt</a> and
-		<a href="{resolve('/ide')}?framework=express">Express</a>.
+		<a href="{resolve('/ide')}?framework=nuxt">Nuxt</a>,
+		<a href="{resolve('/ide')}?framework=express">Express</a> and
+		<a href="{resolve('/ide')}?framework=hono">Hono</a>.
 	</li>
 	<li>
 		A <a href={resolve('/java')}>Java example</a>, from
