@@ -16,7 +16,7 @@
 	} from '$lib/config/frameworks';
 	import { docsNav, type DocsEntry } from '$lib/config/docs';
 	import { trackEvent } from '$lib/utils/useLazyTracking';
-	import { openTour } from '$lib/stores/stepper.svelte';
+	import { openTour, sidebarAboveTour, tourPointer } from '$lib/stores/stepper.svelte';
 	import { NEW_ISSUE_URL } from '$lib/utils/bug-report';
 	import { navigateWithLeaveGuard } from '$lib/stores/leaveWarning.svelte';
 	import { opensProject } from '$lib/ide/route-project';
@@ -163,6 +163,25 @@
 			openFlyout = null;
 		}, CLOSE_DELAY_MS);
 	}
+
+	/**
+	 * The tour's pointer labels (steps 3-5) make way while the sidebar is in use, since its
+	 * tooltips and menus open in the same spot. They come back only once those menus have had
+	 * their CLOSE_DELAY_MS to go, so the two never show at once on the way out either.
+	 */
+	let pointerTimer: ReturnType<typeof setTimeout> | null = null;
+
+	function yieldTourPointer() {
+		if (pointerTimer) clearTimeout(pointerTimer);
+		tourPointer.yielded = true;
+	}
+
+	function restoreTourPointer() {
+		if (pointerTimer) clearTimeout(pointerTimer);
+		pointerTimer = setTimeout(() => {
+			tourPointer.yielded = false;
+		}, CLOSE_DELAY_MS);
+	}
 </script>
 
 {#snippet tooltip(label: string)}
@@ -180,8 +199,13 @@
 
 <aside
 	style="background-color: var(--color-bc-abyss)"
-	data-tour-target="sidebar"
-	class="glass-panel relative z-30 my-2.5 ml-2.5 hidden h-[calc(100%-20px)] w-sidebar flex-col rounded-[18px] border border-bc-tint/11 md:flex"
+	class="glass-panel relative {sidebarAboveTour()
+		? 'z-55'
+		: 'z-30'} my-2.5 ml-2.5 hidden h-[calc(100%-20px)] w-sidebar flex-col rounded-[18px] border border-bc-tint/11 md:flex"
+	onmouseenter={yieldTourPointer}
+	onmouseleave={restoreTourPointer}
+	onfocusin={yieldTourPointer}
+	onfocusout={restoreTourPointer}
 >
 	<!-- Home: not expandable, always takes you back to the landing page -->
 	<div class="group relative flex items-center justify-center py-3.5">
@@ -419,6 +443,7 @@
 		>
 			<button
 				onclick={() => navigate('/github')}
+				data-tour-target="clone"
 				aria-label="Clone & Run from GitHub"
 				aria-current={isCloneSection ? 'page' : undefined}
 				class="relative flex w-full items-center justify-center rounded-md p-2.5 transition-all duration-150

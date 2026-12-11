@@ -1,0 +1,56 @@
+{
+	"id": "011",
+	"series": "bug-hunt",
+	"title": "My grades, in gibberish",
+	"topic": "printing arrays, Arrays.toString",
+	"difficulty": 1,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "Your grades: 90, 75, 100. Print them 📝",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["[90, 75, 100]", "90 75 100", "[I@873", "Error"],
+				"answer": 2,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {}
+		},
+		{
+			"say": "[I@ = an int array + a hash code. Not what's inside.",
+			"highlight": [3, 3]
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "println(nums)",
+				"replace": "println(Arrays.toString(nums))"
+			}
+		},
+		{
+			"run": {
+				"expect": "[90, 75, 100]"
+			}
+		},
+		{
+			"say": "Arrays.toString prints what's inside ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  int[] nums = {90, 75, 100};\n  System.out.println(nums);\n}\n"
+		}
+	]
+}

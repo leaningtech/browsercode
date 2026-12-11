@@ -4,12 +4,12 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import ToolIcon from '$lib/components/ToolIcon.svelte';
 	import { page } from '$app/stores';
-	import { stepperState, openTour } from '$lib/stores/stepper.svelte';
+	import { stepperState, openTour, tourPointer } from '$lib/stores/stepper.svelte';
 	import { toolItems } from '$lib/config/tools';
 	import { frameworkRailItems, javaRailItems, qualifiedLabel } from '$lib/config/frameworks';
 	import { navigateWithLeaveGuard } from '$lib/stores/leaveWarning.svelte';
 
-	const totalSteps = 6;
+	const totalSteps = 7;
 
 	// Derived from the registry rather than spelled out, so shipping a CLI can't leave the tour
 	// still announcing it as "coming soon".
@@ -30,11 +30,9 @@
 	// are just sane fallbacks in case a target isn't found for some reason.
 	let ideTop = 113;
 	let agentsTop = 155;
+	let cloneTop = 197;
 	let githubTop = 31;
 	let githubRight = 160;
-	// Where the sidebar's rounded panel starts. Everything above it on that side is the
-	// announcement bar, which the backdrop's sidebar cut-out would otherwise leave undimmed.
-	let sidebarTop = 45;
 
 	// `display: none` (the ribbon on mobile, via its `hidden md:flex`) still returns a rect, just
 	// an all-zero one — treat that the same as "not found" rather than snapping the tooltip there.
@@ -50,8 +48,8 @@
 		const ideRect = centerOf('[data-tour-target="ide"]');
 		if (ideRect) ideTop = ideRect.top + ideRect.height / 2;
 
-		const sidebarRect = centerOf('[data-tour-target="sidebar"]');
-		if (sidebarRect) sidebarTop = sidebarRect.top;
+		const cloneRect = centerOf('[data-tour-target="clone"]');
+		if (cloneRect) cloneTop = cloneRect.top + cloneRect.height / 2;
 
 		const githubRect = centerOf('[data-tour-target="github-ribbon"]');
 		if (githubRect) {
@@ -63,7 +61,7 @@
 	// Re-measures whenever the element it's attached to mounts — used on the backdrop (which only
 	// exists while the modal is open, so this re-fires on every fresh open; the tour can be
 	// triggered long after this component first mounted, by which point the initial-mount
-	// measurement may be stale if the viewport was resized in between) and on the step 5 tooltip
+	// measurement may be stale if the viewport was resized in between) and on the step 6 tooltip
 	// (whose target, the GitHub ribbon, only renders for that one step — see ribbonAboveTour in
 	// +layout.svelte).
 	function measureOnMount(node: HTMLElement) {
@@ -130,41 +128,22 @@
 	function goIde() {
 		navigateWithLeaveGuard('/ide', $page.route.id === '/agents/[tool]');
 	}
-
-	// Steps 3-4 point at sidebar buttons, so the backdrop leaves the sidebar uncovered for those.
-	const sidebarSteps = new Set([3, 4]);
 </script>
 
 <svelte:window on:keydown={handleKeydown} />
 
 {#if stepperState.open}
-	<!-- Backdrop. Escape-to-close is handled by the window listener above. The GitHub ribbon
-	     (step 5) is raised above this via z-index in +layout.svelte, so it stays sharp there. The
-	     +0.625rem matches the sidebar's own `ml-2.5` left margin (Sidebar.svelte) — the floating
-	     card sits that far past --width-sidebar, so the backdrop needs the same offset or it dims
-	     a sliver of the card's right edge. -->
-	<!-- The cut-out above runs the full height of the window, but the sidebar it keeps sharp starts
-	     below the announcement bar, so the bar's left end would stay bright over the dimmed page.
-	     This covers just that corner. Visual only: it doesn't take the clicks off the bar. -->
-	{#if sidebarSteps.has(stepperState.step)}
-		<div
-			class="pointer-events-none fixed top-0 left-0 z-50 bg-black/75 backdrop-blur-sm"
-			style="width: calc(var(--width-sidebar) + 0.625rem); height: {sidebarTop}px;"
-			aria-hidden="true"
-		></div>
-	{/if}
-
+	<!-- Backdrop. Escape-to-close is handled by the window listener above. The sidebar (steps 3-5,
+	     see sidebarAboveTour() in the store) and the GitHub ribbon (step 6, via +layout.svelte) are
+	     raised above this via z-index, so they stay sharp for their steps. -->
 	<div
-		class="fixed inset-y-0 right-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm transition-[left] duration-500 ease-out"
-		style="left: {sidebarSteps.has(stepperState.step)
-			? 'calc(var(--width-sidebar) + 0.625rem)'
-			: '0'};"
+		class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm"
 		role="presentation"
 		on:click={handleBackdropClick}
 		use:measureOnMount
 	>
 		<div
-			class="glass-panel glass-panel-solid relative w-full max-w-xl rounded-xl border border-bc-mist/15 shadow-2xl"
+			class="glass-panel glass-panel-solid relative w-full max-w-xl overflow-hidden rounded-xl border border-bc-mist/15 shadow-2xl"
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby="stepper-title"
@@ -271,7 +250,7 @@
 					</div>
 				{:else if stepperState.step === 4}
 					<h1 id="stepper-title" class="mb-3 font-display text-3xl font-bold text-bc-text">
-						Or run AI agents from the sidebar
+						Run AI agents from the sidebar
 					</h1>
 					<p class="text-sm leading-relaxed text-bc-text-muted">
 						{liveToolNames} are available now. {soonToolNames} are coming soon.
@@ -305,6 +284,38 @@
 						{/each}
 					</div>
 				{:else if stepperState.step === 5}
+					<h1 id="stepper-title" class="mb-3 font-display text-3xl font-bold text-bc-text">
+						Or clone and run a GitHub repo
+					</h1>
+					<p class="text-sm leading-relaxed text-bc-text-muted">
+						Paste any GitHub URL and run the project right in this tab. Or, on any GitHub page, swap
+						the domain in the address bar:
+					</p>
+
+					<div
+						class="glass-panel mt-6 flex flex-col gap-2 rounded-lg border border-bc-mist/10 px-4 py-3 font-mono text-xs"
+					>
+						<div class="flex items-center gap-2.5 text-bc-icon">
+							<Icon icon="simple-icons:github" width="14" height="14" class="shrink-0" />
+							<span class="truncate"
+								><span class="text-bc-text-muted line-through decoration-bc-coral/60"
+									>github.com</span
+								>/owner/repo</span
+							>
+						</div>
+						<div class="flex items-center gap-2.5 text-bc-icon">
+							<Icon
+								icon="mingcute:arrow-right-line"
+								width="14"
+								height="14"
+								class="shrink-0 text-bc-mist"
+							/>
+							<span class="truncate"
+								><span class="text-bc-text">browsercode.io/github</span>/owner/repo</span
+							>
+						</div>
+					</div>
+				{:else if stepperState.step === 6}
 					<h1 id="stepper-title" class="mb-3 font-display text-3xl font-bold text-bc-text">
 						Give us a star on GitHub
 					</h1>
@@ -340,7 +351,7 @@
 						<Icon icon="simple-icons:github" width="16" height="16" />
 						Star us on GitHub
 					</a>
-				{:else if stepperState.step === 6}
+				{:else if stepperState.step === 7}
 					<h1 id="stepper-title" class="mb-3 font-display text-3xl font-bold text-bc-text">
 						Ready when you are
 					</h1>
@@ -410,10 +421,13 @@
 		</div>
 	</div>
 
-	<!-- Step 3: helper tooltip pointing at the Ide sidebar button. -->
+	<!-- Step 3: helper tooltip pointing at the Ide sidebar button. Fades while the
+	     sidebar is in use, so it doesn't sit on top of the sidebar's own tooltips and menus. -->
 	{#if stepperState.step === 3}
 		<div
-			class="pointer-events-none fixed z-[60] ml-3 flex items-center"
+			class="pointer-events-none fixed z-[60] ml-3 flex items-center transition-opacity duration-150 {tourPointer.yielded
+				? 'opacity-0'
+				: ''}"
 			style="left: var(--width-sidebar); top: {ideTop}px; transform: translateY(-50%);"
 		>
 			<span class="h-2 w-2 rotate-45 bg-bc-mist"></span>
@@ -425,10 +439,13 @@
 		</div>
 	{/if}
 
-	<!-- Step 4: helper tooltip pointing at the Agents sidebar button. -->
+	<!-- Step 4: helper tooltip pointing at the Agents sidebar button. Fades while the
+	     sidebar is in use, so it doesn't sit on top of the sidebar's own tooltips and menus. -->
 	{#if stepperState.step === 4}
 		<div
-			class="pointer-events-none fixed z-[60] ml-3 flex items-center"
+			class="pointer-events-none fixed z-[60] ml-3 flex items-center transition-opacity duration-150 {tourPointer.yielded
+				? 'opacity-0'
+				: ''}"
 			style="left: var(--width-sidebar); top: {agentsTop}px; transform: translateY(-50%);"
 		>
 			<span class="h-2 w-2 rotate-45 bg-bc-mist"></span>
@@ -440,10 +457,28 @@
 		</div>
 	{/if}
 
-	<!-- Step 5: helper tooltip pointing to the GitHub fork ribbon in the top-right corner. The
+	<!-- Step 5: helper tooltip pointing at the Clone & Run sidebar button. Fades while the
+	     sidebar is in use, so it doesn't sit on top of the sidebar's own tooltips and menus. -->
+	{#if stepperState.step === 5}
+		<div
+			class="pointer-events-none fixed z-[60] ml-3 flex items-center transition-opacity duration-150 {tourPointer.yielded
+				? 'opacity-0'
+				: ''}"
+			style="left: var(--width-sidebar); top: {cloneTop}px; transform: translateY(-50%);"
+		>
+			<span class="h-2 w-2 rotate-45 bg-bc-mist"></span>
+			<span
+				class="-ml-1 flex items-center gap-2 rounded-md bg-bc-mist px-2.5 py-1 text-xs font-medium whitespace-nowrap text-bc-abyss shadow-lg"
+			>
+				Run any repo, no setup
+			</span>
+		</div>
+	{/if}
+
+	<!-- Step 6: helper tooltip pointing to the GitHub fork ribbon in the top-right corner. The
 	     ribbon itself only mounts for this step (see ribbonAboveTour in +layout.svelte), so
 	     `use:measureOnMount` re-measures it right as it appears, same as the backdrop does on open. -->
-	{#if stepperState.step === 5}
+	{#if stepperState.step === 6}
 		<div
 			class="pointer-events-none fixed z-[60] flex items-center"
 			style="top: {githubTop}px; right: {githubRight}px; transform: translateY(-50%);"

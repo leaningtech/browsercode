@@ -60,7 +60,8 @@ Build these directly; they are stable.
 
 ### Template ids for `framework=`
 
-`vite`, `svelte`, `react`, `vue`, `nextjs`, `nuxt`, `express`
+`vite`, `svelte`, `react`, `vue`, `solid`, `lit`, `tanstack-router`, `nextjs`, `nuxt`, `express`,
+`hono`
 
 Templates install and run with pnpm. A cloned repo uses pnpm when the `package.json` it boots from
 names pnpm in `packageManager` or declares a `workspace:` dependency. Failing that, a repo booted at
