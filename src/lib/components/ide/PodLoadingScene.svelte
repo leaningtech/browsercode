@@ -24,12 +24,12 @@
 
 	// One set of colours per theme, shared by the canvas and the readout so they can't drift
 	// apart. `ink` is an "r g b" triplet: the canvas wraps it in rgba(), the CSS in rgb(var(--ink)).
-	// The light road sits on the light theme's page colour (--color-bc-abyss), as the CheerpJ
-	// loader does, with slate lines; the haze turns slate too, since a white glow can't show on a
-	// near-white page. The arrival bloom stays white in both: it hands over to the preview.
+	// The background isn't here: the canvas is transparent and the scene's box shows the page
+	// colour (--color-bc-abyss) through it, as the CheerpJ loader does. On light, the lines and the
+	// haze turn slate, since a white glow can't show on a near-white page. The arrival bloom stays
+	// white in both: it hands over to the preview.
 	const PALETTES = {
 		dark: {
-			bg: '#050505',
 			ink: '255 255 255',
 			haze: 0.1,
 			rows: 0.32,
@@ -37,7 +37,6 @@
 			cursorGlow: '0 0 8px rgb(255 255 255 / 50%)'
 		},
 		light: {
-			bg: '#f6f8fb',
 			ink: '15 23 42',
 			haze: 0.06,
 			rows: 0.2,
@@ -183,11 +182,11 @@
 			if (!reduceMotion) scroll += dt * (60 + ease * 1400); // road rushes as the pod accelerates in
 
 			// Read per frame rather than captured, so a theme switch mid-boot repaints straight away.
-			const { bg, ink, haze, rows, cols: colAlpha } = palette;
+			const { ink, haze, rows, cols: colAlpha } = palette;
 			buildInkMark();
 
-			scene.fillStyle = bg;
-			scene.fillRect(0, 0, w, h);
+			// Cleared, not filled: the box behind the canvas supplies the background.
+			scene.clearRect(0, 0, w, h);
 
 			// glow centred on the horizon, filled full-height so the haze fades on both sides of the
 			// horizon instead of cutting off in a hard seam at y = horizon
@@ -267,8 +266,7 @@
 </script>
 
 <div
-	class="road-scene"
-	style:background={palette.bg}
+	class="road-scene bg-bc-abyss"
 	style:--ink={palette.ink}
 	style:--cursor-glow={palette.cursorGlow}
 >
