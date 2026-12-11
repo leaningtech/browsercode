@@ -1,6 +1,8 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
+	import { resolve } from '$app/paths';
 	import { javaGroups, javaRailItems } from '$lib/config/frameworks';
+	import { javaGuides } from '$lib/config/java-guides';
 
 	let {
 		unknownExample,
@@ -92,3 +94,18 @@
 		</div>
 	</div>
 {/each}
+
+<div class="mt-5">
+	<div class="mb-2 text-[11px] font-medium tracking-widest text-bc-mist/40 uppercase">Guides</div>
+	<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+		{#each javaGuides as guide (guide.path)}
+			<a
+				href={resolve(guide.path)}
+				class="glass-panel flex items-center gap-2 rounded-lg border border-bc-border px-3 py-2 text-[13px] text-bc-mist transition hover:border-bc-tint/30"
+			>
+				<Icon icon="mingcute:book-2-line" width="16" height="16" class="shrink-0" />
+				<span class="truncate">{guide.query}</span>
+			</a>
+		{/each}
+	</div>
+</div>
