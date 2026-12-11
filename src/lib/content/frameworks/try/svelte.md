@@ -17,8 +17,17 @@
    pnpm add canvas-confetti
    ```
 
-   Then add this import to `src/lib/Counter.svelte`, and call `confetti()` in the button's `onclick`:
+   Then add this import inside the `<script>` block of `src/lib/Counter.svelte`:
 
    ```svelte
    import confetti from 'canvas-confetti'
+   ```
+
+   And change the button's `onclick` so it also fires confetti:
+
+   ```svelte
+   onclick={() => {
+     count++
+     confetti()
+   }}
    ```

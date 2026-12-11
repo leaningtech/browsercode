@@ -28,9 +28,13 @@ const serverFacts: Partial<Record<FrameworkId, ServerFacts>> = {
 	svelte: vite,
 	react: vite,
 	vue: vite,
+	solid: vite,
+	lit: vite,
+	'tanstack-router': vite,
 	nextjs: { server: 'Next.js', port: 3000 },
 	nuxt: { server: 'Nuxt' },
-	express: { server: 'the Express app' }
+	express: { server: 'the Express app' },
+	hono: { server: 'the Hono app' }
 };
 
 const workspaces = import.meta.glob<string>('/static/templates/*/pnpm-workspace.yaml', {

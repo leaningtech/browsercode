@@ -11,8 +11,17 @@
    pnpm add canvas-confetti
    ```
 
-   Then add this import to `src/App.jsx`, and call `confetti()` in the button's `onClick`:
+   Then add this import to the top of `src/App.jsx`:
 
    ```jsx
    import confetti from "canvas-confetti";
+   ```
+
+   And change the button's `onClick` so it also fires confetti:
+
+   ```jsx
+   onClick={() => {
+     setCount((count) => count + 1);
+     confetti();
+   }}
    ```

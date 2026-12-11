@@ -29,6 +29,22 @@ const vue: StackItem = {
 	docs: 'https://vuejs.org/guide/introduction.html'
 };
 
+const react: StackItem = {
+	name: 'React',
+	pkg: 'react',
+	role: 'UI library',
+	icon: { name: 'simple-icons:react' },
+	docs: 'https://react.dev/learn'
+};
+
+const pluginReact: StackItem = {
+	name: '@vitejs/plugin-react',
+	pkg: '@vitejs/plugin-react',
+	role: 'JSX and Fast Refresh for Vite',
+	icon: { name: 'mingcute:plugin-2-line' },
+	docs: 'https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react'
+};
+
 /** What runs every pod template, so it leads every template's list. */
 const browserpod: StackItem = {
 	name: 'BrowserPod',
@@ -73,23 +89,7 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 			docs: 'https://github.com/sveltejs/vite-plugin-svelte'
 		}
 	],
-	react: [
-		{
-			name: 'React',
-			pkg: 'react',
-			role: 'UI library',
-			icon: { name: 'simple-icons:react' },
-			docs: 'https://react.dev/learn'
-		},
-		vite,
-		{
-			name: '@vitejs/plugin-react',
-			pkg: '@vitejs/plugin-react',
-			role: 'JSX and Fast Refresh for Vite',
-			icon: { name: 'mingcute:plugin-2-line' },
-			docs: 'https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react'
-		}
-	],
+	react: [react, vite, pluginReact],
 	vue: [
 		vue,
 		vite,
@@ -100,6 +100,52 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 			icon: { name: 'mingcute:plugin-2-line' },
 			docs: 'https://github.com/vitejs/vite-plugin-vue/tree/main/packages/plugin-vue'
 		}
+	],
+	solid: [
+		{
+			name: 'Solid',
+			pkg: 'solid-js',
+			role: 'Reactive UI library',
+			icon: { name: 'simple-icons:solid' },
+			docs: 'https://docs.solidjs.com/'
+		},
+		vite,
+		{
+			name: 'vite-plugin-solid',
+			pkg: 'vite-plugin-solid',
+			role: 'Compiles Solid JSX for Vite',
+			icon: { name: 'mingcute:plugin-2-line' },
+			docs: 'https://github.com/solidjs/vite-plugin-solid'
+		}
+	],
+	lit: [
+		{
+			name: 'Lit',
+			pkg: 'lit',
+			role: 'Web components library',
+			icon: { name: 'simple-icons:lit' },
+			docs: 'https://lit.dev/docs/'
+		},
+		vite
+	],
+	'tanstack-router': [
+		{
+			name: 'TanStack Router',
+			pkg: '@tanstack/react-router',
+			role: 'Client-side router',
+			icon: { name: 'simple-icons:tanstack' },
+			docs: 'https://tanstack.com/router/latest/docs/framework/react/overview'
+		},
+		react,
+		vite,
+		{
+			name: '@tanstack/router-plugin',
+			pkg: '@tanstack/router-plugin',
+			role: 'Generates the route tree for Vite',
+			icon: { name: 'mingcute:plugin-2-line' },
+			docs: 'https://tanstack.com/router/latest/docs/framework/react/routing/file-based-routing'
+		},
+		pluginReact
 	],
 	nextjs: [
 		{
@@ -135,6 +181,22 @@ const templateStacks: Partial<Record<FrameworkId, StackItem[]>> = {
 			role: 'Web server framework',
 			icon: { name: 'simple-icons:express' },
 			docs: 'https://expressjs.com/en/4x/api.html'
+		}
+	],
+	hono: [
+		{
+			name: 'Hono',
+			pkg: 'hono',
+			role: 'Web framework',
+			icon: { name: 'simple-icons:hono' },
+			docs: 'https://hono.dev/docs/'
+		},
+		{
+			name: '@hono/node-server',
+			pkg: '@hono/node-server',
+			role: 'Runs Hono on Node.js',
+			icon: { name: 'mingcute:plugin-2-line' },
+			docs: 'https://hono.dev/docs/getting-started/nodejs'
 		}
 	]
 };

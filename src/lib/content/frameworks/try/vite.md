@@ -6,8 +6,17 @@
    pnpm add canvas-confetti
    ```
 
-   Then add this import to the top of `src/counter.js`, and call `confetti()` inside the click handler:
+   Then add this import to the top of `src/counter.js`:
 
    ```js
    import confetti from 'canvas-confetti'
+   ```
+
+   And change the click listener so it also fires confetti:
+
+   ```js
+   element.addEventListener('click', () => {
+     setCounter(counter + 1)
+     confetti()
+   })
    ```
