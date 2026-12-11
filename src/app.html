@@ -6,8 +6,9 @@
 		<meta name="theme-color" content="#000000" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<!-- Content pages arrive rendered, so the theme has to be on <html> before first paint, not
-		     once theme.svelte.ts loads. Same rules as that module: an embed's `?theme=` (dark, light
-		     or auto) first, then the stored theme, then dark. -->
+		     once theme.svelte.ts loads. Same rule as $lib/stores/theme-rule.ts: an embed's `?theme=`
+		     (dark, light or auto) first, then the stored theme, then dark. theme-rule.test.ts runs
+		     this script against that module, so keep it the first script tag with no attributes. -->
 		<script>
 			(function () {
 				var theme = null;
