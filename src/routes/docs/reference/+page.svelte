@@ -369,8 +369,9 @@
 		>
 		<tr
 			><td><code>theme</code></td><td
-				><code>dark</code> (the default), <code>light</code>, or <code>auto</code> to follow the viewer's
-				system setting. Unknown values are ignored.</td
+				><code>dark</code>, <code>light</code>, or <code>auto</code> to follow the viewer's system setting.
+				Without one of these, an embed on your site is dark. On browsercode.io itself, it follows the
+				viewer's BrowserCode theme instead.</td
 			></tr
 		>
 		<tr
