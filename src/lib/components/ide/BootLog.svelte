@@ -5,15 +5,18 @@
 		lines,
 		activeLine,
 		hidden = false,
-		surface = 'dark'
+		surface = 'dark',
+		ink
 	}: {
 		/** Ordered boot-log messages, dmesg-style (lowercase). */
 		lines: readonly string[];
 		/** Highest line index real progress justifies revealing (-1 before boot starts). */
 		activeLine: number;
 		hidden?: boolean;
-		/** What the log sits on, which sets its ink. */
+		/** What the log sits on, which sets its default ink, its shadow and how faded done lines are. */
 		surface?: 'dark' | 'light';
+		/** An "r g b" triplet that replaces the default ink, for a scene with its own palette. */
+		ink?: string;
 	} = $props();
 
 	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -67,7 +70,13 @@
 	let shown = $derived(lines.slice(0, revealed));
 </script>
 
-<div class="boot-log" class:on-light={surface === 'light'} class:hide={hidden} aria-hidden="true">
+<div
+	class="boot-log"
+	class:on-light={surface === 'light'}
+	class:hide={hidden}
+	style:--ink={ink}
+	aria-hidden="true"
+>
 	{#each shown as line, i (line)}
 		{@const done = i < activeLine}
 		{@const active = i === activeLine}

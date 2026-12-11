@@ -22,8 +22,8 @@
 	const HORIZON_FRAC = 0.46; // horizon height as a fraction of the canvas
 	const FOCAL_FRAC = 0.55; // focal length as a fraction of the longest side
 
-	// One set of colours per theme, shared by the canvas and the readout so they can't drift
-	// apart. `ink` is an "r g b" triplet: the canvas wraps it in rgba(), the CSS in rgb(var(--ink)).
+	// One set of colours per theme, shared by the canvas, readout and boot log so they
+	// can't drift apart. `ink` is an "r g b" triplet: the canvas wraps it in rgba(), the CSS in rgb(var(--ink)).
 	// The background isn't here: the canvas is transparent and the scene's box shows the page
 	// colour (--color-bc-abyss) through it, as the CheerpJ loader does. On light, the lines and the
 	// haze turn slate, since a white glow can't show on a near-white page. The arrival bloom stays
@@ -290,6 +290,7 @@
 		{activeLine}
 		hidden={flash}
 		surface={themeState.current === 'light' ? 'light' : 'dark'}
+		ink={palette.ink}
 	/>
 </div>
 
