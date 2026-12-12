@@ -85,12 +85,26 @@
 </div>
 
 <p>
-	<strong>Share</strong> creates a link that contains the whole project. The files are encoded in the
-	URL, so nothing is stored on a server and the link works for anyone you send it to. Lockfiles are left
-	out and images are included as empty files, to keep the URL short.
+	<strong>Share</strong> copies a link that reopens your project. An unchanged starter links to its template
+	or example. For an edited JavaScript project, the URL contains the current files from the file tree.
+	Lockfiles and files created only in the terminal are left out. Binary files open empty. Share again
+	after making changes.
 </p>
+
 <p>
 	<strong>Embed</strong> generates an iframe snippet for the open project, with a preview of the
 	result. See <a href={resolve('/docs/embedding')}>Embedding BrowserCode</a>. To send someone a URL
 	instead, see <a href={resolve('/docs/linking')}>Linking to BrowserCode</a>.
+</p>
+
+<h3>Check what a recipient sees</h3>
+
+<p>
+	Open the copied link in a fresh browser profile. Wait for the Preview pane to start, then check
+	for something specific to your edit, such as a changed heading. If your local browser cannot run
+	the <a href={resolve('/docs')}>JavaScript runtime</a>, you can open the link inside a
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+	<a href="https://cloudbrowser.tv/browser-in-browser" target="_blank" rel="noopener noreferrer"
+		>remote desktop Chrome session</a
+	> and check the same heading there.
 </p>

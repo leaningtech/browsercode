@@ -79,8 +79,8 @@
 		>
 		<tr
 			><td><code>#&lt;project&gt;</code></td><td
-				>A project encoded by <strong>Share</strong>. Contains every file except lockfiles. Images
-				are included as empty files.</td
+				>An edited project encoded by <strong>Share</strong>. Carries the files shown in the IDE
+				file tree other than lockfiles. Binary files are included as empty files.</td
 			></tr
 		>
 	</tbody>
