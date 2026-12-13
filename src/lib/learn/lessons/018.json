@@ -1,0 +1,58 @@
+{
+	"id": "018",
+	"series": "bug-hunt",
+	"title": "Java says -3 is even",
+	"topic": "% with negative numbers",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "Is -3 odd? Java says… 🤯",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["-3 is odd", "-3 is even", "Error"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "-3 is even"
+			}
+		},
+		{
+			"say": "-3 % 2 is -1, not 1: % keeps the minus sign.",
+			"highlight": [3, 3]
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "(n % 2 == 1)",
+				"replace": "(n % 2 != 0)"
+			}
+		},
+		{
+			"run": {
+				"expect": "-3 is odd"
+			}
+		},
+		{
+			"say": "!= 0 works for every sign ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  int n = -3;\n  if (n % 2 == 1) {\n    System.out.println(n + \" is odd\");\n  } else {\n    System.out.println(n + \" is even\");\n  }\n}\n"
+		}
+	]
+}

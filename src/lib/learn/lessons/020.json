@@ -1,0 +1,58 @@
+{
+	"id": "020",
+	"series": "bug-hunt",
+	"title": "Java says $2.99 is $2",
+	"topic": "casting to int cuts the decimals",
+	"difficulty": 1,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "2.99 rounds to 3, right? Java says… 💸",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["$3", "$2", "$2.99", "Error"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "$2"
+			}
+		},
+		{
+			"say": "(int) chops the decimals off. It never rounds.",
+			"highlight": [3, 3]
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "(int) price",
+				"replace": "(int) Math.round(price)"
+			}
+		},
+		{
+			"run": {
+				"expect": "$3"
+			}
+		},
+		{
+			"say": "Math.round goes to the nearest ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  double price = 2.99;\n  int dollars = (int) price;\n  System.out.println(\"$\" + dollars);\n}\n"
+		}
+	]
+}
