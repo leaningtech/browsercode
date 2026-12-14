@@ -19,6 +19,11 @@
 		previewUrl: string;
 	} = $props();
 
+	const PANELS = [
+		{ id: 'files', title: 'Files', icon: 'mingcute:file-line', option: 'fileTree' },
+		{ id: 'search', title: 'Search', icon: 'mingcute:search-line', option: 'search' }
+	] as const;
+
 	// Recomputed as the preview moves ports, so a report always carries the live portal URL.
 	// `source.repo` isn't reactive, and a clone only resolves its ref during hydrate; reading
 	// `fsReady`, set once hydrate is done, recomputes the link with the ref that was cloned.
@@ -31,28 +36,17 @@
 <!-- Panel navigators anchor to the top, global view toggles to the bottom. -->
 <aside class="flex w-10 shrink-0 flex-col border-r border-bc-border bg-bc-statusbar">
 	<div class="flex flex-col gap-0.5 p-1 pt-2">
-		{#if shell.fileTree}
+		{#each PANELS.filter((panel) => shell[panel.option]) as panel (panel.id)}
 			<button
-				onclick={() => (activePanel = activePanel === 'files' ? null : 'files')}
-				class="flex items-center justify-center rounded p-1.5 transition {activePanel === 'files'
+				onclick={() => (activePanel = activePanel === panel.id ? null : panel.id)}
+				class="flex items-center justify-center rounded p-1.5 transition {activePanel === panel.id
 					? 'bg-bc-azure/15 text-bc-azure'
 					: 'text-bc-icon hover:bg-bc-tint/5 hover:text-bc-text'}"
-				title="Files"
+				title={panel.title}
 			>
-				<Icon icon="mingcute:file-line" width="18" height="18" />
+				<Icon icon={panel.icon} width="18" height="18" />
 			</button>
-		{/if}
-		{#if shell.search}
-			<button
-				onclick={() => (activePanel = activePanel === 'search' ? null : 'search')}
-				class="flex items-center justify-center rounded p-1.5 transition {activePanel === 'search'
-					? 'bg-bc-azure/15 text-bc-azure'
-					: 'text-bc-icon hover:bg-bc-tint/5 hover:text-bc-text'}"
-				title="Search"
-			>
-				<Icon icon="mingcute:search-line" width="18" height="18" />
-			</button>
-		{/if}
+		{/each}
 	</div>
 	{#if shell.tools}
 		<div class="mt-auto flex flex-col gap-0.5 p-1 pb-2">
