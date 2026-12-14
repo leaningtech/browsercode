@@ -1,4 +1,4 @@
-import { SvelteSet } from 'svelte/reactivity';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import type { PortalUpdate } from '$lib/pod/portals';
 import {
 	isBinaryContent,
@@ -82,8 +82,8 @@ export class IdeSession {
 	/** Why the boot failed; set with `phase = 'failed'`. */
 	failure = $state<string | null>(null);
 
-	/** Paths with a save in flight; a second save of the same file is left to the first. */
-	private savingPaths = new SvelteSet<string>();
+	/** Saves in flight by path; a second save of the same file waits on the first. */
+	private savingPaths = new SvelteMap<string, Promise<void>>();
 	/** Tabs pinned (double-clicked) while their first read was still in flight. */
 	private pendingPins = new SvelteSet<string>();
 
@@ -405,27 +405,37 @@ export class IdeSession {
 		}
 	}
 
-	private async saveEntry(entry: OpenFile): Promise<void> {
+	private saveEntry(entry: OpenFile): Promise<void> {
 		// Neither carries writable text: an image tab has none, a binary tab's is a lossy decode.
-		if (entry.image || entry.binary) return;
-		if (!this.canSave || this.unmounted) return;
-		if (this.savingPaths.has(entry.path)) return;
-		this.savingPaths.add(entry.path);
-		this.isSaving = true;
-		const content = entry.content;
-		let saved = false;
-		try {
-			await this.fs.writeFile(this.abs(entry.path), content);
-			entry.savedContent = content;
-			saved = true;
-		} catch (error) {
-			console.error('Failed to save file:', error);
-		} finally {
-			this.savingPaths.delete(entry.path);
-			this.isSaving = this.savingPaths.size > 0;
+		if (entry.image || entry.binary) return Promise.resolve();
+		if (!this.canSave || this.unmounted) return Promise.resolve();
+		const path = entry.path;
+		// The running save also writes edits made during it, so waiting on it covers this call.
+		let saving = this.savingPaths.get(path);
+		if (!saving) {
+			saving = this.writeEntry(entry).finally(() => {
+				this.savingPaths.delete(path);
+				this.isSaving = this.savingPaths.size > 0;
+			});
+			this.savingPaths.set(path, saving);
+			this.isSaving = true;
 		}
-		// Any save asked for during the write was skipped, and a closed tab gets no other.
-		if (saved && entry.content !== content) await this.saveEntry(entry);
+		return saving;
+	}
+
+	/** Writes the tab until the file matches it, so edits typed during a write land too. */
+	private async writeEntry(entry: OpenFile): Promise<void> {
+		let content: string;
+		do {
+			content = entry.content;
+			try {
+				await this.fs.writeFile(this.abs(entry.path), content);
+			} catch (error) {
+				console.error('Failed to save file:', error);
+				return;
+			}
+			entry.savedContent = content;
+		} while (entry.content !== content);
 	}
 
 	/**
