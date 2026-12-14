@@ -1,20 +1,25 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
 	import Modal from '$lib/components/Modal.svelte';
-	import { leaveWarningState, markIntentionalNavigation } from '$lib/stores/leaveWarning.svelte';
+	import {
+		leaveWarningState,
+		markIntentionalNavigation,
+		retraceHistory
+	} from '$lib/stores/leaveWarning.svelte';
 
 	function confirmLeave() {
-		const path = leaveWarningState.pendingPath;
-		leaveWarningState.open = false;
-		leaveWarningState.pendingPath = '';
+		const { pendingPath: path, pendingDelta: delta } = leaveWarningState;
+		cancel();
 		// Already confirmed here — suppress the native beforeunload dialog this triggers too.
 		markIntentionalNavigation();
-		window.location.href = path;
+		if (delta) retraceHistory(delta);
+		else window.location.href = path;
 	}
 
 	function cancel() {
 		leaveWarningState.open = false;
 		leaveWarningState.pendingPath = '';
+		leaveWarningState.pendingDelta = 0;
 	}
 </script>
 
