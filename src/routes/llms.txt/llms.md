@@ -297,6 +297,12 @@ in the URL. Java embeds (`runtime=cheerpj`) ignore `apiKey`.
 
 {{pages}}
 
+## Framework playgrounds
+
+One page per JavaScript template: what the starter contains, how it runs and a live copy to edit.
+
+{{frameworks}}
+
 ## More
 
 - Source and README: https://github.com/leaningtech/browsercode

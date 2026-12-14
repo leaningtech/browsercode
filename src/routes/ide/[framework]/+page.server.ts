@@ -51,6 +51,9 @@ function tryThis(id: string): TryStep[] {
 	});
 }
 
+// Static content: rendered at build time so crawlers and agents read it without JavaScript.
+export const ssr = true;
+
 // One prerendered page per JavaScript template, the same set `/ide?framework=` accepts.
 export const entries: EntryGenerator = () =>
 	frameworkRailItems.map(({ id }) => ({ framework: id }));

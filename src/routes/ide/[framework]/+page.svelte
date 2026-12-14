@@ -10,6 +10,8 @@
 	import { requestShareLink } from '$lib/embed/share-request';
 	import { stackFor } from '$lib/content/frameworks/stack';
 	import { taglineFor } from '$lib/content/frameworks/tagline';
+	import { ORIGIN, playgroundHeading } from '$lib/config/seo';
+	import { browser } from '$app/environment';
 
 	let { data } = $props();
 
@@ -57,7 +59,10 @@
 	const stack = $derived(stackFor(data.id));
 	const tagline = $derived(taglineFor(data.id));
 	const others = $derived(frameworkRailItems.filter((item) => item.id !== data.id));
-	const snippet = $derived(embedSnippet(`${page.url.origin}${src}`, target, 600));
+	// Prerendering has no real origin, so the built page shows the production one until it hydrates.
+	const snippet = $derived(
+		embedSnippet(`${browser ? page.url.origin : ORIGIN}${src}`, target, 600)
+	);
 	const EMBED_HEADERS = `Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp`;
 
@@ -164,7 +169,7 @@ Cross-Origin-Embedder-Policy: require-corp`;
 					<h1
 						class="min-w-0 font-display text-2xl font-bold tracking-tight text-bc-text sm:text-3xl"
 					>
-						{config.label}
+						{playgroundHeading(config.label)}
 					</h1>
 				</div>
 				{#if tagline}
