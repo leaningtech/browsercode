@@ -4,9 +4,8 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import browserpodLogo from '$lib/assets/browserpod.svg';
 	import heroDust from '$lib/assets/hero-dust.webp';
-	import lights from '$lib/assets/lights-home.svg';
-	import lightsMobile from '$lib/assets/lights-home-mobile.svg';
 	import BrowserCodeLogo from '$lib/components/BrowserCodeLogo.svelte';
+	import ChristmasLights from '$lib/components/ChristmasLights.svelte';
 	import { aboutPanelState } from '$lib/stores/aboutPanel.svelte';
 
 	let panelScroll = $state<HTMLDivElement>();
@@ -128,12 +127,7 @@
 			</p>
 
 			<div class="relative grid w-full max-w-xl gap-3 sm:grid-cols-2">
-				<picture
-					class="pointer-events-none absolute top-0 left-1/2 z-10 w-[118%] -translate-x-1/2 -translate-y-1/2 sm:w-[108%]"
-				>
-					<source media="(min-width: 640px)" srcset={lights} />
-					<img src={lightsMobile} alt="" class="w-full" />
-				</picture>
+				<ChristmasLights spot="home" class="w-[118%] sm:w-[108%]" />
 				<!-- One door for every language: /ide picks between them, with room to say how they differ. -->
 				<!-- Links, not buttons, so crawlers follow them; data-sveltekit-reload keeps the full page
 				     load these always did. -->
