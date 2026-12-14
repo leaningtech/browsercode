@@ -382,6 +382,13 @@
 			></tr
 		>
 		<tr
+			><td><code>theme</code></td><td
+				><code>dark</code>, <code>light</code>, or <code>auto</code> to follow the viewer's system setting.
+				Without one of these, an embed on your site is dark. On browsercode.io itself, it follows the
+				viewer's BrowserCode theme instead.</td
+			></tr
+		>
+		<tr
 			><td><code>#&lt;project&gt;</code></td><td
 				>A shared project, in place of <code>framework</code> or <code>repo</code>. For a Java
 				project, also pass <code>runtime=cheerpj</code>.</td
