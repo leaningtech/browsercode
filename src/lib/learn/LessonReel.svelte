@@ -25,9 +25,9 @@
 	/**
 	 * The video's code panel fits the lesson's longest file and widest line, so a three-line
 	 * puzzle is big rather than lost in an empty editor. Up to 14 lines show at once; longer code
-	 * scrolls as it is typed. The font starts from the widest line (28 to 40px) and shrinks at
-	 * mount if the whole lesson, panels included, is too tall for the frame. Both count the code
-	 * as every edit leaves it, since a fix can be longer than the bug.
+	 * scrolls as it is typed. The font starts from the widest line (28 to 40px); `fitStage`
+	 * shrinks it once loading is done if the whole lesson, panels included, is too tall for the
+	 * frame. Both count the code as every edit leaves it, since a fix can be longer than the bug.
 	 */
 	const stageVersions = (() => {
 		const files = Object.fromEntries(lesson.files.map(({ path, content }) => [path, content]));
