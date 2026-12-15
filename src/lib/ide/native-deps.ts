@@ -33,6 +33,14 @@ type FrameworkRule = {
 	patches?: (deps: DeclaredDeps, current: CurrentValue) => SectionPatch[];
 	/** Install flags, keyed by package manager; a manager with no entry here needs none. */
 	installFlags?: Partial<Record<PackageManager, string[]>>;
+	/**
+	 * Files written to the pod's home directory before install, by name, ahead of any content the
+	 * file already has, so only formats where a later line wins fit. A tool's global config there
+	 * reaches install, the dev server and commands the user runs by hand alike.
+	 */
+	homeFiles?: Record<string, string>;
+	/** The port the dev server serves the app on, when the framework opens others beside it. */
+	appPort?: number;
 };
 
 /** Ours wins: for where the repo's own value is the thing that breaks the pod. */
@@ -52,6 +60,22 @@ const DEP_SECTIONS = new Set([
 	'optionalDependencies',
 	'peerDependencies'
 ]);
+
+/** Rewrites each of `entries` in whichever dependency section the repo declares it. */
+function forceWhereDeclared(
+	current: CurrentValue,
+	entries: Record<string, string>
+): SectionPatch[] {
+	const patches: SectionPatch[] = [];
+	for (const section of DEP_SECTIONS) {
+		const direct: Record<string, string> = {};
+		for (const [name, value] of Object.entries(entries)) {
+			if (current(section, name) !== undefined) direct[name] = value;
+		}
+		if (Object.keys(direct).length > 0) patches.push(force(section, direct));
+	}
+	return patches;
+}
 
 /** Native binaries the pod cannot execute. */
 export const WASM_BUNDLERS = {
@@ -78,17 +102,16 @@ const FRAMEWORK_RULES: FrameworkRule[] = [
 	// one file it does read, and pnpm applies those to direct dependencies as well.
 	{
 		applies: (_deps, packageManager) => packageManager === 'npm',
-		patches: (_deps, current) => {
-			const patches = [force('overrides', WASM_BUNDLERS)];
-			for (const section of DEP_SECTIONS) {
-				const direct: Record<string, string> = {};
-				for (const [name, value] of Object.entries(WASM_BUNDLERS)) {
-					if (current(section, name) !== undefined) direct[name] = value;
-				}
-				if (Object.keys(direct).length > 0) patches.push(force(section, direct));
-			}
-			return patches;
-		}
+		patches: (_deps, current) => [
+			force('overrides', WASM_BUNDLERS),
+			...forceWhereDeclared(current, WASM_BUNDLERS)
+		]
+	},
+	// sass-embedded spawns a native Dart binary; `sass` is the same compiler in pure JS, and Vite
+	// loads either through the same API.
+	{
+		applies: (deps) => deps.has('sass-embedded'),
+		patches: (_deps, current) => forceWhereDeclared(current, { 'sass-embedded': 'npm:sass@*' })
 	},
 	// Vite 8.2+: its own config/dep bundling needs a wasm32 binding for Rolldown to resolve to.
 	{
@@ -102,6 +125,16 @@ const FRAMEWORK_RULES: FrameworkRule[] = [
 			const dev = nextDevWithWebpack(current('scripts', 'dev'), deps);
 			return dev ? [force('scripts', { dev })] : [];
 		}
+	},
+	// Every Nuxt: its telemetry consent prompt (from the `nuxt prepare` postinstall, or `nuxt dev`)
+	// waits for input the boot never gives. Dev log forwarding parses `error.stack`, which is not a
+	// string in the pod, so any server-side console.log fails the request. `~/.nuxtrc` is Nuxt's
+	// global config. Dev also opens Vite's HMR socket on 24678 after the app on 3000, and that later
+	// portal would otherwise take over the preview.
+	{
+		applies: (deps) => deps.has('nuxt'),
+		homeFiles: { '.nuxtrc': 'telemetry.enabled=false\nfeatures.devLogs=false\n' },
+		appPort: 3000
 	},
 	// Nuxt 4+
 	{
@@ -242,17 +275,27 @@ export function patchClonedManifest(
 	return { patched, notes };
 }
 
-/** Deduplicated so two matching rules asking for the same flag pass it once. */
-export function resolveInstallArgs(manifestRaw: string, packageManager: PackageManager): string[] {
+/**
+ * Install args, home files and preview port the matching rules ask for. Flags are deduplicated so
+ * two rules asking for the same one pass it once; the first rule naming a port wins.
+ */
+export function resolveFrameworkRuntime(
+	manifestRaw: string,
+	packageManager: PackageManager
+): { installArgs: string[]; homeFiles: Record<string, string>; appPort?: number } {
 	const manifest = parseManifest(manifestRaw);
-	if (!manifest) return ['install'];
+	if (!manifest) return { installArgs: ['install'], homeFiles: {} };
 	const deps = declaredDeps(manifest);
 	const flags = new Set<string>();
+	const homeFiles: Record<string, string> = {};
+	let appPort: number | undefined;
 	for (const rule of FRAMEWORK_RULES) {
 		if (!rule.applies(deps, packageManager)) continue;
 		for (const flag of rule.installFlags?.[packageManager] ?? []) flags.add(flag);
+		Object.assign(homeFiles, rule.homeFiles);
+		appPort ??= rule.appPort;
 	}
-	return ['install', ...flags];
+	return { installArgs: ['install', ...flags], homeFiles, appPort };
 }
 
 /** True when the manifest pins pnpm as its package manager (`"packageManager": "pnpm@..."`). */

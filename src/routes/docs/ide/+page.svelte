@@ -22,11 +22,15 @@
 	<li>
 		A <a href={resolve('/ide')}>JavaScript template</a>: Vite on its own or with
 		<a href="{resolve('/ide')}?framework=react">React</a>,
-		<a href="{resolve('/ide')}?framework=svelte">Svelte</a> or
-		<a href="{resolve('/ide')}?framework=vue">Vue</a>, plus
+		<a href="{resolve('/ide')}?framework=svelte">Svelte</a>,
+		<a href="{resolve('/ide')}?framework=vue">Vue</a>,
+		<a href="{resolve('/ide')}?framework=solid">Solid</a>,
+		<a href="{resolve('/ide')}?framework=lit">Lit</a> or
+		<a href="{resolve('/ide')}?framework=tanstack-router">TanStack Router</a>, plus
 		<a href="{resolve('/ide')}?framework=nextjs">Next.js</a>,
-		<a href="{resolve('/ide')}?framework=nuxt">Nuxt</a> and
-		<a href="{resolve('/ide')}?framework=express">Express</a>.
+		<a href="{resolve('/ide')}?framework=nuxt">Nuxt</a>,
+		<a href="{resolve('/ide')}?framework=express">Express</a> and
+		<a href="{resolve('/ide')}?framework=hono">Hono</a>.
 	</li>
 	<li>
 		A <a href={resolve('/java')}>Java example</a>, from
@@ -35,8 +39,9 @@
 		of records and streams.
 	</li>
 	<li>
-		A <a href={resolve('/ide')}>public GitHub repo</a>. Paste its URL into the clone field on the
-		JavaScript page, or select <strong>Clone from GitHub</strong> under the IDE entry in the sidebar.
+		A <a href={resolve('/github')}>public GitHub repo</a>. Paste its URL on the
+		<strong>Clone &amp; Run</strong> page, which the GitHub entry in the sidebar opens, or into the clone
+		field on the JavaScript page.
 	</li>
 </ul>
 

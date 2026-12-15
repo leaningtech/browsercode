@@ -1,0 +1,12 @@
+index.html
+manifest.txt
+package.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+public/favicon.svg
+public/icons.svg
+src/assets/hero.png
+src/assets/lit.svg
+src/assets/vite.svg
+src/index.css
+src/my-element.js

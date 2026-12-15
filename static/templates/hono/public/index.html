@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hono — running in BrowserPod</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="bar">
+        <span class="brand">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="7" rx="2" stroke="currentColor" stroke-width="1.6" />
+            <rect x="3" y="13" width="18" height="7" rx="2" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="7" cy="7.5" r="1.1" fill="currentColor" />
+            <circle cx="7" cy="16.5" r="1.1" fill="currentColor" />
+          </svg>
+          hono
+        </span>
+        <span class="meta"><span class="dot" aria-hidden="true"></span>Live on port 4000</span>
+      </header>
+
+      <section class="exchange">
+        <div class="ask">
+          <h1>Hono, running in your browser.</h1>
+          <p class="lede">
+            A Hono app on Node — compiled to WebAssembly — is serving this
+            page. Pick a route to send a request.
+          </p>
+          <div class="routes" role="group" aria-label="Send a request">
+            <button class="route" data-m="get" data-method="GET" data-path="/api/hello">
+              <span class="verb">GET</span><span class="path">/api/hello</span>
+            </button>
+            <button class="route" data-m="get" data-method="GET" data-path="/api/time">
+              <span class="verb">GET</span><span class="path">/api/time</span>
+            </button>
+            <button
+              class="route"
+              data-m="post"
+              data-method="POST"
+              data-path="/api/echo"
+              data-body='{"name":"BrowserPod"}'
+            >
+              <span class="verb">POST</span><span class="path">/api/echo</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="response" id="response" data-m="get">
+          <div class="response-head">
+            <span class="rl"><span class="rl-method" id="r-method">GET</span> <span id="r-path">/api/hello</span></span>
+            <span class="rl-status" id="r-status">—</span>
+          </div>
+          <pre class="body" id="r-body" aria-live="polite">Sending…</pre>
+        </div>
+      </section>
+
+      <section class="resources" aria-label="Resources">
+        <a class="res" href="https://hono.dev/docs/" target="_blank" rel="noreferrer">
+          <span class="res-t">Documentation</span>
+          <span class="res-d">Guide &amp; getting started</span>
+        </a>
+        <a class="res" href="https://hono.dev/docs/api/routing" target="_blank" rel="noreferrer">
+          <span class="res-t">Routing</span>
+          <span class="res-d">Define more endpoints</span>
+        </a>
+        <a class="res" href="https://hono.dev/docs/api/context" target="_blank" rel="noreferrer">
+          <span class="res-t">API reference</span>
+          <span class="res-d">c.req, c.json &amp; context</span>
+        </a>
+        <a class="res" href="https://hono.dev/docs/guides/middleware" target="_blank" rel="noreferrer">
+          <span class="res-t">Middleware</span>
+          <span class="res-d">Run code on every request</span>
+        </a>
+      </section>
+
+      <footer class="foot">
+        <span>Edit <code>server.js</code> to add routes.</span>
+      </footer>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

@@ -68,7 +68,7 @@
 		</h3>
 		<p class="mb-5 text-[12.5px] leading-relaxed text-bc-text-muted">
 			Same Java playground, new home. Your old links still open and nothing you used has gone away.
-			What’s new: Java 8 to 25, compiler errors marked in the editor, and a redesigned UI.
+			What’s new: Java 8 to 25, compiler errors marked in the editor and a redesigned UI.
 		</p>
 		<button
 			onclick={close}

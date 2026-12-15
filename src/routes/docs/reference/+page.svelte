@@ -23,8 +23,23 @@
 		>
 		<tr><td><code>/ide#&lt;project&gt;</code></td><td>A shared JavaScript project.</td></tr>
 		<tr
-			><td><code>/ide/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;</code></td><td
-				>A cloned GitHub repo. See <a href="#ide-github">/ide/github</a>.</td
+			><td><code>/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;</code></td><td
+				>A cloned GitHub repo. See <a href="#ide-github">/github</a>.</td
+			></tr
+		>
+		<tr
+			><td><code>/github/&lt;owner&gt;/&lt;repo&gt;/blob/&lt;ref&gt;/&lt;file&gt;</code></td><td
+				>A cloned repo with one file open. See <a href="#ide-github">/github</a>.</td
+			></tr
+		>
+		<tr
+			><td><code>/github/&lt;owner&gt;/&lt;repo&gt;/commit/&lt;sha&gt;</code></td><td
+				>A repo at one commit. See <a href="#ide-github">/github</a>.</td
+			></tr
+		>
+		<tr
+			><td><code>/github/&lt;owner&gt;/&lt;repo&gt;/pull/&lt;number&gt;</code></td><td
+				>A cloned pull request. See <a href="#ide-github">/github</a>.</td
 			></tr
 		>
 		<tr><td><code>/java</code></td><td>The Java example picker.</td></tr>
@@ -97,6 +112,17 @@
 			></tr
 		>
 		<tr
+			><td><code>solid</code></td><td>Vite + Solid</td><td
+				><code>solid.js</code>, <code>solidjs</code></td
+			></tr
+		>
+		<tr><td><code>lit</code></td><td>Vite + Lit</td><td></td></tr>
+		<tr
+			><td><code>tanstack-router</code></td><td>Vite + TanStack Router</td><td
+				><code>tanstackrouter</code>, <code>tanstack-react-router</code></td
+			></tr
+		>
+		<tr
 			><td><code>nextjs</code></td><td>Next.js</td><td><code>next</code>, <code>next.js</code></td
 			></tr
 		>
@@ -108,14 +134,32 @@
 				><code>express.js</code>, <code>expressjs</code></td
 			></tr
 		>
+		<tr
+			><td><code>hono</code></td><td>Hono</td><td><code>hono.js</code>, <code>honojs</code></td></tr
+		>
 	</tbody>
 </table>
 
 <p>An unknown id opens the picker, with a message that names the rejected value.</p>
 
-<h2 id="ide-github">/ide/github</h2>
+<h2 id="ide-github">/github</h2>
 
-<pre><code>/ide/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;</code></pre>
+<p>Links in the older <code>/ide/github/…</code> form redirect here.</p>
+
+<pre><code
+		>/github/&lt;owner&gt;/&lt;repo&gt;
+/github/&lt;owner&gt;/&lt;repo&gt;/tree/&lt;ref&gt;/&lt;dir&gt;
+/github/&lt;owner&gt;/&lt;repo&gt;/blob/&lt;ref&gt;/&lt;file&gt;
+/github/&lt;owner&gt;/&lt;repo&gt;/commit/&lt;sha&gt;
+/github/&lt;owner&gt;/&lt;repo&gt;/pull/&lt;number&gt;</code
+	></pre>
+
+<p>
+	GitHub's other spellings of these pages are read the same way, so a URL copied from any of them
+	works unedited: <code>/commits/&lt;ref&gt;</code>, the history page, is read as
+	<code>/tree/&lt;ref&gt;</code>, and <code>/edit/&lt;ref&gt;/&lt;file&gt;</code> as
+	<code>/blob/&lt;ref&gt;/&lt;file&gt;</code>.
+</p>
 
 <table>
 	<thead>
@@ -125,13 +169,34 @@
 		<tr><td><code>owner</code></td><td>Yes</td><td>GitHub user or organization.</td></tr>
 		<tr><td><code>repo</code></td><td>Yes</td><td>Repository name. Public repos only.</td></tr>
 		<tr
-			><td><code>ref</code></td><td>Yes</td><td
-				>Branch, tag or commit SHA. Branch names that contain <code>/</code> are not supported.</td
+			><td><code>ref</code></td><td>No</td><td
+				>Branch, tag or full 40-character commit SHA; a branch name may contain <code>/</code>.
+				Defaults to the repo's default branch. A branch or tag always wins over a SHA.</td
 			></tr
 		>
 		<tr
 			><td><code>dir</code></td><td>No</td><td
 				>Subdirectory to boot from. Defaults to the repo root.</td
+			></tr
+		>
+		<tr
+			><td><code>file</code></td><td>Yes, after <code>/blob/</code></td><td
+				>File to open in the editor, below the ref. The project is still rooted at the repo, since a
+				file's URL says nothing about where the project starts. A file the clone does not have falls
+				back to the README. A <code>#L42</code> line anchor is ignored.</td
+			></tr
+		>
+		<tr
+			><td><code>sha</code></td><td>Yes, after <code>/commit/</code></td><td
+				>Full 40-character commit SHA, optionally followed by a subdirectory. A shortened SHA is
+				refused: GitHub serves a commit by its whole name or not at all. The commit need not still
+				be on a branch. Same as <code>/tree/&lt;sha&gt;</code>.</td
+			></tr
+		>
+		<tr
+			><td><code>number</code></td><td>Yes, after <code>/pull/</code></td><td
+				>Pull request number, booted at the commit its author pushed. Works for a PR opened from a
+				fork, and for one already merged or closed. Replaces <code>/tree/</code>, not added to it.</td
 			></tr
 		>
 	</tbody>
@@ -287,8 +352,10 @@
 		<tr><td><code>framework</code></td><td>A template id. See <a href="#ide">/ide</a>.</td></tr>
 		<tr
 			><td><code>repo</code></td><td
-				>A GitHub URL or <code>owner/repo</code>, optionally followed by
-				<code>/tree/&lt;ref&gt;/&lt;dir&gt;</code>. Without a ref, the <code>main</code> branch is cloned.</td
+				>A GitHub URL, a clone URL or <code>owner/repo</code>, optionally followed by
+				<code>/tree/&lt;ref&gt;/&lt;dir&gt;</code>, <code>/blob/&lt;ref&gt;/&lt;file&gt;</code>,
+				<code>/commit/&lt;sha&gt;</code> or <code>/pull/&lt;number&gt;</code>. Without any of those,
+				the repo's default branch is cloned.</td
 			></tr
 		>
 		<tr
@@ -312,6 +379,13 @@
 			><td><code>apiKey</code></td><td
 				>Empty (<code>apiKey=</code>) for keyless mode. Other values are not supported. Ignored by
 				Java embeds.</td
+			></tr
+		>
+		<tr
+			><td><code>theme</code></td><td
+				><code>dark</code>, <code>light</code>, or <code>auto</code> to follow the viewer's system setting.
+				Without one of these, an embed on your site is dark. On browsercode.io itself, it follows the
+				viewer's BrowserCode theme instead.</td
 			></tr
 		>
 		<tr

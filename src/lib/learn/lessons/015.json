@@ -1,0 +1,47 @@
+{
+	"id": "015",
+	"series": "guess-the-output",
+	"title": "-2.5° rounds to -2°",
+	"topic": "Math.round and negative numbers",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "2.5° by day, -2.5° at night. Round them 🥶",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["3\n-3", "3\n-2", "2\n-2", "2\n-3"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "3\n-2"
+			}
+		},
+		{
+			"say": "Math.round rounds .5 UP, toward +∞…",
+			"highlight": [3, 3]
+		},
+		{
+			"say": "…and up from -2.5 is -2. Warmer than you thought 🌡️",
+			"highlight": [4, 4]
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  double day = 2.5, night = -2.5;\n  System.out.println(Math.round(day));\n  System.out.println(Math.round(night));\n}\n"
+		}
+	]
+}

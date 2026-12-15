@@ -10,3 +10,16 @@ export function openTour() {
 	stepperState.step = 1;
 	stepperState.open = true;
 }
+
+// Steps 3-5 point at sidebar buttons, so the sidebar card rises above the tour's backdrop for
+// those (the same way +layout.svelte raises the GitHub ribbon for step 6). Raising the card itself,
+// rather than cutting a hole in the backdrop, keeps just the card sharp: its margins and the page
+// behind its rounded corners stay dimmed.
+export function sidebarAboveTour(): boolean {
+	return stepperState.open && stepperState.step >= 3 && stepperState.step <= 5;
+}
+
+// While someone is using the sidebar during steps 3-5, its own hover tooltips and menus open
+// right where the tour's pointer labels sit, so the labels step aside until it is left alone.
+// Set by Sidebar.svelte, read by Stepper.svelte.
+export const tourPointer = $state({ yielded: false });

@@ -4,7 +4,7 @@
 
 <p>
 	BrowserCode runs unmodified coding CLIs in a browser MicroVM. The agent has a shell, a filesystem
-	and Node.js, all inside your browser tab. It cannot access your machine, your files, or any host
+	and Node.js, all inside your browser tab. It cannot access your machine, your files or any host
 	outside BrowserCode's allowlist. You can use it to try an agent without installing it, or to let
 	one work unsupervised on a disposable project.
 </p>
@@ -15,7 +15,7 @@
 
 <p>
 	Each agent starts with an instructions file that describes the sandbox: native packages do not run
-	and which alternatives to use, how previews work, and which hosts are reachable. The files are in
+	and which alternatives to use, how previews work and which hosts are reachable. The files are in
 	the repository:
 </p>
 

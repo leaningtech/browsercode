@@ -8,7 +8,11 @@
 /antigravity  /agents/antigravity  301
 /opencode     /agents/opencode     301
 
+# Repo views lived under /ide/github before they moved to /github. The route of the same name
+# does the same in the browser for hosts without this file.
+/ide/github/*  /github/:splat  301
+
 # Repo views exist only at runtime: serve them the SPA shell with a 200. Any other unmatched URL
 # gets the same file as a real 404 (see svelte.config.js). The target is /404, not /404.html:
 # Cloudflare answers /404.html with a 308 to /404, and the rewrite passes that redirect on.
-/ide/github/*  /404  200
+/github/*  /404  200

@@ -1,0 +1,46 @@
+{
+	"id": "019",
+	"series": "guess-the-output",
+	"title": "Java can divide by zero",
+	"topic": "dividing by zero: doubles vs ints",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "Can you divide by 0? Java says… ➗",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["Error", "Infinity", "0", "NaN"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "Infinity"
+			}
+		},
+		{
+			"say": "Doubles have a value for ∞, so 1.0 / 0 is Infinity.",
+			"highlight": [2, 2]
+		},
+		{
+			"say": "With ints, 1 / 0 crashes instead 💥"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  System.out.println(1.0 / 0);\n}\n"
+		}
+	]
+}

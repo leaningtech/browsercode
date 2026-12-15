@@ -9,6 +9,7 @@
 	import { resolveExample } from '$lib/config/frameworks';
 	import { decodeSharedProject } from '$lib/java/shared-project';
 	import { SITE_API_KEY } from '$lib/pod/api-key';
+	import { trackEvent } from '$lib/utils/useLazyTracking';
 
 	// A shared project link carries the project in the hash, and wins over `?example=`. As on /ide, an
 	// unknown name lands on the picker rather than booting something the URL didn't ask for.
@@ -26,6 +27,12 @@
 	// Same entrances as /ide: the landing fades in, a booted session slides up.
 	let entered = $state(false);
 	onMount(() => {
+		// The boot event only covers links that open a project. This one also counts the bare
+		// landing and hashes we can't decode, which land on the picker without a trace. Sent from
+		// onMount because the server never sees the hash.
+		trackEvent('Opened Java', {
+			entry: shared ? 'shared-link' : hash ? 'unreadable-link' : example ? 'example' : 'landing'
+		});
 		requestAnimationFrame(() => {
 			entered = true;
 		});

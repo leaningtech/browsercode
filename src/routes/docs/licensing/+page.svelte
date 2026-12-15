@@ -4,7 +4,7 @@
 
 <p>
 	BrowserCode is open source and free to use, link to and embed. This page covers the BrowserCode
-	license, the usage terms for browsercode.io, and what applies to BrowserPod and CheerpJ, the
+	license, the usage terms for browsercode.io and what applies to BrowserPod and CheerpJ, the
 	runtimes BrowserCode is built on.
 </p>
 

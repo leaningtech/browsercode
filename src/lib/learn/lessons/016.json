@@ -1,0 +1,58 @@
+{
+	"id": "016",
+	"series": "bug-hunt",
+	"title": "Free pizza?",
+	"topic": "= vs == in conditions",
+	"difficulty": 1,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "You didn't pay. Do you get the pizza? 🍕",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["Enjoy your pizza!", "Please pay first", "Error"],
+				"answer": 0,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "Enjoy your pizza!"
+			}
+		},
+		{
+			"say": "One = SETS paid to true, so the if is true.",
+			"highlight": [3, 3]
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "(paid = true)",
+				"replace": "(paid)"
+			}
+		},
+		{
+			"run": {
+				"expect": "Please pay first"
+			}
+		},
+		{
+			"say": "A boolean needs no == at all ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  boolean paid = false;\n  if (paid = true) {\n    System.out.println(\"Enjoy your pizza!\");\n  } else {\n    System.out.println(\"Please pay first\");\n  }\n}\n"
+		}
+	]
+}

@@ -1,0 +1,58 @@
+{
+	"id": "012",
+	"series": "bug-hunt",
+	"title": "Deposit $1, lose $4 billion",
+	"topic": "integer overflow",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "$2,147,483,647 in the bank. Add $1 💸",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["$2147483648", "$-2147483648", "$0", "Error"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "$-2147483648"
+			}
+		},
+		{
+			"say": "An int has 32 bits. Past the top, it wraps to the bottom.",
+			"highlight": [3, 3]
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "int balance",
+				"replace": "long balance"
+			}
+		},
+		{
+			"run": {
+				"expect": "$2147483648"
+			}
+		},
+		{
+			"say": "A long has 64 bits: room for 9 quintillion ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  int balance = 2147483647;\n  balance = balance + 1;\n  System.out.println(\"$\" + balance);\n}\n"
+		}
+	]
+}

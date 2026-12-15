@@ -1,9 +1,10 @@
 /** How a Node project installs and starts, worked out from its own manifest. */
+import { POD_HOME } from '$lib/pod/fs';
 import {
 	declaresPnpm,
 	packageManagerCommand,
 	patchClonedManifest,
-	resolveInstallArgs,
+	resolveFrameworkRuntime,
 	usesWorkspaceProtocol,
 	type PackageManager
 } from './native-deps';
@@ -12,20 +13,36 @@ import { PNPM_WORKSPACE_FILE, patchPnpmOverrides } from './pnpm-workspace';
 import { ANSI } from './shell-rc';
 import type { BootContext, ProjectCommand, ProjectSource } from './project-source';
 
-/** Installs and starts a Node project as its manifest asks; `repoDir` is the project root. */
-export function nodeProject(
-	repoDir: string
-): Pick<ProjectSource, 'prepare' | 'installCommands' | 'startCommand'> {
+/**
+ * Installs and starts a Node project as its manifest asks; `repoDir` is the project root.
+ * `frameworkPort` is a function, not an `appPort` field, because sources spread this object and a
+ * spread would freeze the port before prepare() has read it.
+ */
+export function nodeProject(repoDir: string): Pick<
+	ProjectSource,
+	'prepare' | 'installCommands' | 'startCommand'
+> & {
+	frameworkPort: () => number | undefined;
+} {
 	// prepare() fills these from the manifest; until then, what a plain repo gets.
 	let packageManager: PackageManager = 'npm';
 	let install: ProjectCommand = packageManagerCommand('npm', ['install']);
+	let appPort: number | undefined;
 
 	return {
 		// Patched before the first tab opens, so the editor shows the manifest install will see.
 		prepare: async (ctx: BootContext): Promise<void> => {
 			const prepared = await prepareManifest(ctx, repoDir);
 			packageManager = prepared.packageManager;
+			appPort = prepared.appPort;
 			install = packageManagerCommand(packageManager, prepared.installArgs);
+			for (const [name, content] of Object.entries(prepared.homeFiles)) {
+				const path = `${POD_HOME}/${name}`;
+				// A shared project sits in the home directory, so this can be its own file; its lines go
+				// last, where they win.
+				const existing = await ctx.fs.readFile(path).catch(() => '');
+				await ctx.fs.writeFile(path, content + existing);
+			}
 			if (packageManager === 'pnpm') await preparePnpmOverrides(ctx, repoDir);
 			if (packageManager === 'npm') {
 				await prepareWorkspaceRootManifest(ctx, repoDir);
@@ -33,7 +50,8 @@ export function nodeProject(
 			}
 		},
 		installCommands: () => [install],
-		startCommand: (ctx: BootContext) => resolveStartScript(ctx, packageManager)
+		startCommand: (ctx: BootContext) => resolveStartScript(ctx, packageManager),
+		frameworkPort: () => appPort
 	};
 }
 
@@ -68,7 +86,12 @@ async function resolvePackageManager(
 async function prepareManifest(
 	ctx: BootContext,
 	repoDir: string
-): Promise<{ installArgs: string[]; packageManager: PackageManager }> {
+): Promise<{
+	installArgs: string[];
+	packageManager: PackageManager;
+	homeFiles: Record<string, string>;
+	appPort?: number;
+}> {
 	const manifestPath = `${ctx.workdir}/package.json`;
 	// Outside the try, so a later failure still installs with the right manager.
 	let packageManager: PackageManager = 'npm';
@@ -79,19 +102,19 @@ async function prepareManifest(
 		if (!result) {
 			// Rare on npm: the repo already has our values, or its package.json doesn't parse.
 			ctx.write(`\r\n${ANSI.dim}Left package.json as cloned.${ANSI.reset}\r\n`);
-			return { installArgs: resolveInstallArgs(raw, packageManager), packageManager };
+			return { packageManager, ...resolveFrameworkRuntime(raw, packageManager) };
 		}
 		await ctx.fs.writeFile(manifestPath, result.patched);
 		// Header takes the leading blank line; the changes follow indented under it as one block.
 		ctx.write(`\r\n${ANSI.dim}Modified package.json${ANSI.reset}\r\n`);
 		for (const note of result.notes) ctx.write(`${ANSI.dim}  ${note}${ANSI.reset}\r\n`);
-		return { installArgs: resolveInstallArgs(result.patched, packageManager), packageManager };
+		return { packageManager, ...resolveFrameworkRuntime(result.patched, packageManager) };
 	} catch (error) {
 		ctx.write(
 			`\r\n${ANSI.coral}Could not patch package.json; installing the repo as cloned.${ANSI.reset}\r\n`
 		);
 		console.warn('Could not patch the cloned manifest:', error);
-		return { installArgs: ['install'], packageManager };
+		return { installArgs: ['install'], packageManager, homeFiles: {} };
 	}
 }
 

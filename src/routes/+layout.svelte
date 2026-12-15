@@ -19,10 +19,10 @@
 
 	let { children } = $props();
 
-	// The tour's "star us" slide (step 5) points at this ribbon, so it needs to sit above the
+	// The tour's "star us" slide (step 6) points at this ribbon, so it needs to sit above the
 	// tour's backdrop for that one step only — back below it (its normal spot, under the sidebar
 	// flyouts) the rest of the time.
-	let ribbonAboveTour = $derived(stepperState.open && stepperState.step === 5);
+	let ribbonAboveTour = $derived(stepperState.open && stepperState.step === 6);
 
 	// Embeds render inside a host page with none of the app chrome; /embed/builder is a normal page.
 	let isEmbed = $derived($page.route.id === '/embed');
@@ -36,14 +36,15 @@
 		($page.route.id === '/ide' || $page.route.id === '/java') && !opensAProject
 	);
 
-	// Show on the landing surfaces (Home, /agents, the bare IDE and Java pickers) and during tour
-	// step 6.
+	// Show on the landing surfaces (Home, /agents, /github, the bare IDE and Java pickers) and
+	// during tour step 6 (the "star us" slide).
 	let showRibbon = $derived(
 		!zenState.on &&
 			!bare &&
 			(ribbonAboveTour ||
 				$page.route.id === '/' ||
 				$page.route.id === '/agents' ||
+				$page.route.id === '/github' ||
 				isPlaygroundLanding)
 	);
 

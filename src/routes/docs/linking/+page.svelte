@@ -4,7 +4,7 @@
 
 <p>
 	A link is the simplest way to send someone to BrowserCode. It works anywhere you can paste a URL,
-	including places where an iframe cannot be used: a GitHub README, a chat message, a changelog, or
+	including places where an iframe cannot be used: a GitHub README, a chat message, a changelog or
 	documentation on a site you do not control. Links need no headers, API key or configuration.
 </p>
 <p>
@@ -40,20 +40,21 @@
 
 <pre><code
 		>https://github.com/leaningtech/browsercode/tree/main/static
-https://browsercode.io/ide/github/leaningtech/browsercode/tree/main/static</code
+https://browsercode.io/github/leaningtech/browsercode/tree/main/static</code
 	></pre>
 
 <p>
-	Replace <code>github.com</code> with <code>browsercode.io/ide/github</code>. The rest of the path
+	Replace <code>github.com</code> with <code>browsercode.io/github</code>. The rest of the path
 	stays the same, including a subdirectory. BrowserCode clones the repo, installs dependencies and
 	runs the project's dev script.
 </p>
 
 <div class="docs-note">
 	<p>
-		The URL must include a branch, tag or commit, as in <code>/tree/main/</code>. URLs copied after
-		selecting a branch on GitHub include one. If you start from a repo's home page URL, add
-		<code>/tree/&lt;branch&gt;/</code> yourself.
+		<code>/tree/&lt;branch&gt;/</code> is optional. A repo's home page URL works on its own, and
+		boots the repo's default branch. A pull request URL works the same way: keep the
+		<code>/pull/&lt;number&gt;</code> and swap the host. So does a link to a file — keep the
+		<code>/blob/&lt;ref&gt;/&lt;file&gt;</code> and that file opens in the editor.
 	</p>
 </div>
 
@@ -65,12 +66,20 @@ https://browsercode.io/ide/github/leaningtech/browsercode/tree/main/static</code
 		An unknown template or Java example name opens the picker with a message that names the rejected
 		value. A malformed repo link shows an error. An unknown agent id opens Claude Code.
 	</li>
+	<li>To make sure readers see the same code you did, link to a tag instead of a branch.</li>
 	<li>
-		To make sure readers see the same code you did, link to a tag or commit instead of a branch.
+		Branch names that contain a slash, such as <code>release/1.0</code>, work. So do commit SHAs,
+		written out in full; a shortened one is refused, because GitHub serves a commit by its whole
+		name or not at all.
 	</li>
 	<li>
-		Branch names that contain a slash, such as <code>release/1.0</code>, are not supported. Use a
-		tag or commit SHA instead.
+		A commit link is the one that cannot move. Use <code>/commit/&lt;sha&gt;</code> where a tag would
+		still be rewritten, such as alongside a code sample in a blog post.
+	</li>
+	<li>
+		Pull request links keep working after the PR is merged or closed, and work for a PR opened from
+		a fork. A link to a PR follows its branch, so it shows later commits too; link to a tag for code
+		that cannot move.
 	</li>
 </ul>
 
@@ -78,13 +87,13 @@ https://browsercode.io/ide/github/leaningtech/browsercode/tree/main/static</code
 
 <p>In Markdown:</p>
 
-<pre><code>[Open in BrowserCode](https://browsercode.io/ide/github/you/your-repo/tree/main/)</code
+<pre><code>[Open in BrowserCode](https://browsercode.io/github/you/your-repo/tree/main/)</code
 	></pre>
 
 <p>In HTML:</p>
 
 <pre><code
-		>&lt;a href="https://browsercode.io/ide/github/you/your-repo/tree/main/"&gt;
+		>&lt;a href="https://browsercode.io/github/you/your-repo/tree/main/"&gt;
   Open in BrowserCode
 &lt;/a&gt;</code
 	></pre>

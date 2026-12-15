@@ -16,22 +16,20 @@
 	} from '$lib/config/frameworks';
 	import { docsNav, type DocsEntry } from '$lib/config/docs';
 	import { trackEvent } from '$lib/utils/useLazyTracking';
-	import { openTour } from '$lib/stores/stepper.svelte';
+	import { openTour, sidebarAboveTour, tourPointer } from '$lib/stores/stepper.svelte';
 	import { NEW_ISSUE_URL } from '$lib/utils/bug-report';
 	import { navigateWithLeaveGuard } from '$lib/stores/leaveWarning.svelte';
 	import { opensProject } from '$lib/ide/route-project';
 	import { themeState, toggleTheme } from '$lib/stores/theme.svelte';
-	import CloneRepoDialog from '$lib/components/ide/CloneRepoDialog.svelte';
-
-	let showCloneDialog = $state(false);
 
 	let isHome = $derived($page.route.id === '/');
 	let isAgentsSection = $derived($page.route.id?.startsWith('/agents') ?? false);
-	// /ide is JavaScript, /java is Java, and /ide/github/… is a cloned repo — three destinations
-	// under one IDE entry, which the rail nested beneath it lights one of.
+	// /ide is JavaScript and /java is Java: two destinations under one IDE entry, which the rail
+	// nested beneath it lights one of.
 	let isJavaSection = $derived($page.route.id === '/java');
 	let isJsSection = $derived($page.route.id?.startsWith('/ide') ?? false);
-	let isRepoSection = $derived($page.route.id?.startsWith('/ide/github') ?? false);
+	let isRepoSection = $derived($page.route.id?.startsWith('/github/') ?? false);
+	let isCloneSection = $derived($page.route.id?.startsWith('/github') ?? false);
 	let isIdeSection = $derived(isJsSection || isJavaSection);
 	let isDocsSection = $derived($page.route.id?.startsWith('/docs') ?? false);
 
@@ -64,9 +62,9 @@
 	let isJavaLandingOnly = $derived(isJavaSection && !opensAProject);
 
 	let isActiveAgentSession = $derived($page.route.id === '/agents/[tool]');
-	// A booted framework (/ide?framework=...) or cloned GitHub repo (/ide/github/...) — the bare
+	// A booted framework (/ide?framework=...) or cloned GitHub repo (/github/...) — the bare
 	// landing picker has nothing running yet, so it's excluded.
-	let isActiveIdeSession = $derived(isJsSection && opensAProject);
+	let isActiveIdeSession = $derived((isJsSection || isRepoSection) && opensAProject);
 	let isActiveJavaSession = $derived(isJavaSection && opensAProject);
 
 	// Full reloads are deliberate here: they're the teardown mechanism for a running pod
@@ -104,8 +102,7 @@
 			// A single heading's worth: the frameworks are one list, where Java's examples are four.
 			groups: [{ id: 'frameworks', label: 'Frameworks', items: frameworkRailItems }],
 			open: (item) => `/ide?framework=${item.id}`,
-			// A cloned repo also lives under /ide, but it lights the rail's GitHub entry instead.
-			current: () => isJsSection && !isRepoSection,
+			current: () => isJsSection,
 			landingOnly: () => isIdeLandingOnly
 		},
 		{
@@ -166,6 +163,25 @@
 			openFlyout = null;
 		}, CLOSE_DELAY_MS);
 	}
+
+	/**
+	 * The tour's pointer labels (steps 3-5) make way while the sidebar is in use, since its
+	 * tooltips and menus open in the same spot. They come back only once those menus have had
+	 * their CLOSE_DELAY_MS to go, so the two never show at once on the way out either.
+	 */
+	let pointerTimer: ReturnType<typeof setTimeout> | null = null;
+
+	function yieldTourPointer() {
+		if (pointerTimer) clearTimeout(pointerTimer);
+		tourPointer.yielded = true;
+	}
+
+	function restoreTourPointer() {
+		if (pointerTimer) clearTimeout(pointerTimer);
+		pointerTimer = setTimeout(() => {
+			tourPointer.yielded = false;
+		}, CLOSE_DELAY_MS);
+	}
 </script>
 
 {#snippet tooltip(label: string)}
@@ -183,8 +199,13 @@
 
 <aside
 	style="background-color: var(--color-bc-abyss)"
-	data-tour-target="sidebar"
-	class="glass-panel relative z-30 my-2.5 ml-2.5 hidden h-[calc(100%-20px)] w-sidebar flex-col rounded-[18px] border border-bc-tint/11 md:flex"
+	class="glass-panel relative {sidebarAboveTour()
+		? 'z-55'
+		: 'z-30'} my-2.5 ml-2.5 hidden h-[calc(100%-20px)] w-sidebar flex-col rounded-[18px] border border-bc-tint/11 md:flex"
+	onmouseenter={yieldTourPointer}
+	onmouseleave={restoreTourPointer}
+	onfocusin={yieldTourPointer}
+	onfocusout={restoreTourPointer}
 >
 	<!-- Home: not expandable, always takes you back to the landing page -->
 	<div class="group relative flex items-center justify-center py-3.5">
@@ -205,12 +226,11 @@
 		onmouseleave={scheduleCloseRail}
 		onfocusout={scheduleCloseRail}
 	>
-		<!-- IDE: one entry, because the landing offers one door and the rail should agree. Its three
-		     destinations — the two languages and a repo clone — nest *under* it rather than hanging
-		     off it in a menu: nested, they also say which one you are in, which a menu can't, and
-		     each language carries its own templates on hover, which is how you get from one example
-		     to the next. A labelled menu beside all that would be the same three things twice, from
-		     one gesture. The button and the rail share a hover group; see `openRail`. -->
+		<!-- IDE: one entry, because the landing offers one door and the rail should agree. Its two
+		     languages nest *under* it rather than hanging off it in a menu: nested, they also say
+		     which one you are in, which a menu can't, and each carries its own templates on hover,
+		     which is how you get from one example to the next. The button and the rail share a hover
+		     group; see `openRail`. Cloning a repo has its own entry further down, beside Agents. -->
 		<div class="flex flex-col gap-0.5" role="group" onmouseenter={openRail} onfocusin={openRail}>
 			<div class="group relative flex items-center justify-center">
 				<button
@@ -267,30 +287,6 @@
 							{/if}
 						</div>
 					{/each}
-
-					<!-- The third destination. It opens a dialog rather than a page, so it gets a plain
-					     tooltip where the languages get a menu — and dismisses theirs on the way in,
-					     which would otherwise hang beside it for the grace period. A cloned repo,
-					     once open, is what lights it. -->
-					<div class="group relative flex pl-[18px]" role="group" onmouseenter={closeFlyoutNow}>
-						<span
-							class="pointer-events-none absolute top-1/2 left-[9px] h-px w-[9px] bg-bc-border"
-							aria-hidden="true"
-						></span>
-						<button
-							type="button"
-							onclick={() => (showCloneDialog = true)}
-							aria-label="Clone from GitHub"
-							aria-current={isRepoSection ? 'page' : undefined}
-							class="flex h-7 w-7 items-center justify-center rounded-md transition-all duration-150
-								{isRepoSection
-								? 'bg-bc-azure/15 text-bc-azure'
-								: 'text-bc-icon hover:bg-bc-tint/12 hover:text-bc-text'}"
-						>
-							<Icon icon="simple-icons:github" width="15" height="15" />
-						</button>
-						{@render tooltip('Clone from GitHub')}
-					</div>
 
 					<!-- One menu for the rail rather than one per entry, anchored to the rail's own top
 					     rather than to the entry you are pointing at. Moving between the languages then
@@ -436,6 +432,29 @@
 				</div>
 			{/if}
 		</div>
+		<!-- Clone & Run: a GitHub repo is a third way in, as much a destination as the IDE or the
+		     agents, so it sits at their level rather than nested under the IDE. It opens the /github
+		     page, and an open repo (/github/…) lights it too. No menu of its own, so it dismisses
+		     the Agents one on the way in, which would otherwise hang beside it for the grace period. -->
+		<div
+			class="group relative flex items-center justify-center"
+			role="group"
+			onmouseenter={closeFlyoutNow}
+		>
+			<button
+				onclick={() => navigate('/github')}
+				data-tour-target="clone"
+				aria-label="Clone & Run from GitHub"
+				aria-current={isCloneSection ? 'page' : undefined}
+				class="relative flex w-full items-center justify-center rounded-md p-2.5 transition-all duration-150
+					{isCloneSection
+					? 'bg-bc-azure/15 text-bc-azure'
+					: 'text-bc-icon hover:bg-bc-tint/12 hover:text-bc-text'}"
+			>
+				<Icon icon="mingcute:github-line" width="26" height="26" />
+			</button>
+			{@render tooltip('Clone & Run from GitHub')}
+		</div>
 		<!-- Docs and Embed are both about BrowserCode rather than a thing you are building, so they
 		     sit together at the foot of the nav, above the divider the utilities start under. The
 		     mt-auto is here, on the first of the pair, which pushes both of them down. -->
@@ -529,8 +548,8 @@
 
 	<div class="flex flex-col items-center justify-center gap-0.5 px-1.5 py-2">
 		<!-- No repo link here: the "Star on GitHub" ribbon already points at it on every landing
-		     surface, and a GitHub mark in this rail now reads as the clone entry in the IDE's own
-		     rail, which is a different thing entirely. It lives in the help menu instead, which is
+		     surface, and a GitHub mark in this rail now reads as the Clone & Run entry above,
+		     which is a different thing entirely. It lives in the help menu instead, which is
 		     where the rest of the meta links are. -->
 		<div class="group relative flex items-center justify-center">
 			<a
@@ -633,7 +652,3 @@
 		</div>
 	</div>
 </aside>
-
-{#if showCloneDialog}
-	<CloneRepoDialog onClose={() => (showCloneDialog = false)} onNavigate={navigate} />
-{/if}

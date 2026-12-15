@@ -38,7 +38,7 @@ export const docsNav: DocsEntry[] = [
 	{
 		path: '/docs',
 		label: 'Overview',
-		description: 'What BrowserCode is, the runtimes it uses, and what they support.'
+		description: 'What BrowserCode is, the runtimes it uses and what they support.'
 	},
 	{
 		path: '/docs/ide',
@@ -102,7 +102,8 @@ export const docsNav: DocsEntry[] = [
 	{
 		path: '/docs/licensing',
 		label: 'Licensing',
-		description: 'The BrowserCode license, usage limits, and the terms for BrowserPod and CheerpJ.'
+		description:
+			'The BrowserCode license and usage limits, and the terms for BrowserPod and CheerpJ.'
 	},
 	{
 		path: '/privacy',

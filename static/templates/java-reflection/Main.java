@@ -5,7 +5,7 @@ import java.util.Comparator;
 
 /**
  * A tiny JUnit: it uses reflection to find every method marked @Test in a class, creates the
- * class, and calls each one. It never names a test method itself.
+ * class and calls each one. It never names a test method itself.
  */
 public class Main {
 	public static void main(String[] args) throws ReflectiveOperationException {

@@ -21,9 +21,9 @@
 
 <p>
 	The <a href={resolve('/embed/builder')}>embed builder</a> generates the snippet for you. Choose a
-	template, a GitHub repo, an agent, a Java example or a shared link, select the panes to show, and
-	copy the snippet. A live preview shows the result. In the IDE, the <strong>Embed</strong> button does
-	the same for the open project.
+	template, a GitHub repo, an agent, a Java example or a shared link. Then select the panes to show
+	and copy the snippet. A live preview shows the result. In the IDE, the <strong>Embed</strong> button
+	does the same for the open project.
 </p>
 <p>
 	The rest of this page explains what the builder generates, for when you need to adjust the snippet
@@ -156,6 +156,20 @@ Cross-Origin-Embedder-Policy: require-corp</code
 		unrelated to cross-origin isolation.
 	</p>
 </div>
+
+<h2>Choosing a theme</h2>
+
+<p>
+	Embeds on your site are dark unless you add <code>theme</code>. Add <code>theme=light</code> for
+	the light theme, or <code>theme=auto</code> to follow the viewer's system setting. An
+	<code>auto</code> embed switches along with the system, as most sites with their own light and dark
+	modes do. The embed builder adds this parameter for you.
+</p>
+<p>
+	A missing or unknown <code>theme</code> falls back to the theme the viewer picked on browsercode.io.
+	An embed can only see that choice on browsercode.io itself, like the demos on this page. On any other
+	site, the browser keeps the embed's storage separate, so it is dark.
+</p>
 
 <h2>Keyless embeds</h2>
 
