@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, type Plugin } from 'vite';
@@ -26,6 +27,15 @@ function templateOverrides(): Plugin {
 
 export default defineConfig({
 	plugins: [templateOverrides(), tailwindcss(), sveltekit()],
+	resolve: {
+		// Only the bare specifier: `@leaningtech/browserpod/package.json` still reads the package
+		alias: [
+			{
+				find: /^@leaningtech\/browserpod$/,
+				replacement: fileURLToPath(new URL('./src/lib/pod/runtime.ts', import.meta.url))
+			}
+		]
+	},
 	server: {
 		port: Number(process.env.PORT) || 5173,
 		headers: {
