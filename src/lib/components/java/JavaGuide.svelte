@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import Icon from '@iconify/svelte';
 	import { resolve } from '$app/paths';
+	import EmbedDemo from '$lib/components/docs/EmbedDemo.svelte';
 	import { findDocsEntry } from '$lib/config/docs';
 	import { frameworkConfigs } from '$lib/config/frameworks';
 	import { findJavaGuide, javaGuides, type JavaGuidePath } from '$lib/config/java-guides';
@@ -20,7 +21,7 @@
 
 <div class="bc-page-bg h-full w-full overflow-y-auto text-bc-mist">
 	<!-- One <article> around everything: the markdown copy is cut from it, heading included. The
-	     text keeps the docs' reading width; only the screenshot runs wider, from the same left edge. -->
+	     text keeps the docs' reading width; only the embed runs wider, from the same left edge. -->
 	<article class="docs-prose mx-auto max-w-240 px-[18px] pt-12 pb-24 sm:px-8 sm:pt-16">
 		<div class="sm:max-w-176">
 			<!-- Chrome, not content: the markdown copy must open on the <h1>. On the wrapper, because
@@ -57,18 +58,17 @@
 			</p>
 		</div>
 
-		<figure class="mt-10 mb-12">
-			<img
-				src={guide.screenshot.src}
-				width={guide.screenshot.width}
-				height={guide.screenshot.height}
-				alt={guide.screenshot.alt}
-				class="glass-panel block h-auto w-full rounded-xl border border-bc-border"
+		<!-- Chrome, not content: a sandbox to start, with nothing for the markdown copy to keep. -->
+		<div data-md-skip class="mt-10 mb-12">
+			<EmbedDemo
+				title={frameworkConfigs[guide.run].label}
+				description={guide.caption}
+				query="runtime=cheerpj&framework={frameworkConfigs[guide.run].example}"
+				height={560}
+				showQuery={false}
+				note="Starts the example in this page. Only one Java project can run at a time, so close any other BrowserCode tab that is running Java first."
 			/>
-			<figcaption class="mt-3 text-[12.5px] text-bc-text-muted">
-				{guide.screenshot.caption}
-			</figcaption>
-		</figure>
+		</div>
 
 		<div class="sm:max-w-176">
 			{@render children()}
