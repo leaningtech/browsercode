@@ -30,6 +30,7 @@ export function repoSource(spec: RepoSpec): ProjectSource {
 	return {
 		id: 'github',
 		runtime: 'pod',
+		repoSpec: spec,
 		get label() {
 			if (spec.kind === 'pull') return `${slug}#${spec.number}`;
 			// A commit is worth naming: nothing else in the chrome says you are not on a branch.

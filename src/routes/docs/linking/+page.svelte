@@ -83,22 +83,45 @@ https://browsercode.io/github/leaningtech/browsercode/tree/main/static</code
 	</li>
 </ul>
 
-<h2>Adding a link to a README</h2>
+<h2>Adding a badge to a README</h2>
+
+<p>
+	The badge is an image that links to your repo on BrowserCode. To get one with your repo filled in,
+	paste its URL on the <a href={resolve('/github')}>Clone &amp; Run page</a> and select
+	<strong>Copy badge</strong>. The same button is in the top bar when you open a repo in the IDE.
+</p>
+
+<p><img src="/badge.svg" alt="Open in BrowserCode" width="202" height="32" /></p>
 
 <p>In Markdown:</p>
 
-<pre><code>[Open in BrowserCode](https://browsercode.io/github/you/your-repo/tree/main/)</code
+<pre><code
+		>[![Open in BrowserCode](https://browsercode.io/badge.svg)](https://browsercode.io/github/you/your-repo?utm_source=badge)</code
 	></pre>
 
 <p>In HTML:</p>
 
 <pre><code
-		>&lt;a href="https://browsercode.io/github/you/your-repo/tree/main/"&gt;
-  Open in BrowserCode
+		>&lt;a href="https://browsercode.io/github/you/your-repo?utm_source=badge"&gt;
+  &lt;img src="https://browsercode.io/badge.svg" alt="Open in BrowserCode" height="32" /&gt;
 &lt;/a&gt;</code
 	></pre>
 
-<p>To show a button, wrap an image in the same link. There is no official badge yet.</p>
+<p>
+	Replace <code>you/your-repo</code> with your own. Any repo link described above works, so in a
+	monorepo you can point the badge at the folder that runs, such as
+	<code>you/your-repo/tree/main/examples/demo</code>. Open the link yourself before you publish it,
+	to check that the project starts.
+</p>
+
+<p>
+	<code>?utm_source=badge</code> goes at the end of the link. It tells us that a visit came from a badge,
+	sets no cookies and does not identify anyone. The badge works without it.
+</p>
+
+<p>For a plain text link, leave out the image:</p>
+
+<pre><code>[Open in BrowserCode](https://browsercode.io/github/you/your-repo)</code></pre>
 
 <h2>URL reference</h2>
 

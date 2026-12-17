@@ -133,6 +133,18 @@ a plain `github.com/...` URL, the `owner/repo#<number>` shorthand for a pull req
 URLs the repo's Code button offers: `https://github.com/owner/repo.git`,
 `git@github.com:owner/repo.git` and the `ssh://` and `git://` spellings.
 
+### "Open in BrowserCode" badge
+
+For a README, wrap the official badge image in any `/github/…` link:
+
+```
+[![Open in BrowserCode](https://browsercode.io/badge.svg)](https://browsercode.io/github/<owner>/<repo>?utm_source=badge)
+```
+
+In a monorepo, link to the folder that runs: `/github/<owner>/<repo>/tree/<ref>/<dir>`. Keep
+`?utm_source=badge` at the end of the link: it only counts visits from badges, and the link works
+without it.
+
 ### Agent ids for `/agents/<tool>`
 
 `claude` (Claude Code), `codex` (Codex CLI), `pi` (Pi). Antigravity and OpenCode are listed in the
