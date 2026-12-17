@@ -5,7 +5,7 @@
  */
 import type { BrowserPod as BrowserPodClass } from '@leaningtech/browserpod';
 
-const RUNTIME_URL = 'https://rt.browserpod.io/20261216/browserpod.js';
+const RUNTIME_URL = 'https://rt.browserpod.io/20261217/browserpod.js';
 
 async function loadRuntime(): Promise<{ BrowserPod: typeof BrowserPodClass | null }> {
 	try {
