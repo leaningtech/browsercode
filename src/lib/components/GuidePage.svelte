@@ -3,11 +3,12 @@
 	import Icon from '@iconify/svelte';
 	import { resolve } from '$app/paths';
 	import EmbedDemo from '$lib/components/docs/EmbedDemo.svelte';
+	import type { AgentGuidePath } from '$lib/config/agent-guides';
 	import type { JavaGuidePath } from '$lib/config/java-guides';
 
 	type Link = { href: string; label: string };
 	type Guide = {
-		path: JavaGuidePath;
+		path: AgentGuidePath | JavaGuidePath;
 		query: string;
 		description: string;
 	};

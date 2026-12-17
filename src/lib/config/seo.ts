@@ -1,3 +1,4 @@
+import { findAgentGuide } from '$lib/config/agent-guides';
 import { docsEntries, findDocsEntry } from '$lib/config/docs';
 import { findJavaGuide } from '$lib/config/java-guides';
 import { isEnabledTool, toolItems } from '$lib/config/tools';
@@ -100,10 +101,12 @@ function baseMeta(
 	if (routeId === '/agents/[tool]' && isEnabledTool(tool)) {
 		const { label } = toolItems.find((t) => t.id === tool)!;
 		return {
-			title: titled(`${label} in your browser`),
+			title: titled(label),
 			description: `Run ${label}, unmodified, in a sandbox in your browser tab: nothing to install and no access to your machine. ${SITE_NAME}.`
 		};
 	}
+	const agentGuide = findAgentGuide(routeId);
+	if (agentGuide) return { title: titled(agentGuide.query), description: agentGuide.description };
 	// Named for the repo, so several open in tabs can be told apart.
 	if (routeId?.startsWith('/github/')) {
 		const name = owner && repo ? `${owner}/${repo}` : undefined;
@@ -217,9 +220,11 @@ export function llmsPages(): { path: string; name: string; description: string }
 	});
 }
 
+export const AGENT_PAGE = /^\/agents\/([^/]+)$/;
+
 /** pageMeta() from a URL path rather than a route id, for prerendered static paths. */
 export function metaForPath(path: string): PageMeta {
-	const tool = path.match(/^\/agents\/([^/]+)$/)?.[1];
+	const tool = path.match(AGENT_PAGE)?.[1];
 	return pageMeta(tool ? '/agents/[tool]' : path, { tool });
 }
 
