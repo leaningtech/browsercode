@@ -3,6 +3,7 @@
 	import { loadHighlighter } from './highlight';
 	import LessonPage from './LessonPage.svelte';
 	import LessonReel from './LessonReel.svelte';
+	import LessonReelTab from './LessonReelTab.svelte';
 	import type { Lesson } from './lessons';
 	import { LessonPlayer, type Mode } from './player.svelte';
 
@@ -78,7 +79,9 @@
 	onDestroy(() => player.dispose());
 </script>
 
-{#if record}
+{#if record && lesson.hook}
+	<LessonReelTab bind:this={reel} {lesson} {player} bind:displayEl />
+{:else if record}
 	<LessonReel bind:this={reel} {lesson} {player} bind:displayEl />
 {:else}
 	<LessonPage {lesson} {player} bind:displayEl />

@@ -37,6 +37,14 @@ export type Step = SayStep | TypeStep | QuizStep | EditStep | RunStep;
 
 export type Series = 'guess-the-output' | 'bug-hunt' | 'build-it' | 'cheat-sheet';
 
+/**
+ * A reel's opening: the puzzle's key line set huge, before the editor appears. `setup` is a line
+ * of context above it, `ask` the question below it ("= ?"), and `highlight` the line of the code
+ * it lands on, by default the first one containing `line`. A lesson with a hook records in the
+ * browser-tab layout; the lesson page doesn't use it.
+ */
+export type Hook = { setup?: string; line: string; ask: string; highlight?: LineRange };
+
 export type Lesson = {
 	/** Three digits; also the number the post shows. */
 	id: string;
@@ -49,6 +57,12 @@ export type Lesson = {
 	/** The code the lesson starts from, before any step types or edits it. */
 	files: { path: string; content: string }[];
 	script: Step[];
+	hook?: Hook;
+	/**
+	 * The lesson this one records again in a new style. Its reel shows the original's number and
+	 * link, and the hub lists only the original.
+	 */
+	remakes?: string;
 };
 
 export const SERIES_LABELS: Record<Series, string> = {
@@ -68,11 +82,14 @@ export function emphasis(text: string): { text: string; em: boolean }[] {
 
 const modules = import.meta.glob<Lesson>('./lessons/*.json', { eager: true, import: 'default' });
 
-/** Newest first, the order the hub lists them in. */
-export const lessons: readonly Lesson[] = Object.values(modules).sort((a, b) =>
+/** Every lesson, remakes included, so each has a page to record from. */
+export const allLessons: readonly Lesson[] = Object.values(modules).sort((a, b) =>
 	b.id.localeCompare(a.id)
 );
 
+/** Newest first, the order the hub lists them in. */
+export const lessons: readonly Lesson[] = allLessons.filter((lesson) => !lesson.remakes);
+
 export function findLesson(id: string): Lesson | undefined {
-	return lessons.find((lesson) => lesson.id === id);
+	return allLessons.find((lesson) => lesson.id === id);
 }
