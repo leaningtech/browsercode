@@ -92,9 +92,32 @@
 			: null;
 	})();
 	const quizSeconds = firstQuiz ? (firstQuiz.seconds ?? 3) * 1000 : 1;
+	// svelte-ignore state_referenced_locally
+	const quizIndex = lesson.script.findIndex((step) => 'quiz' in step);
+	/**
+	 * The answers arrive with the tab, before their step starts the countdown, so nothing pops
+	 * in once the hand-off is over. Once the quiz has gone, after the explanation, they stay gone.
+	 */
+	const quiz = $derived(
+		player.quiz ??
+			(firstQuiz && player.stepIndex <= quizIndex ? { ...firstQuiz, remaining: quizSeconds } : null)
+	);
+
+	/**
+	 * The opening question stays at the top as the reel's title; the explanations after it show
+	 * under the tab, in the quiz's place, where the eye already is.
+	 */
+	// svelte-ignore state_referenced_locally
+	const first = lesson.script[0];
+	const title = first && 'say' in first ? first.say : '';
+	const commentary = $derived(player.caption !== title ? player.caption : '');
 
 	let captionHeight = $state(140);
 	let captionEl = $state<HTMLParagraphElement | null>(null);
+	let commentaryEl = $state<HTMLParagraphElement | null>(null);
+	let quizEl = $state<HTMLDivElement | null>(null);
+	/** Room for the quiz or the longest explanation, whichever is taller, so nothing moves. */
+	let slotHeight = $state(300);
 	let columnEl = $state<HTMLDivElement | null>(null);
 	let runEl = $state<HTMLDivElement | null>(null);
 	/** Where the pointer sets off from and where Run is, in frame pixels. */
@@ -117,29 +140,37 @@
 	});
 
 	/**
-	 * Fits the tab above Instagram's caption: the caption box takes the height of the longest
-	 * caption, then the answer's size and after it the code's shrink if they have to, the code never
-	 * below 24px. Also finds Run for the pointer.
+	 * Fits the tab above Instagram's caption: the title and the slot under the tab take the room
+	 * their text needs, then the answer's size and after it the code's shrink if they have to, the
+	 * code never below 24px. Also finds Run for the pointer.
 	 */
 	export async function fitStage(): Promise<void> {
-		if (!columnEl || !captionEl) return;
+		if (!columnEl || !captionEl || !commentaryEl) return;
 		await document.fonts.ready;
-		const probe = captionEl.cloneNode() as HTMLElement;
-		Object.assign(probe.style, {
-			position: 'absolute',
-			visibility: 'hidden',
-			height: 'auto',
-			width: `${captionEl.clientWidth}px`,
-			fontFamily: getComputedStyle(captionEl).fontFamily
-		});
-		document.body.append(probe);
-		const heights = lesson.script.flatMap((step) => {
-			if (!('say' in step)) return [];
-			probe.textContent = step.say.replace(/\*/g, '');
-			return [probe.offsetHeight];
-		});
-		probe.remove();
-		captionHeight = Math.max(0, ...heights);
+		/** Heights of `texts` set as `el` sets them, at its width. */
+		const measure = (el: HTMLElement, texts: string[]) => {
+			const probe = el.cloneNode() as HTMLElement;
+			Object.assign(probe.style, {
+				position: 'absolute',
+				visibility: 'hidden',
+				height: 'auto',
+				width: `${el.clientWidth}px`,
+				fontFamily: getComputedStyle(el).fontFamily
+			});
+			// Outside the component's own DOM, which Svelte manages.
+			document.body.append(probe);
+			const heights = texts.map((text) => {
+				probe.textContent = text.replace(/\*/g, '');
+				return probe.offsetHeight;
+			});
+			probe.remove();
+			return Math.max(0, ...heights);
+		};
+		captionHeight = measure(captionEl, [title]);
+		const explanations = lesson.script.flatMap((step) =>
+			'say' in step && step.say !== title ? [step.say] : []
+		);
+		slotHeight = Math.max(measure(commentaryEl, explanations), quizEl?.offsetHeight ?? 0);
 		await tick();
 		while (columnEl.scrollHeight > columnEl.clientHeight) {
 			if (bigOutput && bigOutFont > MIN_BIG_OUT) bigOutFont -= 2;
@@ -193,8 +224,7 @@
 		style="opacity: {tabOpacity}; transform: translateY({SLIDE * (1 - handoff)}px)"
 	>
 		<p class="caption" bind:this={captionEl} style="height: {captionHeight}px">
-			{#each emphasis(player.phase === 'tab' ? player.caption : '') as part, i (i)}{#if part.em}<em
-						>{part.text}</em
+			{#each emphasis(title) as part, i (i)}{#if part.em}<em>{part.text}</em
 					>{:else}{part.text}{/if}{/each}
 		</p>
 
@@ -236,24 +266,30 @@
 			</div>
 		</div>
 
-		{#if firstQuiz}
-			{@const quiz = player.quiz ?? firstQuiz}
-			<div class="quiz" class:invisible={!player.quiz}>
-				<div class="quiz-head">
-					<span>{quiz.revealed ? 'The answer' : quiz.question}</span>
-					{#if quiz.remaining !== null && !quiz.revealed}
-						<span class="countdown">{Math.max(1, Math.ceil(quiz.remaining / 1000))}</span>
-					{/if}
+		<div class="slot" style="height: {slotHeight}px">
+			<p class="commentary" class:invisible={!commentary} bind:this={commentaryEl}>
+				{#each emphasis(commentary) as part, i (i)}{#if part.em}<em>{part.text}</em
+						>{:else}{part.text}{/if}{/each}
+			</p>
+			{#if firstQuiz}
+				{@const shown = quiz ?? firstQuiz}
+				<div class="quiz" class:invisible={!quiz || !!commentary} bind:this={quizEl}>
+					<div class="quiz-head">
+						<span>{shown.revealed ? 'The answer' : shown.question}</span>
+						{#if shown.remaining !== null && !shown.revealed}
+							<span class="countdown">{Math.max(1, Math.ceil(shown.remaining / 1000))}</span>
+						{/if}
+					</div>
+					<QuizOptions quiz={shown} disabled />
+					<div class="timer" class:invisible={shown.remaining === null || shown.revealed}>
+						<i style="width: {((shown.remaining ?? 0) / quizSeconds) * 100}%"></i>
+					</div>
+					<p class="comment-prompt" class:invisible={shown.remaining === null || shown.revealed}>
+						Comment your guess before the run 💬
+					</p>
 				</div>
-				<QuizOptions {quiz} disabled />
-				<div class="timer" class:invisible={quiz.remaining === null || quiz.revealed}>
-					<i style="width: {((quiz.remaining ?? 0) / quizSeconds) * 100}%"></i>
-				</div>
-				<p class="comment-prompt" class:invisible={quiz.remaining === null || quiz.revealed}>
-					Comment your guess before the run 💬
-				</p>
-			</div>
-		{/if}
+			{/if}
+		</div>
 	</div>
 
 	{#if pointerAt && !player.endCard}
@@ -518,8 +554,24 @@
 		line-height: 1.35;
 	}
 
-	.quiz {
+	.slot {
+		position: relative;
 		flex: none;
+	}
+	.commentary,
+	.quiz {
+		position: absolute;
+		inset: 0 0 auto;
+	}
+	.commentary {
+		margin: 0;
+		font-size: 52px;
+		line-height: 1.2;
+		font-weight: 650;
+	}
+	.commentary em {
+		color: #b8eef4;
+		font-style: normal;
 	}
 	.quiz-head {
 		display: flex;
