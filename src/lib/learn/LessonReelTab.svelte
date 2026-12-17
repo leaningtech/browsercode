@@ -76,7 +76,7 @@
 	const bigOutput = fullOutFont >= 44;
 	/** Shrinks first when the frame is too tall: readable code matters more than a big answer. */
 	let bigOutFont = $state(fullOutFont);
-	const MIN_BIG_OUT = 60;
+	const MIN_BIG_OUT = 52;
 	const consoleHeight = $derived(
 		bigOutput
 			? Math.round(outLines * bigOutFont * 1.12) + 44
@@ -104,20 +104,46 @@
 	);
 
 	/**
-	 * The opening question stays at the top as the reel's title; the explanations after it show
-	 * under the tab, in the quiz's place, where the eye already is.
+	 * The opening question stays at the top as the reel's title, from the hook to the end. The
+	 * explanations after it show under the tab, in the quiz's place, where the eye already is,
+	 * one word at a time like a voiceover's captions: most people watch with the sound off.
 	 */
 	// svelte-ignore state_referenced_locally
 	const first = lesson.script[0];
 	const title = first && 'say' in first ? first.say : '';
-	const commentary = $derived(player.caption !== title ? player.caption : '');
+	const words = $derived(
+		player.caption === title
+			? []
+			: emphasis(player.caption).flatMap((part) =>
+					part.text
+						.split(/\s+/)
+						.filter(Boolean)
+						.map((text) => ({ text, em: part.em }))
+				)
+	);
+	/** Each word shows for a time that grows with its length, so short ones don't linger. */
+	const word = $derived.by(() => {
+		const weights = words.map((word) => [...word.text].length + 4);
+		let at = player.spoken * weights.reduce((sum, weight) => sum + weight, 0);
+		for (const [i, weight] of weights.entries()) {
+			if (at < weight) return words[i];
+			at -= weight;
+		}
+		return null;
+	});
+	const wordFont = $derived(
+		word ? Math.floor(Math.min(112, 900 / ([...word.text].length * 0.58))) : 0
+	);
 
-	let captionHeight = $state(140);
-	let captionEl = $state<HTMLParagraphElement | null>(null);
-	let commentaryEl = $state<HTMLParagraphElement | null>(null);
+	/** Clear of Instagram's top bar (see LessonReel.svelte). */
+	const HEADER_TOP = 264;
+	let headerHeight = $state(200);
 	let quizEl = $state<HTMLDivElement | null>(null);
-	/** Room for the quiz or the longest explanation, whichever is taller, so nothing moves. */
+	/** Room for the quiz, or for a word if the quiz is shorter, so nothing moves. */
 	let slotHeight = $state(300);
+	/** The tab's column fills the frame from under the title to above Instagram's caption. */
+	const COLUMN_BOTTOM = 1500;
+	const columnTop = $derived(HEADER_TOP + headerHeight + 22);
 	let columnEl = $state<HTMLDivElement | null>(null);
 	let runEl = $state<HTMLDivElement | null>(null);
 	/** Where the pointer sets off from and where Run is, in frame pixels. */
@@ -140,37 +166,14 @@
 	});
 
 	/**
-	 * Fits the tab above Instagram's caption: the title and the slot under the tab take the room
-	 * their text needs, then the answer's size and after it the code's shrink if they have to, the
-	 * code never below 24px. Also finds Run for the pointer.
+	 * Fits the tab between the title and Instagram's caption: the answer's size and after it the
+	 * code's shrink if they have to, the code never below 24px. Also finds Run for the pointer.
 	 */
 	export async function fitStage(): Promise<void> {
-		if (!columnEl || !captionEl || !commentaryEl) return;
+		if (!columnEl) return;
 		await document.fonts.ready;
-		/** Heights of `texts` set as `el` sets them, at its width. */
-		const measure = (el: HTMLElement, texts: string[]) => {
-			const probe = el.cloneNode() as HTMLElement;
-			Object.assign(probe.style, {
-				position: 'absolute',
-				visibility: 'hidden',
-				height: 'auto',
-				width: `${el.clientWidth}px`,
-				fontFamily: getComputedStyle(el).fontFamily
-			});
-			// Outside the component's own DOM, which Svelte manages.
-			document.body.append(probe);
-			const heights = texts.map((text) => {
-				probe.textContent = text.replace(/\*/g, '');
-				return probe.offsetHeight;
-			});
-			probe.remove();
-			return Math.max(0, ...heights);
-		};
-		captionHeight = measure(captionEl, [title]);
-		const explanations = lesson.script.flatMap((step) =>
-			'say' in step && step.say !== title ? [step.say] : []
-		);
-		slotHeight = Math.max(measure(commentaryEl, explanations), quizEl?.offsetHeight ?? 0);
+		await tick();
+		slotHeight = Math.max(160, quizEl?.offsetHeight ?? 0);
 		await tick();
 		while (columnEl.scrollHeight > columnEl.clientHeight) {
 			if (bigOutput && bigOutFont > MIN_BIG_OUT) bigOutFont -= 2;
@@ -192,18 +195,24 @@
 <div class="stage">
 	<div class="dust" aria-hidden="true" style="background-image: url({heroDust})"></div>
 
+	<header style="top: {HEADER_TOP}px" bind:offsetHeight={headerHeight}>
+		<div class="brand">
+			<BrowserCodeLogo size={44} playIntro={false} />
+			<span class="series">{SERIES_LABELS[lesson.series]}</span>
+			<span class="number">#{shownId}</span>
+		</div>
+		<p class="title">
+			{#each emphasis(title) as part, i (i)}{#if part.em}<em>{part.text}</em
+					>{:else}{part.text}{/if}{/each}
+		</p>
+	</header>
+
 	{#if player.phase === 'hook' || handoff < 1}
 		<div
 			class="hook"
 			style="opacity: {hookOpacity}; transform: translateY({-60 * handoff}px) scale({1 -
 				0.12 * handoff})"
 		>
-			<div class="brand">
-				<BrowserCodeLogo size={44} playIntro={false} />
-				<span class="series">{SERIES_LABELS[lesson.series]}</span>
-				<span class="number">#{shownId}</span>
-			</div>
-			<p class="question">{player.caption}</p>
 			{#if hook.setup}
 				<p class="setup">
 					{#each setupTokens as token, i (i)}<span style:color={token.color}>{token.content}</span
@@ -221,13 +230,9 @@
 	<div
 		class="column"
 		bind:this={columnEl}
-		style="opacity: {tabOpacity}; transform: translateY({SLIDE * (1 - handoff)}px)"
+		style="top: {columnTop}px; height: {COLUMN_BOTTOM - columnTop}px; opacity: {tabOpacity};
+			transform: translateY({SLIDE * (1 - handoff)}px)"
 	>
-		<p class="caption" bind:this={captionEl} style="height: {captionHeight}px">
-			{#each emphasis(title) as part, i (i)}{#if part.em}<em>{part.text}</em
-					>{:else}{part.text}{/if}{/each}
-		</p>
-
 		<div class="window">
 			<div class="tabs">
 				<span class="dot"></span><span class="dot"></span><span class="dot"></span>
@@ -267,20 +272,19 @@
 		</div>
 
 		<div class="slot" style="height: {slotHeight}px">
-			<p class="commentary" class:invisible={!commentary} bind:this={commentaryEl}>
-				{#each emphasis(commentary) as part, i (i)}{#if part.em}<em>{part.text}</em
-						>{:else}{part.text}{/if}{/each}
-			</p>
+			{#if word}
+				<p class="word" class:em={word.em} style="font-size: {wordFont}px">{word.text}</p>
+			{/if}
 			{#if firstQuiz}
 				{@const shown = quiz ?? firstQuiz}
-				<div class="quiz" class:invisible={!quiz || !!commentary} bind:this={quizEl}>
+				<div class="quiz" class:invisible={!quiz || words.length > 0} bind:this={quizEl}>
 					<div class="quiz-head">
 						<span>{shown.revealed ? 'The answer' : shown.question}</span>
 						{#if shown.remaining !== null && !shown.revealed}
 							<span class="countdown">{Math.max(1, Math.ceil(shown.remaining / 1000))}</span>
 						{/if}
 					</div>
-					<QuizOptions quiz={shown} disabled />
+					<QuizOptions quiz={shown} disabled marks={false} />
 					<div class="timer" class:invisible={shown.remaining === null || shown.revealed}>
 						<i style="width: {((shown.remaining ?? 0) / quizSeconds) * 100}%"></i>
 					</div>
@@ -359,11 +363,12 @@
 		inset: 0;
 		transform-origin: 50% 45%;
 	}
-	.brand {
+	header {
 		position: absolute;
-		top: 264px;
 		left: 60px;
 		width: 900px;
+	}
+	.brand {
 		display: flex;
 		align-items: center;
 		gap: 18px;
@@ -380,16 +385,11 @@
 		color: #848e9c;
 		font-weight: 600;
 	}
-	.question {
-		position: absolute;
-		top: 360px;
-		left: 60px;
-		width: 900px;
-		margin: 0;
-		color: #aeb6c2;
-		font-size: 62px;
+	.title {
+		margin: 16px 0 0;
+		font-size: 56px;
 		font-weight: 650;
-		line-height: 1.15;
+		line-height: 1.16;
 	}
 	.setup,
 	.big,
@@ -428,22 +428,13 @@
 
 	.column {
 		position: absolute;
-		top: 264px;
 		left: 60px;
 		width: 900px;
-		height: 1236px;
 		display: flex;
 		flex-direction: column;
 		gap: 22px;
 	}
-	.caption {
-		flex: none;
-		margin: 0;
-		font-size: 54px;
-		line-height: 1.18;
-		font-weight: 650;
-	}
-	.caption em,
+	.title em,
 	.end-sub em {
 		color: #b8eef4;
 		font-style: normal;
@@ -558,20 +549,24 @@
 		position: relative;
 		flex: none;
 	}
-	.commentary,
 	.quiz {
 		position: absolute;
 		inset: 0 0 auto;
 	}
-	.commentary {
+	.word {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		margin: 0;
-		font-size: 52px;
-		line-height: 1.2;
-		font-weight: 650;
+		font-weight: 750;
+		line-height: 1;
+		white-space: nowrap;
+		text-shadow: 0 6px 30px #000000cc;
 	}
-	.commentary em {
+	.word.em {
 		color: #b8eef4;
-		font-style: normal;
 	}
 	.quiz-head {
 		display: flex;

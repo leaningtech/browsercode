@@ -86,6 +86,8 @@ export class LessonPlayer {
 	handoff = $state(1);
 	pointer = $state<number | null>(null);
 	pressed = $state(false);
+	/** How far through its reading time the caption is, for a hooked reel's word-by-word captions. */
+	spoken = $state(1);
 	readonly cues: Cue[] = [];
 
 	/** Every file as it stands, edits included; `code` shows a prefix of the one on screen. */
@@ -229,6 +231,7 @@ export class LessonPlayer {
 		this.handoff = this.hooked ? 0 : 1;
 		this.pointer = null;
 		this.pressed = false;
+		this.spoken = 1;
 		this.cues.length = 0;
 	}
 
@@ -294,6 +297,8 @@ export class LessonPlayer {
 			if (!step.highlight && next && 'type' in next) {
 				// Under a hook the opening question had its reading time over the hook.
 				this.readUntil = this.hooked && this.stepIndex === 0 ? 0 : this.clock.now + reading;
+			} else if (this.hooked) {
+				await this.clock.animate(reading, (progress) => (this.spoken = progress));
 			} else {
 				await this.clock.wait(reading);
 			}

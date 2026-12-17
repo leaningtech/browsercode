@@ -4,8 +4,15 @@
 	let {
 		quiz,
 		disabled = false,
+		marks = true,
 		onpick
-	}: { quiz: QuizState; disabled?: boolean; onpick?: (option: number) => void } = $props();
+	}: {
+		quiz: QuizState;
+		disabled?: boolean;
+		/** Marks the answer and a wrong pick with a tick and a cross, besides their colours. */
+		marks?: boolean;
+		onpick?: (option: number) => void;
+	} = $props();
 
 	function optionState(index: number): 'right' | 'wrong' | 'picked' | 'idle' {
 		if (quiz.revealed && index === quiz.answer) return 'right';
@@ -29,7 +36,7 @@
 			disabled={disabled || quiz.picked !== null || quiz.revealed}
 			onclick={() => onpick?.(i)}
 		>
-			{#if state === 'right' || state === 'wrong'}
+			{#if marks && (state === 'right' || state === 'wrong')}
 				<svg class="mark" viewBox="0 0 16 16" aria-hidden="true">
 					<path d={state === 'right' ? 'M3 8.5l3.2 3.2L13 5' : 'M4 4l8 8M12 4l-8 8'} />
 				</svg>
