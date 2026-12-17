@@ -90,8 +90,8 @@ function parseShell(url: URL): ShellOptions {
 		terminal: shown.has('terminal'),
 		preview: shown.has('preview'),
 		tools: false,
-		// The host page has none of our chrome, so the embed carries the attribution itself.
-		brand: true,
+		// Attribution is for other sites: `frameElement` is null unless the host page is same-origin.
+		brand: window.frameElement === null,
 		// An embed is often framed narrower than the mobile breakpoint even on a desktop, which
 		// leaves one pane showing. Opening on the running app says what this is far better than
 		// an editor does; the tab bar, and its activity cues, lead back to the rest.
