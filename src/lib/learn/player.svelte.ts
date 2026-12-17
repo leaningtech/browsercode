@@ -233,11 +233,11 @@ export class LessonPlayer {
 	}
 
 	/**
-	 * The opening question over the hook, then the code appears whole, already typed, with the
-	 * hook's line highlighted: the script's opening caption and typing have nothing left to do.
+	 * The opening question over the hook, then the code appears whole, already typed: the
+	 * script's opening caption and typing have nothing left to do. No line is highlighted, since
+	 * that would dim the code the quiz is about and point at the bug.
 	 */
 	private async playHook(generation: number): Promise<void> {
-		const hook = this.lesson.hook!;
 		const first = this.lesson.script[0];
 		if (first && 'say' in first) this.caption = first.say;
 		const content = this.files[this.file];
@@ -245,7 +245,6 @@ export class LessonPlayer {
 		this.check(generation);
 		this.code = content;
 		this.typed[this.file] = content.length;
-		this.highlight = hook.highlight ?? lineContaining(content, hook.line);
 		this.phase = 'tab';
 		await this.clock.animate(HANDOFF, (progress) => (this.handoff = progress));
 		this.check(generation);
@@ -287,8 +286,7 @@ export class LessonPlayer {
 			this.quiz = null;
 		if ('say' in step) {
 			this.caption = step.say;
-			// Under a hook the opening caption keeps the hook's line highlighted.
-			if (!(this.hooked && this.stepIndex === 0)) this.highlight = step.highlight ?? null;
+			this.highlight = step.highlight ?? null;
 			const reading = Math.max(hold, sayDuration(step.say));
 			// A caption before a block of code that points at none introduces it: it shows while
 			// that types rather than stopping the typing. So the opening question shows over code
@@ -402,9 +400,6 @@ export class LessonPlayer {
 	/** The countdown, or a visitor's pick, once the code is typed. */
 	private async ask({ quiz, hold }: QuizStep, generation: number): Promise<void> {
 		this.cursor = null;
-		// The hook's line was highlighted to show where it landed; left on, it would dim the code
-		// the quiz is about and point at the bug.
-		if (this.hooked) this.highlight = null;
 		const seconds = quiz.seconds ?? 3;
 		// A visitor may have picked while the code typed, when this quiz was already on screen. Not
 		// `this.quiz.options === quiz.options`: $state proxies the array, so that never matches.
@@ -527,12 +522,6 @@ export class LessonPlayer {
 	private cue(kind: CueKind): void {
 		this.cues.push({ t: this.clock.now, kind });
 	}
-}
-
-/** The first line (1-based) containing `text`, as a range, or null when none does. */
-function lineContaining(content: string, text: string): LineRange | null {
-	const index = content.split('\n').findIndex((line) => line.includes(text));
-	return index < 0 ? null : [index + 1, index + 1];
 }
 
 /** The offset just past line `line` (1-based), its newline included. */

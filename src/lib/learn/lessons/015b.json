@@ -1,5 +1,5 @@
 {
-	"id": "023",
+	"id": "015b",
 	"remakes": "015",
 	"series": "guess-the-output",
 	"title": "-2.5° rounds to -2°",
@@ -9,8 +9,7 @@
 	"main": "Main",
 	"hook": {
 		"line": "Math.round(-2.5)",
-		"ask": "= ?",
-		"highlight": [4, 4]
+		"ask": "= ?"
 	},
 	"script": [
 		{

@@ -39,14 +39,13 @@ export type Series = 'guess-the-output' | 'bug-hunt' | 'build-it' | 'cheat-sheet
 
 /**
  * A reel's opening: the puzzle's key line set huge, before the editor appears. `setup` is a line
- * of context above it, `ask` the question below it ("= ?"), and `highlight` the line of the code
- * it lands on, by default the first one containing `line`. A lesson with a hook records in the
- * browser-tab layout; the lesson page doesn't use it.
+ * of context above it and `ask` the question below it ("= ?"). A lesson with a hook records in
+ * the browser-tab layout; the lesson page doesn't use it.
  */
-export type Hook = { setup?: string; line: string; ask: string; highlight?: LineRange };
+export type Hook = { setup?: string; line: string; ask: string };
 
 export type Lesson = {
-	/** Three digits; also the number the post shows. */
+	/** Three digits, the number the post shows; a remake adds a letter (010b). */
 	id: string;
 	series: Series;
 	title: string;

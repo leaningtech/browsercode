@@ -1,5 +1,5 @@
 {
-	"id": "022",
+	"id": "010b",
 	"remakes": "010",
 	"series": "bug-hunt",
 	"title": "A 12-year-old can vote?",
@@ -8,7 +8,6 @@
 	"java": 25,
 	"main": "Main",
 	"hook": {
-		"setup": "int age = 12;",
 		"line": "if (age >= 18);",
 		"ask": "Spot the bug"
 	},
