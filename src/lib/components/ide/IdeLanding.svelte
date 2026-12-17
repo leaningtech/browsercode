@@ -11,6 +11,7 @@
 	import { resolve } from '$app/paths';
 	import Icon from '@iconify/svelte';
 	import { languages, type LanguageId } from '$lib/config/frameworks';
+	import { javaGuides } from '$lib/config/java-guides';
 	import JavaExamples from '$lib/components/java/JavaExamples.svelte';
 	import JsTemplates from './JsTemplates.svelte';
 
@@ -81,6 +82,17 @@
 				>Embed BrowserCode</a
 			>.
 		</p>
+		{#if lang === 'java'}
+			<p class="mt-2 text-center text-[12px] text-bc-text-muted">
+				{#each javaGuides as guide, i (guide.path)}
+					{#if i}<span aria-hidden="true" class="mx-1.5">·</span>{/if}<a
+						href={resolve(guide.path)}
+						class="text-bc-text underline decoration-bc-tint/30 underline-offset-2 hover:text-bc-link-hover"
+						>{guide.query}</a
+					>
+				{/each}
+			</p>
+		{/if}
 	</div>
 </div>
 
