@@ -11,14 +11,14 @@ import {
  * Pinned, with the binary's SHA-512, since it is fetched at launch rather than baked into a
  * reviewed disk image. Bump both together.
  */
-const CODEX_VERSION = '0.163.0';
+const CODEX_VERSION = '0.178.0';
 /**
  * opt.browserpod.io only sends CORS headers to browsercode.io, *.browsercode.pages.dev and
  * localhost:5173, so a dev server on any other port fails the download with "Failed to fetch".
  */
 const CODEX_URL = `https://opt.browserpod.io/agents/codex/${CODEX_VERSION}/codex`;
 const CODEX_SHA512 =
-	'2ae3d4af8faaa1dbdf935372961ac4e50286523ec8b6d8f5b60d319305f74e26686363393cf597cafb6bd11aec02c09ec84f76a3fb7e2425a7e1faf2c11854f5';
+	'6de1b7f5f906d14cf7bb28faad2709c72124ce92ed3828ec19225d9b32e8c7ef0c0df4ffa924b5f22b8323d7d6fde379b3f26504409c03abf3a8f2a2cd566f1f';
 
 /** Versioned, so a bump installs alongside rather than over a half-written older copy. */
 const CODEX_DIR = `${POD_HOME}/.browsercode/codex-${CODEX_VERSION}`;
