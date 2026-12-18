@@ -20,12 +20,13 @@
 	import type { IdeSession } from '$lib/ide/session.svelte';
 	import { downloadProject } from '$lib/ide/download';
 	import { PortalState } from '$lib/stores/portals.svelte';
-	import { installLeaveGuard } from '$lib/stores/leaveWarning.svelte';
+	import { installLeaveGuard, navigateWithLeaveGuard } from '$lib/stores/leaveWarning.svelte';
 	import { startDrag } from '$lib/utils/drag';
 	import type { PodBlocker } from '$lib/utils/platform';
 	import PodBlockerOverlay from '$lib/components/PodBlockerOverlay.svelte';
 	import DuplicateTabDialog from '$lib/components/DuplicateTabDialog.svelte';
 	import { FULL_SHELL, type ShellOptions } from '$lib/ide/shell-options';
+	import { resolve } from '$app/paths';
 	import { createShortcutActions, shortcutFor } from '$lib/ide/shortcuts';
 	import { watchIsMobile } from '$lib/utils/viewport';
 	import { bugReportUrl } from '$lib/utils/bug-report';
@@ -42,6 +43,20 @@
 	// The badge rides the header when there is one; otherwise it floats over the panes, which is
 	// the only place left in a shell narrowed down to a bare preview or terminal.
 	let floatingBadge = $derived(shell.brand && !shell.header);
+	/**
+	 * The JavaScript template this session booted, which has its own page at /ide/<id>. Only the
+	 * template source names one: a shared project, a repo or a Java example has no such page.
+	 */
+	let templateId = $derived(
+		session.source.embedTarget?.kind === 'framework' ? session.source.embedTarget.id : null
+	);
+	function leaveForTemplatePage(event: MouseEvent & { currentTarget: HTMLAnchorElement }): void {
+		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+			return;
+		}
+		event.preventDefault();
+		navigateWithLeaveGuard(event.currentTarget.pathname, true);
+	}
 	let hasLeftColumn = $derived(shell.editor || shell.terminal);
 	/** Nothing to collapse into when the preview is the only pane. */
 	let collapsiblePreview = $derived(shell.preview && hasLeftColumn);
@@ -462,6 +477,19 @@
 				</div>
 				{#if shell.tools}
 					<div class="mt-auto flex flex-col gap-0.5 p-1 pb-2">
+						{#if templateId}
+							<!-- Leaving tears the pod down, so a plain click asks first, like the sidebar does. A
+							     modified click opens a new tab and leaves this one running. -->
+							<a
+								href={resolve('/ide/[framework]', { framework: templateId })}
+								onclick={leaveForTemplatePage}
+								title="About this template"
+								aria-label="About this template"
+								class="flex items-center justify-center rounded p-1.5 text-bc-icon transition hover:bg-bc-tint/5 hover:text-bc-text"
+							>
+								<Icon icon="mingcute:information-line" width="18" height="18" />
+							</a>
+						{/if}
 						<SettingsMenu
 							baseClass="flex w-full items-center justify-center rounded p-1.5 transition"
 							activeClass="bg-bc-azure/15 text-bc-azure"
