@@ -312,7 +312,7 @@
 				</span>
 			</div>
 		{/if}
-		{#if activeFile && !activeFile.binary && isMarkdownPath(activeFile.path)}
+		{#if activeFile && !activeFile.binary && isMarkdownPath(activeFile.path) && !session.source.rendersMarkdown}
 			<button
 				onclick={() => (activeFile.rendered = !activeFile.rendered)}
 				title={activeFile.rendered ? 'Edit source' : 'Show rendered Markdown'}
