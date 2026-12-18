@@ -3,6 +3,7 @@
 	import Icon from '@iconify/svelte';
 	import { resolve } from '$app/paths';
 	import ToolIcon from '$lib/components/ToolIcon.svelte';
+	import { agentGuides } from '$lib/config/agent-guides';
 	import { cliConfigs, toolItems, type ToolItem } from '$lib/config/tools';
 
 	// Split so available agents line up on their own row, separate from the "coming soon" ones.
@@ -134,6 +135,16 @@
 						</div>
 					{/if}
 				</div>
+
+				<p class="mt-6 text-[12px] text-bc-text-muted">
+					{#each agentGuides as guide, i (guide.path)}
+						{#if i}<span aria-hidden="true" class="mx-1.5">·</span>{/if}<a
+							href={resolve(guide.path)}
+							class="text-bc-text underline decoration-bc-tint/30 underline-offset-2 hover:text-bc-link-hover"
+							>{guide.query}</a
+						>
+					{/each}
+				</p>
 			</div>
 		</div>
 	</div>

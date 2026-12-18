@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { agentGuides } from '$lib/config/agent-guides';
 </script>
 
 <p>
@@ -92,3 +93,13 @@
 	The agent's work is stored in your browser. To keep it, download the project as a zip or use Share
 	to save it as a link. Clearing site data deletes the MicroVM, its files and your sign-in.
 </p>
+
+<h2>Agent guides</h2>
+
+<p>Short pages on one agent each, with a link to start it:</p>
+
+<ul>
+	{#each agentGuides as guide (guide.path)}
+		<li><a href={resolve(guide.path)}>{guide.query}</a></li>
+	{/each}
+</ul>
