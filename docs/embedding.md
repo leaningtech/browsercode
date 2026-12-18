@@ -6,10 +6,10 @@ The [embed builder](https://browsercode.io/embed/builder) writes the iframe for 
 
 What your page has to do depends on what the embed runs on:
 
-| Embed                          | Runs on    | Your page must send             | The iframe must carry           |
-| ------------------------------ | ---------- | ------------------------------- | ------------------------------- |
-| `runtime=cheerpj` (Java)       | CheerpJ    | nothing                         | nothing                         |
-| `framework`, `repo` or `agent` | BrowserPod | the two isolation headers below | `allow="cross-origin-isolated"` |
+| Embed                                         | Runs on    | Your page must send             | The iframe must carry           |
+| --------------------------------------------- | ---------- | ------------------------------- | ------------------------------- |
+| `runtime=cheerpj` (Java)                      | CheerpJ    | nothing                         | nothing                         |
+| `framework`, `repo`, `agent` or `language=go` | BrowserPod | the two isolation headers below | `allow="cross-origin-isolated"` |
 
 ## Java embeds: any page, no headers
 
@@ -54,6 +54,7 @@ Pass an empty `apiKey` to run the embed without a BrowserPod API key:
 A keyless pod reaches nothing but the npm registry:
 
 - A `framework` template still installs and runs, but has no live preview. The preview pane says so.
+- A Go example still builds and runs, with the same limit on its preview.
 - `repo` and `agent` embeds need a key to clone or to reach the agent's API. They show a message instead of booting.
 
 Without `apiKey` the embed runs on BrowserCode's own key. Embeds cannot pass their own key yet, so a non-empty `apiKey` is ignored.
@@ -68,12 +69,13 @@ Java embeds (`runtime=cheerpj`) do not use BrowserPod and ignore `apiKey`.
 | `framework` | A template id (`vite`, `react`, `svelte`, `vue`, `solid`, `lit`, `tanstack-router`, `nextjs`, `nuxt`, `express`, `hono`) |
 | `agent`     | A CLI agent id (`claude`, `codex`, `pi`)                                                                                 |
 | `runtime`   | `cheerpj`, for a Java project compiled and run in the browser by CheerpJ                                                 |
+| `language`  | `go`, for a Go project built and run in the browser by the Go toolchain on BrowserPod                                    |
 | `view`      | Comma separated: `files`, `search`, `editor`, `terminal`, `preview`                                                      |
 | `apiKey`    | Empty (`apiKey=`) for keyless mode. See **Keyless mode**                                                                 |
 
 ## Behavior
 
-- Pass one of `agent`, `runtime`, `repo` or `framework`. With none, the default template boots. With `runtime`, `framework` names one of that runtime's templates, and its first when left out. For `cheerpj` those are the Java examples: `helloworld` and `swing`, also known by their ids `java` and `java-swing`. A shared project link's hash takes the place of `framework`: `/embed?runtime=cheerpj#<project>` boots that project. A template or repo project shared with Share embeds the same way without `runtime`: `/embed#<project>`.
+- Pass one of `agent`, `language`, `runtime`, `repo` or `framework`. With none, the default template boots. With `runtime`, `framework` names one of that runtime's templates, and its first when left out. For `cheerpj` those are the Java examples: `helloworld` and `swing`, also known by their ids `java` and `java-swing`. A shared project link's hash takes the place of `framework`: `/embed?runtime=cheerpj#<project>` boots that project. A template or repo project shared with Share embeds the same way without `runtime`: `/embed#<project>`.
 - `view` defaults to every pane.
 - Agents are terminal first, so `view` only decides whether the preview pane comes with it.
 - One session per agent. A second embed of the same agent, or that agent open in another tab, shows the duplicate session dialog, which can move the session there and close it in the other. Two different agents can run at the same time.
@@ -85,6 +87,7 @@ Java embeds (`runtime=cheerpj`) do not use BrowserPod and ignore `apiKey`.
 - A tab marks itself when its own pane does something you cannot see from the one you are on: the terminal on new output, the preview once a dev server answers. Opening that tab clears the mark.
 - Every embed carries a BrowserCode badge linking back to browsercode.io. It sits in the top bar when the embed shows the editor, and floats in the bottom-right corner otherwise.
 - `runtime=cheerpj` compiles every `.java` file with `javac` and runs the project's main class: the one the example or shared project link names, or else the only compiled class with a `main` method. When several have one, a picker beside Run chooses, and Share keeps the choice. `javac` runs with `-Xlint`, and its errors and warnings mark the editor at their line and column until the next build. The Output tab is the program's console: typing feeds `System.in` and Ctrl+D ends it. Its Run button builds and runs again. The preview pane is a Display where AWT and Swing windows draw, showing a placeholder until a window opens; a new run clears it. There is no shell. Narrower than 768px, the embed opens on Output rather than the Display.
+- `language=go` boots a Go example: `framework` names it, and `todo`, the only one, boots when it is left out. Run stops the program, builds the project with `go build`, whose errors mark the editor at their line and column until the next build, and runs what it built in the Output tab. The page it serves shows in the preview. The terminal has the Go toolchain: `go test`, `go vet`, `gofmt` and `go get`.
 - Java runs in one BrowserCode tab or embed at a time, because they all share one storage area. A second Java embed on the same page, or one opened while a browsercode.io tab runs Java, shows a dialog that can move Java there and close it in the other. Browsers keep each site's embeds apart, so Java embeds on different sites don't conflict.
 - Share copies a link that reopens the project. Chrome and Edge allow copying from an iframe only when it carries `allow="clipboard-write"`; without it, Share reports that the copy failed.
 
