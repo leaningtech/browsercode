@@ -128,9 +128,9 @@ function baseMeta(
 	}
 	if (routeId?.startsWith('/ide')) {
 		return {
-			title: titled('JavaScript Playground'),
+			title: titled('Code Playground'),
 			description:
-				'Build and preview Node.js web apps on Vite, React, Svelte, Vue, Solid, Lit, TanStack Router, Next.js, Nuxt, Express, Hono or any GitHub repo, in your browser tab. Free, no login.'
+				'Write, run and preview code in your browser tab. Start from a template or any GitHub repo. Nothing to install, free, no login.'
 		};
 	}
 	// Java pages: CheerpJ, not BrowserPod, runs them.
