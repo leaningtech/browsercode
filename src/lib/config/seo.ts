@@ -39,7 +39,7 @@ export const FRAMEWORK_PATHS: readonly string[] = frameworkRailItems
 
 /** A framework page's heading, and its title before the site name. */
 export const playgroundHeading = (label: string) =>
-	`${label} playground online — run it in your browser`;
+	`${label} playground online: run it in your browser`;
 
 /**
  * The pages we want in search results: listed in /sitemap.xml and given a canonical link, while
@@ -153,7 +153,7 @@ function baseMeta(
 			const { label } = frameworkConfigs[framework];
 			return {
 				title: titled(playgroundHeading(label)),
-				description: `Open a working ${label} project in your browser tab, with an editor, a terminal and a live preview. Free, no login, runs on your device.`
+				description: `Run a working ${label} project in your browser tab on Node.js compiled to WebAssembly (Wasm): editor, terminal and live preview. Free, no login.`
 			};
 		}
 	}
