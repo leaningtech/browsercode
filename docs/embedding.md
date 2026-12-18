@@ -63,15 +63,15 @@ Java embeds (`runtime=cheerpj`) do not use BrowserPod and ignore `apiKey`.
 
 ## Parameters
 
-| Parameter   | Value                                                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `repo`      | Any GitHub URL or `owner/repo`, optionally `.../tree/<ref>/<dir>`. With no `/tree/` part, the `main` branch is cloned    |
-| `framework` | A template id (`vite`, `react`, `svelte`, `vue`, `solid`, `lit`, `tanstack-router`, `nextjs`, `nuxt`, `express`, `hono`) |
-| `agent`     | A CLI agent id (`claude`, `codex`, `pi`)                                                                                 |
-| `runtime`   | `cheerpj`, for a Java project compiled and run in the browser by CheerpJ                                                 |
-| `language`  | `go`, for a Go project built and run in the browser by the Go toolchain on BrowserPod                                    |
-| `view`      | Comma separated: `files`, `search`, `editor`, `terminal`, `preview`                                                      |
-| `apiKey`    | Empty (`apiKey=`) for keyless mode. See **Keyless mode**                                                                 |
+| Parameter   | Value                                                                                                                            |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `repo`      | Any GitHub URL or `owner/repo`, optionally `.../tree/<ref>/<dir>`. With no `/tree/` part, the `main` branch is cloned            |
+| `framework` | A template id (`vite`, `react`, `svelte`, `vue`, `solid`, `lit`, `tanstack-router`, `nextjs`, `nuxt`, `express`, `hono`, `hugo`) |
+| `agent`     | A CLI agent id (`claude`, `codex`, `pi`)                                                                                         |
+| `runtime`   | `cheerpj`, for a Java project compiled and run in the browser by CheerpJ                                                         |
+| `language`  | `go`, for a Go project built and run in the browser by the Go toolchain on BrowserPod                                            |
+| `view`      | Comma separated: `files`, `search`, `editor`, `terminal`, `preview`                                                              |
+| `apiKey`    | Empty (`apiKey=`) for keyless mode. See **Keyless mode**                                                                         |
 
 ## Behavior
 

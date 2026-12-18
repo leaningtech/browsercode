@@ -1,4 +1,5 @@
 import { goProject } from '$lib/go/go-project';
+import { hugoProject } from '$lib/hugo/hugo-project';
 import type { TemplateProject } from '$lib/ide/project-source';
 import { sharedProjectLink } from '$lib/java/shared-project';
 import type { JavaVersion } from '$lib/java/versions';
@@ -15,6 +16,7 @@ export type FrameworkId =
 	| 'nuxt'
 	| 'express'
 	| 'hono'
+	| 'hugo'
 	| 'java'
 	| 'java-swing'
 	| 'java-mandelbrot'
@@ -38,16 +40,18 @@ export type SectionId = 'ide' | 'java' | 'go';
 /**
  * The heading a template is listed under within its section. Twelve Java examples in one flat
  * list are a wall of names, so they are sorted by what the code is *about* rather than left in
- * registry order. The JavaScript section has one list and so needs no groups.
+ * registry order. The JavaScript section lists its frameworks under no group, and a template there
+ * that is no framework under a heading of its own.
  */
-export type GroupId = 'basics' | 'graphics' | 'algorithms' | 'language';
+export type GroupId = 'basics' | 'graphics' | 'algorithms' | 'language' | 'sites';
 
 /** Group headings, in the order every menu lists them. */
 export const groupLabels: Record<GroupId, string> = {
 	basics: 'Basics',
 	graphics: 'Graphics',
 	algorithms: 'Algorithms',
-	language: 'Language features'
+	language: 'Language features',
+	sites: 'Static sites'
 };
 
 export type FrameworkConfig = {
@@ -68,7 +72,10 @@ export type FrameworkConfig = {
 	runtime?: RuntimeId;
 	/** Defaults to `ide`. */
 	section?: SectionId;
-	/** Which heading it is listed under. Only the Java section groups its templates. */
+	/**
+	 * Which heading it is listed under. Every Java template has one; a JavaScript one only when it
+	 * is no framework.
+	 */
 	group?: GroupId;
 	/**
 	 * The name `/java?example=` and the embed's `framework=` know it by. The embed's `helloworld`
@@ -200,6 +207,16 @@ export const frameworkConfigs: Record<FrameworkId, FrameworkConfig> = {
 		setupCommandArgs: [['install']],
 		devCommandArgs: ['run', 'dev'],
 		appPort: 4000
+	},
+	hugo: {
+		id: 'hugo',
+		label: 'Hugo',
+		sourceRoot: '/templates/hugo',
+		defaultFile: 'content/_index.md',
+		icon: 'simple-icons:hugo',
+		group: 'sites',
+		appPort: 1313,
+		project: hugoProject
 	},
 	java: {
 		id: 'java',
@@ -528,6 +545,16 @@ export const languageById = Object.fromEntries(languages.map((l) => [l.id, l])) 
  */
 export type RailGroup = { id: string; label: string; items: RailItem[] };
 
+/** The JavaScript templates: the frameworks, then those under a heading of their own. */
+export const jsGroups: RailGroup[] = [
+	{
+		id: 'frameworks',
+		label: 'Frameworks',
+		items: frameworkRailItems.filter((item) => !item.group)
+	},
+	...railGroups(frameworkRailItems)
+];
+
 /**
  * The Java examples under their headings, in `groupLabels` order and, within a heading, in
  * registry order. Shared by the sidebar rail and the picker grid so the two can't drift.
@@ -544,14 +571,19 @@ export const javaGroups: RailGroup[] = (() => {
 			`Java templates missing a group: ${ungrouped.map((item) => item.id).join(', ')}`
 		);
 	}
+	return railGroups(javaRailItems);
+})();
+
+/** `items` under their headings, in `groupLabels` order; an item with no group is left out. */
+function railGroups(items: RailItem[]): RailGroup[] {
 	return (Object.keys(groupLabels) as GroupId[])
 		.map((id) => ({
 			id,
 			label: groupLabels[id],
-			items: javaRailItems.filter((i) => i.group === id)
+			items: items.filter((i) => i.group === id)
 		}))
 		.filter((group) => group.items.length > 0);
-})();
+}
 
 /** The language a section's labels leave unsaid; JavaScript templates are named for their framework. */
 const sectionLanguage: Record<SectionId, string | null> = { ide: null, java: 'Java', go: 'Go' };
