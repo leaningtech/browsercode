@@ -25,8 +25,9 @@ export function goProject(): TemplateProject {
 		workdir: GO_WORKDIR,
 		userImage: GO_IMAGE,
 		// NOTE: GOTOOLCHAIN=local, since no release runs on linux/wasm32: a go.mod asking for a newer
-		// Go would otherwise have `go` download one that can't.
-		env: [`PATH=${GOROOT}/bin:/bin:/usr/bin`, 'GOTOOLCHAIN=local'],
+		// Go would otherwise have `go` download one that can't. -p=2 since a build that compiles
+		// packages from scratch at -p=4 or more, as after `go get`, hangs the whole pod.
+		env: [`PATH=${GOROOT}/bin:/bin:/usr/bin`, 'GOTOOLCHAIN=local', 'GOFLAGS=-p=2'],
 		/**
 		 * NOTE: Downloads the modules `go.mod` requires. Working out whether the packages are stale
 		 * also reads what the first build would, which the image fetches as it is read: the `go`,
