@@ -117,7 +117,9 @@ Cross-Origin-Embedder-Policy: require-corp`;
 {#snippet codeBlock(text: string, what: string)}
 	<div class="relative">
 		<pre
-			class="overflow-x-auto rounded-lg border border-bc-border bg-bc-terminal py-2.5 pr-9 pl-3 font-mono text-[11px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-bc-mist">{text}</pre>
+			class="overflow-x-auto rounded-lg border border-bc-border bg-bc-terminal py-2.5 pr-9 pl-3 font-mono text-[11px] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-bc-mist"><code
+				>{text}</code
+			></pre>
 		<button
 			type="button"
 			onclick={() => copy(what, text)}
@@ -137,7 +139,9 @@ Cross-Origin-Embedder-Policy: require-corp`;
 {#snippet stepCode(code: string, id: string)}
 	<div class="relative my-2.5">
 		<pre
-			class="overflow-x-auto rounded-md border border-bc-border bg-bc-terminal py-2 pr-9 pl-2.5 font-mono text-[11px] leading-relaxed text-bc-mist">{code}</pre>
+			class="overflow-x-auto rounded-md border border-bc-border bg-bc-terminal py-2 pr-9 pl-2.5 font-mono text-[11px] leading-relaxed text-bc-mist"><code
+				>{code}</code
+			></pre>
 		<button
 			type="button"
 			onclick={() => copy(id, code)}
