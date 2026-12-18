@@ -28,10 +28,12 @@ export default defineConfig({
 	plugins: [templateOverrides(), tailwindcss(), sveltekit()],
 	server: {
 		port: Number(process.env.PORT) || 5173,
+		// NOTE: static/_headers, less the frame-ancestors it gives /agents* alone: these apply to
+		// every route, and /embed must stay frameable.
 		headers: {
 			'Cross-Origin-Embedder-Policy': 'require-corp',
 			'Cross-Origin-Opener-Policy': 'same-origin',
-			'Content-Security-Policy': "frame-ancestors 'self' https://browserpod.io"
+			'Cross-Origin-Resource-Policy': 'cross-origin'
 		}
 	}
 });
