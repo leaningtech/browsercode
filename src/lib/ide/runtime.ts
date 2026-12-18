@@ -59,6 +59,11 @@ export interface IdeRuntime {
 	/** True where the project runs but nothing can be previewed, as on a pod without an API key. */
 	readonly previewUnavailable?: boolean;
 	/**
+	 * True when a project `run` builds has nothing running: its build failed or its program exited.
+	 * Absent where a dev server runs.
+	 */
+	readonly stopped?: boolean;
+	/**
 	 * What to tell the user once another tab or embed turns out to hold this runtime; `boot` then
 	 * waits until `takeOver` wins it back. Absent where tabs never conflict.
 	 */

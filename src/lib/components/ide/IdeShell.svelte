@@ -9,6 +9,7 @@
 	import TerminalTabs from '$lib/components/ide/TerminalTabs.svelte';
 	import { LOADING_SCENES } from '$lib/components/ide/loading-scenes';
 	import KeylessPreview from '$lib/components/ide/KeylessPreview.svelte';
+	import StoppedPreview from '$lib/components/ide/StoppedPreview.svelte';
 	import { STARTING } from '$lib/ide/runtime';
 	import IdeHeader from '$lib/components/ide/IdeHeader.svelte';
 	import IdeRail from '$lib/components/ide/IdeRail.svelte';
@@ -132,6 +133,10 @@
 			keylessStarted = true;
 	});
 
+	// A built program that exited, or a failed build, leaves no page to wait for. BrowserPod keeps
+	// listing a port after its server dies, so a frame still up shows a page nothing serves.
+	let programStopped = $derived(!!session.runtime.stopped && session.phase === 'ready');
+
 	// Live once the framed document loaded, so the loader covers the server's start and first paint.
 	// A display has no document to wait for, only the first run.
 	let previewLive = $derived(
@@ -139,7 +144,7 @@
 			? keylessStarted
 			: session.runtime.mountDisplay
 				? session.phase === 'ready' || session.phase === 'building'
-				: portal.frameStatus === 'ready'
+				: portal.frameStatus === 'ready' || programStopped
 	);
 	let loaderVisible = $state(true);
 	$effect(() => {
@@ -513,6 +518,8 @@
 							<DisplayPane
 								mount={(el, onWindows) => session.runtime.mountDisplay!(el, onWindows)}
 							/>
+						{:else if programStopped}
+							<StoppedPreview />
 						{:else if portal.portals.length > 0}
 							<Portal
 								{portal}

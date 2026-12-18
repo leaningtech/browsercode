@@ -45,6 +45,8 @@ export class PodRuntime implements IdeRuntime {
 	private readonly buildDecoder = new TextDecoder();
 	/** The program a build last started, until it exits. */
 	private program: Promise<void> | null = null;
+	/** Counts one that ignored Ctrl+C too, which `program` no longer tracks once the next starts. */
+	private runningPrograms = $state(0);
 
 	constructor(
 		private readonly source: ProjectSource,
@@ -67,6 +69,10 @@ export class PodRuntime implements IdeRuntime {
 
 	get previewUnavailable(): boolean {
 		return !this.apiKey;
+	}
+
+	get stopped(): boolean | undefined {
+		return this.source.build ? this.runningPrograms === 0 : undefined;
 	}
 
 	blocker(): PodBlocker | null {
@@ -193,9 +199,11 @@ export class PodRuntime implements IdeRuntime {
 				() => undefined
 			)
 			.finally(() => {
+				this.runningPrograms--;
 				if (this.program === program) this.program = null;
 			});
 		this.program = program;
+		this.runningPrograms++;
 	}
 
 	/**
