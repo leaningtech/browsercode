@@ -86,7 +86,7 @@ https://browsercode.io/github/leaningtech/browsercode/tree/main/static</code
 <h2>Adding a badge to a README</h2>
 
 <p>
-	The badge is an image that links to your repo on BrowserCode. To get one with your repo filled in,
+	The badge is an image that links to your repo on BrowserCode. To generate one for your repo,
 	paste its URL on the <a href={resolve('/github')}>Clone &amp; Run page</a> and select
 	<strong>Copy badge</strong>. The same button is in the top bar when you open a repo in the IDE.
 </p>
