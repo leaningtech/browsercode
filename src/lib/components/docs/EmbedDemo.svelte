@@ -6,7 +6,8 @@
 		description,
 		query,
 		height = 420,
-		note
+		note,
+		showQuery = true
 	}: {
 		title: string;
 		description: string;
@@ -15,6 +16,8 @@
 		height?: number;
 		/** A caveat shown before the embed is started, where it can still change someone's mind. */
 		note?: string;
+		/** Off where the reader came to run code, not to learn the embed's options. */
+		showQuery?: boolean;
 	} = $props();
 
 	// Nothing boots until asked. Each live embed is a real pod, and a page of them starting at once
@@ -32,7 +35,9 @@
 			<div class="text-[13.5px] font-medium text-bc-text">{title}</div>
 			<div class="mt-0.5 text-[12.5px] text-bc-text-muted">{description}</div>
 		</div>
-		<code class="shrink-0 text-[11.5px] text-bc-mist">?{query}</code>
+		{#if showQuery}
+			<code class="shrink-0 text-[11.5px] text-bc-mist">?{query}</code>
+		{/if}
 		{#if running}
 			<button
 				type="button"
