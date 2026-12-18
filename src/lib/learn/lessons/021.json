@@ -1,0 +1,58 @@
+{
+	"id": "021",
+	"series": "bug-hunt",
+	"title": "Java says a + b = 195",
+	"topic": "char arithmetic vs string concatenation",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"script": [
+		{
+			"say": "a + b = ab, right? Java says… 🔤",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["ab", "195", "a+b", "Error"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "195"
+			}
+		},
+		{
+			"say": "chars are numbers: 'a' is 97, 'b' is 98.",
+			"highlight": [2, 2]
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "('a' + 'b')",
+				"replace": "(\"\" + 'a' + 'b')"
+			}
+		},
+		{
+			"run": {
+				"expect": "ab"
+			}
+		},
+		{
+			"say": "Start with a String, and + joins ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  System.out.println('a' + 'b');\n}\n"
+		}
+	]
+}

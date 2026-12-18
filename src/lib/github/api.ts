@@ -10,12 +10,8 @@
 
 const API_ROOT = 'https://api.github.com';
 
-// Bounds for the truncated-tree fallback walk (only reached for huge repo roots).
-const MAX_TREE_REQUESTS = 200;
-const MAX_FILES = 20_000;
-
 type GitTreeEntry = { path: string; type: 'blob' | 'tree' | 'commit'; sha: string };
-type GitTreeResponse = { sha: string; tree: GitTreeEntry[]; truncated: boolean };
+type GitTreeResponse = { sha: string; tree: GitTreeEntry[] };
 
 function enc(segment: string): string {
 	return encodeURIComponent(segment);
@@ -69,30 +65,6 @@ async function resolveSubtreeSha(
 	return sha;
 }
 
-/** Capped breadth-first walk used when the recursive tree comes back truncated. */
-async function walkTree(owner: string, repo: string, rootSha: string): Promise<string[]> {
-	const files: string[] = [];
-	const queue: Array<{ sha: string; prefix: string }> = [{ sha: rootSha, prefix: '' }];
-	let requests = 0;
-
-	while (queue.length > 0) {
-		if (requests >= MAX_TREE_REQUESTS || files.length >= MAX_FILES) break;
-		const { sha, prefix } = queue.shift()!;
-		requests++;
-		const tree = (await githubFetch(
-			`/repos/${enc(owner)}/${enc(repo)}/git/trees/${enc(sha)}`
-		)) as GitTreeResponse;
-		for (const entry of tree.tree) {
-			const path = prefix ? `${prefix}/${entry.path}` : entry.path;
-			if (entry.type === 'blob') files.push(path);
-			else if (entry.type === 'tree') queue.push({ sha: entry.sha, prefix: path });
-		}
-	}
-
-	files.sort();
-	return files;
-}
-
 /** Returns the repo's blob paths relative to `dir` (repo root when `dir` is empty), sorted. */
 export async function fetchRepoTree(
 	owner: string,
@@ -110,11 +82,10 @@ export async function fetchRepoTree(
 		`/repos/${enc(owner)}/${enc(repo)}/git/trees/${enc(startSha)}?recursive=1`
 	)) as GitTreeResponse;
 
-	if (!recursive.truncated)
-		return recursive.tree
-			.filter((entry) => entry.type === 'blob')
-			.map((entry) => entry.path)
-			.sort();
-
-	return walkTree(owner, repo, startSha);
+	// A truncated tree is still a fair preview, and walking the rest would spend more requests
+	// than the 60/hr budget holds; the clone's own listing replaces it either way.
+	return recursive.tree
+		.filter((entry) => entry.type === 'blob')
+		.map((entry) => entry.path)
+		.sort();
 }

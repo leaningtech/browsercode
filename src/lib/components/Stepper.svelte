@@ -8,6 +8,7 @@
 	import { toolItems } from '$lib/config/tools';
 	import { frameworkRailItems, javaRailItems, qualifiedLabel } from '$lib/config/frameworks';
 	import { navigateWithLeaveGuard } from '$lib/stores/leaveWarning.svelte';
+	import { opensProject } from '$lib/ide/route-project';
 
 	const totalSteps = 7;
 
@@ -119,14 +120,17 @@
 		}
 	}
 
-	// Already viewing an active agent session? Leaving it from here should ask first, same as
-	// the sidebar does.
+	// Leaving a running agent or project from here should ask first, same as the sidebar does.
+	function inSession(): boolean {
+		return $page.route.id === '/agents/[tool]' || opensProject($page.route.id, $page.url);
+	}
+
 	function goAgents() {
-		navigateWithLeaveGuard('/agents', $page.route.id === '/agents/[tool]');
+		navigateWithLeaveGuard('/agents', inSession());
 	}
 
 	function goIde() {
-		navigateWithLeaveGuard('/ide', $page.route.id === '/agents/[tool]');
+		navigateWithLeaveGuard('/ide', inSession());
 	}
 </script>
 

@@ -133,6 +133,18 @@ a plain `github.com/...` URL, the `owner/repo#<number>` shorthand for a pull req
 URLs the repo's Code button offers: `https://github.com/owner/repo.git`,
 `git@github.com:owner/repo.git` and the `ssh://` and `git://` spellings.
 
+### "Open in BrowserCode" badge
+
+For a README, wrap the official badge image in any `/github/…` link:
+
+```
+[![Open in BrowserCode](https://browsercode.io/badge.svg)](https://browsercode.io/github/<owner>/<repo>?utm_source=badge)
+```
+
+In a monorepo, link to the folder that runs: `/github/<owner>/<repo>/tree/<ref>/<dir>`. Keep
+`?utm_source=badge` at the end of the link: it only counts visits from badges, and the link works
+without it.
+
 ### Agent ids for `/agents/<tool>`
 
 `claude` (Claude Code), `codex` (Codex CLI), `pi` (Pi). Antigravity and OpenCode are listed in the
@@ -223,14 +235,17 @@ cannot set headers or accept that, only a Java embed will work on their page.
 | `runtime`   | `cheerpj`, for Java. `framework` then names a Java example: `helloworld` (the default), `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection`, or its id, such as `java` or `java-swing` |
 | `view`      | Comma-separated: `files`, `search`, `editor`, `terminal`, `preview`                                                                                                                                                                                        |
 | `apiKey`    | Empty (`apiKey=`) for keyless mode; see below                                                                                                                                                                                                              |
+| `theme`     | `dark`, `light`, or `auto` to follow the viewer's system setting                                                                                                                                                                                           |
 
 Pass one of `agent`, `runtime`, `repo` or `framework`. With none, a default template boots.
 A shared project link's hash can stand in for `framework`: `/embed?runtime=cheerpj#<project>`.
 A template or repo project shared with Share embeds as `/embed#<project>`, with its hash in place
 of `framework` or `repo`.
-`view` defaults to every pane, and names it does not know are ignored. Any other value that
-cannot be resolved is reported as an error rather than silently replaced. Agents are
-terminal-first, so for them `view` only decides whether the preview comes along.
+`view` defaults to every pane, and names it does not know are ignored. An unknown `theme` is
+ignored too: without a valid one, an embed on another site is dark, and on browsercode.io it
+follows the viewer's site theme. Any other value that cannot be resolved, such as an unknown
+`framework`, is reported as an error rather than silently replaced. Agents are terminal-first, so
+for them `view` only decides whether the preview comes along.
 Below 768px wide, which a blog column often is, the panes become tabs, opening on the preview
 when `view` includes it (a Java embed opens on Output instead).
 
@@ -246,6 +261,7 @@ in the URL. Java embeds (`runtime=cheerpj`) ignore `apiKey`.
 
 ```
 /embed?framework=vite&view=preview
+/embed?framework=vite&view=preview&theme=light
 /embed?framework=vite&view=terminal&apiKey=
 /embed?framework=nextjs&view=files,editor,terminal
 /embed?repo=https://github.com/user/repo/tree/main/examples/demo
@@ -262,19 +278,23 @@ in the URL. Java embeds (`runtime=cheerpj`) ignore `apiKey`.
   Firefox 153+ or Safari 27+. It also needs `Atomics.waitAsync`, and the page must be cross-origin
   isolated. Nothing runs on iOS or iPadOS yet, in any browser. Recommend a desktop browser.
   Java projects are the one exception: they run on CheerpJ and need none of this.
-- **No native binaries.** Any npm package shipping prebuilt binaries for a CPU architecture
-  (x64, arm64, darwin, linux-gnu) will not run. Common fixes are overrides: `esbuild` →
-  `npm:esbuild-wasm@*`, `rollup` → `npm:@rollup/wasm-node@*`, `@parcel/watcher` →
-  `npm:@parcel/watcher-wasm@*`. Where they go depends on the package manager: `overrides` in
-  `package.json` for npm, `overrides` in `pnpm-workspace.yaml` for pnpm, which ignores the
-  `package.json` field. Vite 8.2+ and Nuxt 4+ bundle with Rolldown, which needs
+- **No native binaries.** Any npm package shipping prebuilt binaries for a CPU architecture (x64,
+  arm64, darwin, linux-gnu) will not run. Common fixes are overrides: `esbuild` →
+  `npm:esbuild-wasm@*`, `rollup` → `npm:@rollup/wasm-node@*`, `lightningcss` →
+  `npm:lightningcss-wasm@*`, `@parcel/watcher` → `npm:@parcel/watcher-wasm@*`. Where they go
+  depends on the package manager: `overrides` in `package.json` for npm (the workspace root's, in
+  an npm workspace), `overrides` in `pnpm-workspace.yaml` for pnpm, which ignores the
+  `package.json` field. npm installs what `package-lock.json` pins over `overrides`, so remove an
+  overridden package's entries from the lockfile (in an npm workspace, delete the lockfile
+  instead). Vite 8.2+ and Nuxt 4+ bundle with Rolldown, which needs
   `@rolldown/binding-wasm32-wasi` added as a dependency (`devDependencies` for Vite,
   `dependencies` for Nuxt) rather than an override. Next.js needs `@next/swc-wasm-nodejs` pinned
-  to the `next` version, and must not use Turbopack, which is native-only.
-  BrowserCode's own templates ship with the overrides they need. A cloned repo is patched
-  automatically before install: the `esbuild` and `rollup` overrides, the Rolldown binding for
-  Vite 8.2+ and Nuxt 4+, `--turbo`/`--turbopack` dropped from a Next.js dev script (with
-  `--webpack` added on Next 16+) and `--legacy-peer-deps` for Nuxt 4+ on npm. It does not add
+  to the `next` version, and must not use Turbopack, which is native-only. BrowserCode's own
+  templates ship with the overrides they need. A cloned repo is patched automatically before
+  install: the `esbuild`, `rollup` and `lightningcss` overrides with their `package-lock.json`
+  entries removed (in an npm workspace, the whole lockfile), the Rolldown binding for Vite 8.2+
+  and Nuxt 4+, `--turbo`/`--turbopack` dropped from a Next.js dev script (with `--webpack` added
+  on Next 16+) and `--legacy-peer-deps` for Nuxt 4+ on npm. It does not add
   `@next/swc-wasm-nodejs` — add that yourself for a cloned Next.js repo; the agents' instruction
   files tell them to do this. Check what is already in place before adding more.
 - **Outbound network reaches allowlisted hosts only**: the npm registry, Yarn 2+, GitHub

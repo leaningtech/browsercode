@@ -84,7 +84,7 @@ export class PodFs implements WorkspaceFs {
 	}
 }
 
-/** Single-quotes a path for `bash -c`. */
-function shQuote(value: string): string {
+/** Single-quotes a value for `bash -c`. */
+export function shQuote(value: string): string {
 	return `'${value.replace(/'/g, `'\\''`)}'`;
 }

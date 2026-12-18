@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/stores';
-	import LessonPlayer from '$lib/learn/LessonPlayer.svelte';
+	import LessonView from '$lib/learn/LessonView.svelte';
 
 	let { data } = $props();
 
@@ -9,5 +9,5 @@
 </script>
 
 {#key data.lesson.id}
-	<LessonPlayer lesson={data.lesson} {mode} />
+	<LessonView lesson={data.lesson} {mode} />
 {/key}

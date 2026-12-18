@@ -12,6 +12,7 @@
 	import { taglineFor } from '$lib/content/frameworks/tagline';
 	import { ORIGIN, playgroundHeading } from '$lib/config/seo';
 	import { browser } from '$app/environment';
+	import { themeState, type Theme } from '$lib/stores/theme.svelte';
 
 	let { data } = $props();
 
@@ -23,6 +24,16 @@
 	 * a click rather than starting for every visitor, crawler and background tab.
 	 */
 	let started = $state(false);
+	/**
+	 * The site's theme when the embed was started. Read once, so switching the site's theme later
+	 * doesn't change the embed's URL and reload it, losing its edits.
+	 */
+	let embedTheme = $state<Theme>('dark');
+
+	function start(): void {
+		embedTheme = themeState.current;
+		started = true;
+	}
 
 	/**
 	 * Opens the embed's project in the IDE, edits included, by asking the embed for its Share link.
@@ -63,13 +74,17 @@
 
 	const config = $derived(frameworkConfigs[data.id]);
 	const target: EmbedTarget = $derived({ kind: 'framework', id: data.id });
-	const src = $derived(embedUrl(target, VIEWS, false));
+	const src = $derived(embedUrl(target, VIEWS, false, embedTheme));
 	const stack = $derived(stackFor(data.id));
 	const tagline = $derived(taglineFor(data.id));
 	const others = $derived(frameworkRailItems.filter((item) => item.id !== data.id));
 	// Prerendering has no real origin, so the built page shows the production one until it hydrates.
 	const snippet = $derived(
-		embedSnippet(`${browser ? page.url.origin : ORIGIN}${src}`, target, 600)
+		embedSnippet(
+			`${browser ? page.url.origin : ORIGIN}${embedUrl(target, VIEWS, false, 'dark')}`,
+			target,
+			600
+		)
 	);
 	const EMBED_HEADERS = `Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp`;
@@ -214,7 +229,7 @@ Cross-Origin-Embedder-Policy: require-corp`;
 				<!-- Same box as the embed, so nothing moves when it starts. -->
 				<button
 					type="button"
-					onclick={() => (started = true)}
+					onclick={start}
 					class="group flex h-150 w-full min-w-0 flex-col items-center justify-center gap-4 rounded-xl border border-bc-border bg-bc-abyss text-bc-mist transition hover:border-bc-tint/30 lg:w-240"
 				>
 					<Icon icon={config.icon} width="44" height="44" class="text-bc-text" />
