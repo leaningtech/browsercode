@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icon from '@iconify/svelte';
+	import CopyBadgeButton from '$lib/components/CopyBadgeButton.svelte';
 	import heroDust from '$lib/assets/hero-dust.webp';
 	import ChristmasLights from '$lib/components/ChristmasLights.svelte';
 	import { idePath, parseGitHubUrl, specPath, type RepoSpec } from '$lib/github/parse';
@@ -249,6 +250,7 @@
 								<span class="text-bc-text-muted">{what.label}</span>
 								<span class="truncate font-mono text-[11.5px]">{what.detail}</span>
 							</span>
+							<CopyBadgeButton spec={target} from="clone-page" />
 						</div>
 					{:else}
 						<p class="text-[12px] text-bc-icon">

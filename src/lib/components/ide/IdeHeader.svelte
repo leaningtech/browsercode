@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CopyBadgeButton from '$lib/components/CopyBadgeButton.svelte';
 	import EmbedBadge from '$lib/components/EmbedBadge.svelte';
 	import EmbedButton from '$lib/components/ide/EmbedButton.svelte';
 	import ShareButton from '$lib/components/ide/ShareButton.svelte';
@@ -58,6 +59,14 @@
 				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				<span class="mr-1 h-3.5 w-px shrink-0 bg-bc-border"></span>
+				{#if session.source.repoSpec}
+					<!-- Off a phone's bar, which has no room for it. -->
+					<CopyBadgeButton
+						spec={session.source.repoSpec}
+						from="ide"
+						class="text-[11px] max-sm:hidden"
+					/>
+				{/if}
 				<EmbedButton {session} />
 			{/if}
 			<ShareButton {session} />
