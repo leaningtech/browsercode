@@ -10,6 +10,7 @@ import { VIEWS, type View } from './options';
 export type EmbedTarget =
 	| { kind: 'framework'; id: FrameworkId }
 	| { kind: 'java'; example: string }
+	| { kind: 'go'; example: string }
 	| { kind: 'repo'; repo: RepoSpec }
 	| { kind: 'agent'; id: ToolId }
 	/** A Share link's hash; `java` when it came from `/java`. */
@@ -61,6 +62,7 @@ export function embedSnippet(src: string, target: EmbedTarget, height: number): 
 export function projectUrl(target: EmbedTarget): string | null {
 	if (target.kind === 'framework') return `/ide?framework=${target.id}`;
 	if (target.kind === 'java') return `/java?example=${target.example}`;
+	if (target.kind === 'go') return `/go?example=${target.example}`;
 	return null;
 }
 
@@ -79,6 +81,7 @@ export function embedUrl(
 	const params: string[] = [];
 	if (target.kind === 'framework') params.push(`framework=${target.id}`);
 	if (target.kind === 'java') params.push('runtime=cheerpj', `framework=${target.example}`);
+	if (target.kind === 'go') params.push('language=go', `framework=${target.example}`);
 	if (target.kind === 'repo') params.push(`repo=${specPath(target.repo)}`);
 	if (target.kind === 'agent') params.push(`agent=${target.id}`);
 	if (target.kind === 'link' && target.java) params.push('runtime=cheerpj');

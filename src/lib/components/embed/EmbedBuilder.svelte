@@ -3,6 +3,7 @@
 	import ToolIcon from '$lib/components/ToolIcon.svelte';
 	import {
 		frameworkRailItems,
+		goRailItems,
 		javaRailItems,
 		qualifiedLabel,
 		type FrameworkId
@@ -37,6 +38,7 @@
 	const TABS: { id: Tab; label: string }[] = [
 		{ id: 'framework', label: 'JavaScript' },
 		{ id: 'java', label: 'Java' },
+		{ id: 'go', label: 'Go' },
 		{ id: 'repo', label: 'GitHub repo' },
 		{ id: 'agent', label: 'Agent' },
 		{ id: 'link', label: 'Shared link' }
@@ -61,6 +63,7 @@ Cross-Origin-Embedder-Policy: require-corp`;
 	let tab = $state<Tab>('framework');
 	let framework = $state<FrameworkId>(frameworkRailItems[0].id);
 	let javaExample = $state(javaRailItems[0].example);
+	let goExample = $state(goRailItems[0].example);
 	let repoInput = $state('');
 	let agent = $state<ToolId>(defaultToolId);
 	let linkInput = $state('');
@@ -81,6 +84,7 @@ Cross-Origin-Embedder-Policy: require-corp`;
 		if (fixed) return fixed;
 		if (tab === 'framework') return { kind: 'framework', id: framework };
 		if (tab === 'java') return { kind: 'java', example: javaExample };
+		if (tab === 'go') return { kind: 'go', example: goExample };
 		if (tab === 'agent') return { kind: 'agent', id: agent };
 		if (tab === 'repo') {
 			const repo = parseGitHubUrl(repoInput);
@@ -95,7 +99,9 @@ Cross-Origin-Embedder-Policy: require-corp`;
 	);
 	// Only a template boots without a key; a repo clones and an agent calls its API.
 	let canKeyless = $derived(
-		target?.kind === 'framework' || (target?.kind === 'link' && !target.java)
+		target?.kind === 'framework' ||
+			target?.kind === 'go' ||
+			(target?.kind === 'link' && !target.java)
 	);
 	let url = $derived(target && embedUrl(target, shownViews, canKeyless && keyless, theme));
 	let absoluteUrl = $derived(url && `${location.origin}${url}`);
@@ -120,6 +126,10 @@ Cross-Origin-Embedder-Policy: require-corp`;
 			return frameworkRailItems.find((item) => item.id === chosen.id)?.label ?? chosen.id;
 		if (chosen.kind === 'java') {
 			const item = javaRailItems.find((entry) => entry.example === chosen.example);
+			return item ? qualifiedLabel(item.id) : chosen.example;
+		}
+		if (chosen.kind === 'go') {
+			const item = goRailItems.find((entry) => entry.example === chosen.example);
 			return item ? qualifiedLabel(item.id) : chosen.example;
 		}
 		if (chosen.kind === 'agent')
@@ -388,6 +398,17 @@ Cross-Origin-Embedder-Policy: require-corp`;
 							{@render choice(
 								javaExample === item.example,
 								() => (javaExample = item.example),
+								item.label,
+								item.icon
+							)}
+						{/each}
+					</div>
+				{:else if tab === 'go'}
+					<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+						{#each goRailItems as item (item.id)}
+							{@render choice(
+								goExample === item.example,
+								() => (goExample = item.example),
 								item.label,
 								item.icon
 							)}

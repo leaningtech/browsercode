@@ -486,7 +486,7 @@ export const goRailItems = railItems('go');
 
 /** A language the IDE offers, as its own page. Not `SectionId`: that names where a template is
  *  listed, this names the thing a person picks. They happen to line up today. */
-export type LanguageId = 'js' | 'java';
+export type LanguageId = 'js' | 'java' | 'go';
 
 export type Language = {
 	id: LanguageId;
@@ -494,7 +494,7 @@ export type Language = {
 	/** What this language calls its templates, for menu footers and accessible names. */
 	noun: string;
 	icon: string;
-	path: '/ide' | '/java';
+	path: '/ide' | '/java' | '/go';
 };
 
 /**
@@ -513,7 +513,8 @@ export const languages: Language[] = [
 		icon: 'simple-icons:nodedotjs',
 		path: '/ide'
 	},
-	{ id: 'java', label: 'Java', noun: 'examples', icon: 'simple-icons:openjdk', path: '/java' }
+	{ id: 'java', label: 'Java', noun: 'examples', icon: 'simple-icons:openjdk', path: '/java' },
+	{ id: 'go', label: 'Go', noun: 'examples', icon: 'simple-icons:go', path: '/go' }
 ];
 
 export const languageById = Object.fromEntries(languages.map((l) => [l.id, l])) as Record<

@@ -25,6 +25,9 @@
 		A Java example: <a href="{resolve('/java')}?example=swing">browsercode.io/java?example=swing</a>
 	</li>
 	<li>
+		A Go example: <a href="{resolve('/go')}?example=todo">browsercode.io/go?example=todo</a>
+	</li>
+	<li>
 		A coding agent: <a href={resolve('/agents/claude')}>browsercode.io/agents/claude</a>. The person
 		who opens the link has to sign in before using the agent.
 	</li>
@@ -63,8 +66,8 @@ https://browsercode.io/github/leaningtech/browsercode/tree/main/static</code
 <ul>
 	<li>These URL formats are stable.</li>
 	<li>
-		An unknown template or Java example name opens the picker with a message that names the rejected
-		value. A malformed repo link shows an error. An unknown agent id opens Claude Code.
+		An unknown template, Java or Go example name opens the picker with a message that names the
+		rejected value. A malformed repo link shows an error. An unknown agent id opens Claude Code.
 	</li>
 	<li>To make sure readers see the same code you did, link to a tag instead of a branch.</li>
 	<li>

@@ -19,6 +19,10 @@ export function opensProject(routeId: string | null | undefined, url: URL): bool
 		if (hash) return decodeProjectLink(hash) !== null;
 		return resolveFrameworkId(url.searchParams.get('framework')) !== undefined;
 	}
+	if (routeId === '/go') {
+		const example = url.searchParams.get('example');
+		return example !== null && resolveExample('go', example) !== undefined;
+	}
 	if (routeId !== '/java') return false;
 	// As on the route: a shared link's hash stands in for `?example=` and wins over it, so a hash
 	// we can't decode opens nothing even when an example is named alongside it.

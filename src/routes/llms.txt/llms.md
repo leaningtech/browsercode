@@ -47,6 +47,8 @@ Build these directly; they are stable.
 | `https://browsercode.io/java`                                    | Java Playground: picker for the Java examples                                                                                                                           |
 | `https://browsercode.io/java?example=<name>`                     | Boots a Java example, on Java 25: `helloworld`, `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection` |
 | `https://browsercode.io/java#<project>`                          | Opens a Java project shared with the Share button; the hash carries its files and Java version (8 when it names none)                                                   |
+| `https://browsercode.io/go`                                      | Go Playground: picker for the Go examples                                                                                                                               |
+| `https://browsercode.io/go?example=<name>`                       | Boots a Go example: `todo`                                                                                                                                              |
 | `https://browsercode.io/github/<owner>/<repo>`                   | Clones a repo at its default branch and boots it                                                                                                                        |
 | `https://browsercode.io/github/<owner>/<repo>/tree/<ref>/`       | As above, at a branch or tag                                                                                                                                            |
 | `https://browsercode.io/github/<owner>/<repo>/tree/<ref>/<dir>`  | As above, scoped to a subdirectory                                                                                                                                      |
@@ -76,6 +78,10 @@ project's main class: the one the example or shared link names, or else the only
 `main` method. When several have one, a picker beside Run chooses, and Share keeps the choice. The
 Output tab is the program's console (typing feeds `System.in`, Ctrl+D ends it), and AWT and Swing
 windows draw in a Display that takes the preview pane's place. There is no shell for Java projects.
+
+Go is not a `framework=` id either: it has its own section at `/go`, built and run on BrowserPod.
+Run stops the program, builds it with `go build`, whose errors mark the editor at their line and
+column, and starts what it built; the terminal has `go`. Go projects have no Share links yet.
 
 `svelte`, `react` and `vue` are Vite starters for those libraries. They are **not** SvelteKit,
 Create React App or Nuxt. For SvelteKit or any other framework without a template, clone a
@@ -174,10 +180,10 @@ Each agent starts with an instructions file describing the sandbox (`CLAUDE.md` 
 Whether the host page needs special headers depends on the runtime the embed runs on. Check
 which one applies before telling the user to change their server.
 
-| Embed                           | Runs on    | Host page headers    | iframe `allow` attribute |
-| ------------------------------- | ---------- | -------------------- | ------------------------ |
-| `runtime=cheerpj` (Java)        | CheerpJ    | none                 | none                     |
-| `framework=`, `repo=`, `agent=` | BrowserPod | COOP and COEP, below | `cross-origin-isolated`  |
+| Embed                                          | Runs on    | Host page headers    | iframe `allow` attribute |
+| ---------------------------------------------- | ---------- | -------------------- | ------------------------ |
+| `runtime=cheerpj` (Java)                       | CheerpJ    | none                 | none                     |
+| `framework=`, `repo=`, `agent=`, `language=go` | BrowserPod | COOP and COEP, below | `cross-origin-isolated`  |
 
 ### Java embeds: any page, no headers
 
@@ -232,12 +238,13 @@ cannot set headers or accept that, only a Java embed will work on their page.
 | `framework` | A template id from the list above                                                                                                                                                                                                                          |
 | `repo`      | A GitHub URL, a clone URL or `owner/repo`, optionally `…/tree/<ref>/<dir>`, `…/blob/<ref>/<file>`, `…/commit/<sha>` or `…/pull/<number>`. With none of those, the repo's default branch is cloned                                                          |
 | `agent`     | `claude`, `codex` or `pi`                                                                                                                                                                                                                                  |
+| `language`  | `go`, for Go. `framework` then names a Go example: `todo` (the default), or its id, `go-todo`                                                                                                                                                              |
 | `runtime`   | `cheerpj`, for Java. `framework` then names a Java example: `helloworld` (the default), `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection`, or its id, such as `java` or `java-swing` |
 | `view`      | Comma-separated: `files`, `search`, `editor`, `terminal`, `preview`                                                                                                                                                                                        |
 | `apiKey`    | Empty (`apiKey=`) for keyless mode; see below                                                                                                                                                                                                              |
 | `theme`     | `dark`, `light`, or `auto` to follow the viewer's system setting                                                                                                                                                                                           |
 
-Pass one of `agent`, `runtime`, `repo` or `framework`. With none, a default template boots.
+Pass one of `agent`, `language`, `runtime`, `repo` or `framework`. With none, a default template boots.
 A shared project link's hash can stand in for `framework`: `/embed?runtime=cheerpj#<project>`.
 A template or repo project shared with Share embeds as `/embed#<project>`, with its hash in place
 of `framework` or `repo`.

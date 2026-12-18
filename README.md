@@ -42,6 +42,7 @@ BrowserCode is a browser-based coding sandbox. It's a working example of Browser
 - Instant previews over URL via BrowserPod's portal function
 - Support for Vite, Express.js, Hono, Svelte, Next, Nuxt, React, Vue, Solid, Lit and TanStack Router (with Wasm overrides)
 - Java projects compiled and run in the browser by [CheerpJ](https://cheerpj.com/), in their own Java playground and through embeds
+- Go projects built and run in the browser by the Go toolchain on BrowserPod, in their own Go playground and through embeds
 
 BrowserCode started out as a way to run AI coding CLIs entirely client-side. It's since grown into a full IDE: alongside the CLIs, it can boot and preview web frameworks directly in the browser, so you can prototype an agent's output without ever leaving the tab.
 
@@ -121,7 +122,7 @@ Parameters, panes and further detail are in [`docs/embedding.md`](docs/embedding
 If you are an assistant helping someone use BrowserCode, read
 [browsercode.io/llms.txt](https://browsercode.io/llms.txt). One page, no crawling. It covers:
 
-- the URL grammar for templates, repo clones, Java and agent sessions
+- the URL grammar for templates, repo clones, Java, Go and agent sessions
 - the embed snippets and which of them need the host page to send isolation headers
 - the sandbox constraints that decide whether BrowserCode suits a given project at all
 
