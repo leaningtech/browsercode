@@ -23,6 +23,8 @@ import type { WorkspaceFs } from './workspace-fs';
 /** Force color: npm/vite print plain text with no TTY in the pod. */
 const COLOR_ENV = ['FORCE_COLOR=3', 'COLORTERM=truecolor'];
 
+const STOP_TIMEOUT_MS = 5_000;
+
 export class PodRuntime implements IdeRuntime {
 	readonly stages: readonly string[];
 	diagnostics = $state.raw<readonly Diagnostic[]>([]);
@@ -196,11 +198,21 @@ export class PodRuntime implements IdeRuntime {
 		this.program = program;
 	}
 
-	/** Interrupts the running program, as Ctrl+C on the Output terminal would, until it exits. */
+	/**
+	 * Interrupts the running program, as Ctrl+C on the Output terminal would, until it exits or
+	 * `STOP_TIMEOUT_MS` passes: a program that ignores Ctrl+C must not keep Run waiting for good.
+	 */
 	private async stopProgram(): Promise<void> {
 		if (!this.program || !this.outputTerminal) return;
 		typeIntoTerminal(this.outputTerminal, '\x03');
-		await this.program;
+		const stopped = await Promise.race([
+			this.program.then(() => true),
+			new Promise<false>((resolve) => setTimeout(() => resolve(false), STOP_TIMEOUT_MS))
+		]);
+		if (!stopped)
+			this.termWrite(
+				`\r\n${ANSI.dim}The program ignored Ctrl+C and is still running.${ANSI.reset}\r\n`
+			);
 	}
 
 	/** Runs a build on its own terminal, which shows its output on the Output terminal too. */
