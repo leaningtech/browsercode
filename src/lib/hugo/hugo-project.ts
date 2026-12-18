@@ -3,9 +3,12 @@ import type { BootContext, TemplateProject } from '$lib/ide/project-source';
 import { downloadProgram } from '$lib/pod/download-program';
 import { POD_HOME } from '$lib/pod/fs';
 
-/** Pinned, with the binary's SHA-512. Bump both together. Built by lt-nix's `crossPkgs.hugo`. */
+/**
+ * Pinned, with the SHA-512 of the decompressed binary. Bump both together. Built by lt-nix's
+ * `crossPkgs.hugo`. The file served is compressed with zopfli (`pigz -11 -n`).
+ */
 const HUGO_VERSION = '0.172.3';
-const HUGO_URL = `https://opt.browserpod.io/bin/hugo/${HUGO_VERSION}/hugo`;
+const HUGO_URL = `https://opt.browserpod.io/bin/hugo/${HUGO_VERSION}/hugo.gz`;
 const HUGO_SHA512 =
 	'75e6c3bcebf6b7b363827bab36f42d87e73f563f3ca4c2601ee1ab49802a33c5c2bde74f1a60f59367488aae48c861baa7454bbfe99f3be9980ac06619e7ed00';
 
@@ -37,7 +40,7 @@ export function hugoProject(): TemplateProject {
 /** A pod's disk starts afresh on every boot, so every boot downloads Hugo. */
 async function installHugo(ctx: BootContext): Promise<void> {
 	ctx.write(`Downloading Hugo ${HUGO_VERSION}...\r\n`);
-	const binary = await downloadProgram(HUGO_URL, HUGO_SHA512, ctx.write);
+	const binary = await downloadProgram(HUGO_URL, HUGO_SHA512, ctx.write, { compression: 'gzip' });
 	if (ctx.cancelled()) return;
 	await ctx.fs.writeBinaryFile(HUGO, binary);
 	// NOTE: The file API has no mode argument, so the binary lands non-executable.
