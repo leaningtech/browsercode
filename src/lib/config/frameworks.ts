@@ -1,3 +1,4 @@
+import { goProject } from '$lib/go/go-project';
 import type { TemplateProject } from '$lib/ide/project-source';
 import { sharedProjectLink } from '$lib/java/shared-project';
 import type { JavaVersion } from '$lib/java/versions';
@@ -25,13 +26,14 @@ export type FrameworkId =
 	| 'java-calculator'
 	| 'java-sorting'
 	| 'java-maze'
-	| 'java-reflection';
+	| 'java-reflection'
+	| 'go-todo';
 
 /** A BrowserPod, or CheerpJ for Java. */
 export type RuntimeId = 'pod' | 'cheerpj';
 
-/** The part of the app a template is offered in: the JavaScript playground, or the Java one. */
-export type SectionId = 'ide' | 'java';
+/** The part of the app a template is offered in: the JavaScript, Java or Go playground. */
+export type SectionId = 'ide' | 'java' | 'go';
 
 /**
  * The heading a template is listed under within its section. Twelve Java examples in one flat
@@ -69,7 +71,7 @@ export type FrameworkConfig = {
 	/** Which heading it is listed under. Only the Java section groups its templates. */
 	group?: GroupId;
 	/**
-	 * The name `/java?example=` and `/embed?runtime=` know it by. The embed's `helloworld`
+	 * The name `/java?example=` and the embed's `framework=` know it by. The embed's `helloworld`
 	 * predates the registry, so the ids alone would break the URL the blog embeds.
 	 */
 	example?: string;
@@ -370,6 +372,17 @@ export const frameworkConfigs: Record<FrameworkId, FrameworkConfig> = {
 		javaVersion: 25,
 		mainClass: 'Main',
 		share: (files, java, main) => sharedProjectLink('', files, java, main)
+	},
+	'go-todo': {
+		id: 'go-todo',
+		label: 'Todo List',
+		sourceRoot: '/templates/go-todo',
+		defaultFile: 'main.go',
+		icon: 'mingcute:check-line',
+		section: 'go',
+		example: 'todo',
+		appPort: 8080,
+		project: goProject
 	}
 };
 
@@ -469,6 +482,7 @@ function railItems(section: SectionId): RailItem[] {
 
 export const frameworkRailItems = railItems('ide');
 export const javaRailItems = railItems('java');
+export const goRailItems = railItems('go');
 
 /** A language the IDE offers, as its own page. Not `SectionId`: that names where a template is
  *  listed, this names the thing a person picks. They happen to line up today. */
@@ -538,12 +552,17 @@ export const javaGroups: RailGroup[] = (() => {
 		.filter((group) => group.items.length > 0);
 })();
 
+/** The language a section's labels leave unsaid; JavaScript templates are named for their framework. */
+const sectionLanguage: Record<SectionId, string | null> = { ide: null, java: 'Java', go: 'Go' };
+
 /**
- * The name to use where a label stands on its own, away from its section's heading. Java labels
- * are short because the menus they live in already say "Java"; the tour's single merged list and
- * the embed builder's summary line don't, so "Mandelbrot" alone would say nothing there.
+ * The name to use where a label stands on its own, away from its section's heading. Java and Go
+ * labels are short because the menus they live in already name the language; the tour's single
+ * merged list and the embed builder's summary line don't, so "Mandelbrot" alone would say nothing
+ * there.
  */
 export function qualifiedLabel(id: FrameworkId): string {
 	const { label, section } = frameworkConfigs[id];
-	return (section ?? 'ide') === 'java' ? `Java ${label}` : label;
+	const language = sectionLanguage[section ?? 'ide'];
+	return language ? `${language} ${label}` : label;
 }
