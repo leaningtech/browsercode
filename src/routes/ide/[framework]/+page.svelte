@@ -17,7 +17,12 @@
 
 	/** The page scrolls in this container, not the window, so SvelteKit's own reset misses it. */
 	let scroller: HTMLDivElement;
-	let embed: HTMLIFrameElement;
+	let embed = $state<HTMLIFrameElement>();
+	/**
+	 * The embed boots a whole pod (megabytes of WebAssembly, then `pnpm install`), so it waits for
+	 * a click rather than starting for every visitor, crawler and background tab.
+	 */
+	let started = $state(false);
 
 	/**
 	 * Opens the embed's project in the IDE, edits included, by asking the embed for its Share link.
@@ -30,6 +35,8 @@
 		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
 			return;
 		}
+		// Not started: there are no edits to carry over, so the plain template link will do.
+		if (!started || !embed) return;
 		event.preventDefault();
 		const fallback = event.currentTarget.href;
 		const link = await requestShareLink(embed);
@@ -46,9 +53,10 @@
 	let step = $state(0);
 
 	// Moving to another template reuses this component, which would keep the old scroll position,
-	// tab and step.
+	// tab and step, and leave the next template's embed running before it's asked for.
 	afterNavigate(() => {
 		scroller?.scrollTo({ top: 0 });
+		started = false;
 		tab = 'stack';
 		step = 0;
 	});
@@ -194,13 +202,33 @@ Cross-Origin-Embedder-Policy: require-corp`;
 		<!-- The embed keeps its own width, with the box beside it on wide screens and below it
 		     otherwise, so the box always comes before the write-up. -->
 		<div class="mb-12 flex flex-col gap-10 lg:flex-row lg:items-start">
-			<iframe
-				bind:this={embed}
-				{src}
-				title="{config.label} in BrowserCode"
-				allow={iframeAllow(target)}
-				class="block h-150 w-full min-w-0 overflow-hidden rounded-xl border border-bc-border bg-bc-abyss lg:w-240"
-			></iframe>
+			{#if started}
+				<iframe
+					bind:this={embed}
+					{src}
+					title="{config.label} in BrowserCode"
+					allow={iframeAllow(target)}
+					class="block h-150 w-full min-w-0 overflow-hidden rounded-xl border border-bc-border bg-bc-abyss lg:w-240"
+				></iframe>
+			{:else}
+				<!-- Same box as the embed, so nothing moves when it starts. -->
+				<button
+					type="button"
+					onclick={() => (started = true)}
+					class="group flex h-150 w-full min-w-0 flex-col items-center justify-center gap-4 rounded-xl border border-bc-border bg-bc-abyss text-bc-mist transition hover:border-bc-tint/30 lg:w-240"
+				>
+					<Icon icon={config.icon} width="44" height="44" class="text-bc-text" />
+					<span
+						class="flex items-center gap-2 rounded-md bg-bc-azure/15 px-4 py-2 text-[14px] font-medium text-bc-azure transition group-hover:bg-bc-azure/25"
+					>
+						<Icon icon="mingcute:play-fill" width="16" height="16" />
+						Run {config.label} in your browser
+					</span>
+					<span class="max-w-sm px-6 text-center text-[12.5px] text-bc-text-muted">
+						Boots Node.js, compiled to WebAssembly, in this tab: editor, terminal and live preview.
+					</span>
+				</button>
+			{/if}
 
 			{#if tabs.length}
 				<!-- One box, showing either half: both panels share a grid cell, so the box keeps the
