@@ -106,7 +106,8 @@
 	/**
 	 * The opening question stays at the top as the reel's title, from the hook to the end. The
 	 * explanations after it show under the tab, in the quiz's place, where the eye already is,
-	 * one word at a time like a voiceover's captions: most people watch with the sound off.
+	 * lit a word at a time like karaoke as their reading time runs: most people watch with the
+	 * sound off, and this paces them while the whole sentence stays readable.
 	 */
 	// svelte-ignore state_referenced_locally
 	const first = lesson.script[0];
@@ -118,28 +119,29 @@
 					part.text
 						.split(/\s+/)
 						.filter(Boolean)
-						.map((text) => ({ text, em: part.em }))
+						.map((text) => ({ text: `${text} `, em: part.em }))
 				)
 	);
-	/** Each word shows for a time that grows with its length, so short ones don't linger. */
-	const word = $derived.by(() => {
+	/**
+	 * The word being read, or words.length once all are. Each word takes a time that grows with
+	 * its length, so short ones don't linger.
+	 */
+	const reading = $derived.by(() => {
 		const weights = words.map((word) => [...word.text].length + 4);
 		let at = player.spoken * weights.reduce((sum, weight) => sum + weight, 0);
 		for (const [i, weight] of weights.entries()) {
-			if (at < weight) return words[i];
+			if (at < weight) return i;
 			at -= weight;
 		}
-		return null;
+		return words.length;
 	});
-	const wordFont = $derived(
-		word ? Math.floor(Math.min(112, 900 / ([...word.text].length * 0.58))) : 0
-	);
+	let karaokeEl = $state<HTMLParagraphElement | null>(null);
 
 	/** Clear of Instagram's top bar (see LessonReel.svelte). */
 	const HEADER_TOP = 264;
 	let headerHeight = $state(200);
 	let quizEl = $state<HTMLDivElement | null>(null);
-	/** Room for the quiz, or for a word if the quiz is shorter, so nothing moves. */
+	/** Room for the quiz or the longest explanation, whichever is taller, so nothing moves. */
 	let slotHeight = $state(300);
 	/** The tab's column fills the frame from under the title to above Instagram's caption. */
 	const COLUMN_BOTTOM = 1500;
@@ -173,7 +175,26 @@
 		if (!columnEl) return;
 		await document.fonts.ready;
 		await tick();
-		slotHeight = Math.max(160, quizEl?.offsetHeight ?? 0);
+		let longest = 0;
+		if (karaokeEl) {
+			const probe = karaokeEl.cloneNode() as HTMLElement;
+			const style = getComputedStyle(karaokeEl);
+			Object.assign(probe.style, {
+				visibility: 'hidden',
+				width: `${karaokeEl.clientWidth}px`,
+				font: style.font,
+				padding: style.padding
+			});
+			// Outside the component's own DOM, which Svelte manages.
+			document.body.append(probe);
+			for (const step of lesson.script) {
+				if (!('say' in step) || step.say === title) continue;
+				probe.textContent = step.say.replace(/\*/g, '');
+				longest = Math.max(longest, probe.offsetHeight);
+			}
+			probe.remove();
+		}
+		slotHeight = Math.max(longest, quizEl?.offsetHeight ?? 0);
 		await tick();
 		while (columnEl.scrollHeight > columnEl.clientHeight) {
 			if (bigOutput && bigOutFont > MIN_BIG_OUT) bigOutFont -= 2;
@@ -272,9 +293,13 @@
 		</div>
 
 		<div class="slot" style="height: {slotHeight}px">
-			{#if word}
-				<p class="word" class:em={word.em} style="font-size: {wordFont}px">{word.text}</p>
-			{/if}
+			<p class="karaoke" class:invisible={!words.length} bind:this={karaokeEl}>
+				{#each words as word, i (i)}<span
+						class:read={i < reading}
+						class:now={i === reading}
+						class:em={word.em}>{word.text}</span
+					>{/each}
+			</p>
 			{#if firstQuiz}
 				{@const shown = quiz ?? firstQuiz}
 				<div class="quiz" class:invisible={!quiz || words.length > 0} bind:this={quizEl}>
@@ -553,20 +578,26 @@
 		position: absolute;
 		inset: 0 0 auto;
 	}
-	.word {
+	.karaoke {
 		position: absolute;
-		inset: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
+		inset: 0 0 auto;
 		margin: 0;
-		font-weight: 750;
-		line-height: 1;
-		white-space: nowrap;
-		text-shadow: 0 6px 30px #000000cc;
+		padding-top: 20px;
+		text-align: center;
+		font-size: 62px;
+		font-weight: 650;
+		line-height: 1.25;
+		color: #848e9c66;
 	}
-	.word.em {
+	.karaoke .read {
+		color: #f2f4f7;
+	}
+	.karaoke .read.em {
+		color: #ddd0f7;
+	}
+	.karaoke .now {
 		color: #b8eef4;
+		text-shadow: 0 0 40px #06b6d4aa;
 	}
 	.quiz-head {
 		display: flex;
