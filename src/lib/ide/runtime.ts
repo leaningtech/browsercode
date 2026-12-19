@@ -12,7 +12,7 @@ import type { WorkspaceFs } from './workspace-fs';
  * Indices into `IdeRuntime.stages`. The session reports the first two for every runtime; the
  * runtime reports the last two through `onStage`, naming them in `stages`: `SETUP` readies the
  * project (a pod's install step, CheerpJ's `javac`), `STARTING` starts it. A `run` goes back
- * to `SETUP`.
+ * to the one that builds it.
  */
 export const BOOTING = 0;
 export const HYDRATING = 1;
@@ -58,6 +58,11 @@ export interface IdeRuntime {
 	blocker?(): PodBlocker | null;
 	/** True where the project runs but nothing can be previewed, as on a pod without an API key. */
 	readonly previewUnavailable?: boolean;
+	/**
+	 * True when a project `run` builds has nothing running: its build failed or its program exited.
+	 * Absent where a dev server runs.
+	 */
+	readonly stopped?: boolean;
 	/**
 	 * What to tell the user once another tab or embed turns out to hold this runtime; `boot` then
 	 * waits until `takeOver` wins it back. Absent where tabs never conflict.

@@ -1,6 +1,8 @@
 /** Parses the `/embed` query string, so a host page composes an embed entirely from the URL. */
 import {
 	defaultFrameworkId,
+	goRailItems,
+	resolveExample,
 	resolveFrameworkId,
 	resolveRuntimeTemplate,
 	type FrameworkId
@@ -41,10 +43,18 @@ export function parseEmbedOptions(url: URL): EmbedOptions | null {
 	);
 }
 
-/** `agent`, `runtime`, a shared hash, `repo`, then `framework`; a bad value is an error. */
+/** `agent`, `language`, `runtime`, a shared hash, `repo`, then `framework`; a bad value is an error. */
 function parseSource(url: URL): EmbedSource | null {
 	const agent = url.searchParams.get('agent');
 	if (agent !== null) return isEnabledTool(agent) ? { kind: 'agent', id: agent } : null;
+
+	const language = url.searchParams.get('language');
+	if (language !== null) {
+		if (language !== 'go') return null;
+		const example = url.searchParams.get('framework') ?? goRailItems[0].example;
+		const id = resolveExample('go', example);
+		return id ? { kind: 'framework', id } : null;
+	}
 
 	const runtime = url.searchParams.get('runtime');
 	if (runtime !== null) {

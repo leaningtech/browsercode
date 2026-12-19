@@ -1,0 +1,2 @@
+title = 'My Hugo Site'
+disableKinds = ['taxonomy', 'term']

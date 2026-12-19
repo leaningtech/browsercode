@@ -69,6 +69,7 @@
 				<li><code class="break-all">?framework=&lt;id&gt;</code></li>
 				<li><code class="break-all">?agent=&lt;id&gt;</code></li>
 				<li><code class="break-all">?runtime=cheerpj</code></li>
+				<li><code class="break-all">?language=go</code></li>
 			</ul>
 			<p class="mt-3 text-[12px] leading-relaxed text-bc-text-muted">
 				optionally with <code class="break-all text-bc-mist"

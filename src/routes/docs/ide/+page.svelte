@@ -4,16 +4,16 @@
 
 <p>
 	The playground has one page per language: <a href={resolve('/ide')}>JavaScript</a>, which also has
-	a field for cloning a GitHub repo, and <a href={resolve('/java')}>Java</a>. Use the switcher at
-	the top of either page to move between them. When you pick a starting point, BrowserCode installs
-	dependencies, starts the dev server and shows the result. The commands it runs are listed in the
-	terminal's Output tab.
+	a field for cloning a GitHub repo, <a href={resolve('/java')}>Java</a> and
+	<a href={resolve('/go')}>Go</a>. Use the switcher at the top of any of them to move between them.
+	When you pick a starting point, BrowserCode installs dependencies, starts the dev server and shows
+	the result. The commands it runs are listed in the terminal's Output tab.
 </p>
 <p>
-	The two languages use different runtimes, so each has its own page:
-	<a href={resolve('/docs/ide/javascript')}>Running JavaScript projects</a> and
-	<a href={resolve('/docs/ide/java')}>Running Java projects</a>. Support for Rust and Python is
-	planned.
+	Each language has its own page:
+	<a href={resolve('/docs/ide/javascript')}>Running JavaScript projects</a>,
+	<a href={resolve('/docs/ide/java')}>Running Java projects</a> and
+	<a href={resolve('/docs/ide/go')}>Running Go projects</a>. Support for Rust and Python is planned.
 </p>
 
 <h2>Starting a project</h2>
@@ -33,10 +33,17 @@
 		<a href="{resolve('/ide')}?framework=hono">Hono</a>.
 	</li>
 	<li>
+		A <a href="{resolve('/ide')}?framework=hugo">Hugo site</a>, served by <code>hugo server</code>.
+	</li>
+	<li>
 		A <a href={resolve('/java')}>Java example</a>, from
 		<a href="{resolve('/java')}?example=helloworld">Hello World</a> to Swing programs such as the
 		<a href="{resolve('/java')}?example=mandelbrot">Mandelbrot</a> explorer, algorithm demos and examples
 		of records and streams.
+	</li>
+	<li>
+		A <a href={resolve('/go')}>Go example</a>, such as a
+		<a href="{resolve('/go')}?example=todo">todo app</a> served by the standard library.
 	</li>
 	<li>
 		A <a href={resolve('/github')}>public GitHub repo</a>. Paste its URL on the

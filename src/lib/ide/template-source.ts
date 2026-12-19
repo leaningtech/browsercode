@@ -18,6 +18,7 @@ import type { BootContext, ProjectSource } from './project-source';
 
 export function templateSource(framework: FrameworkId): ProjectSource {
 	const config = frameworkConfigs[framework];
+	const project = config.project?.();
 	// Held across clicks: Share and Embed both ask whether the project is still as shipped, and
 	// the answer is a fixed set of static files.
 	let shipped: Promise<ProjectFile[]> | undefined;
@@ -42,6 +43,7 @@ export function templateSource(framework: FrameworkId): ProjectSource {
 			(config.setupCommandArgs ?? [['install']]).map((args) => packageManagerCommand('pnpm', args)),
 		startCommand: async () =>
 			packageManagerCommand('pnpm', config.devCommandArgs ?? ['run', 'dev']),
+		...project,
 		trackBoot: () => trackEvent('Booted Playground', { framework: label }),
 		javaVersion: config.javaVersion,
 		mainClass: config.mainClass,
@@ -52,7 +54,9 @@ export function templateSource(framework: FrameworkId): ProjectSource {
 			config.section === 'java'
 				? ({ kind: 'java', example: config.example ?? framework } satisfies EmbedTarget)
 				: ({ kind: 'framework', id: framework } satisfies EmbedTarget),
-		share: config.share ?? ((files) => projectLink(files, config.appPort))
+		share: config.share ?? ((files) => projectLink(files, config.appPort)),
+		// Share links don't support projects that run without pnpm yet.
+		...(project && { embedTarget: undefined, share: undefined })
 	};
 }
 

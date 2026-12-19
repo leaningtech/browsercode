@@ -1,6 +1,6 @@
 import type { RuntimeId } from '$lib/config/frameworks';
 import { CheerpjRuntime } from './cheerpj-runtime.svelte';
-import { PodRuntime } from './pod-runtime';
+import { PodRuntime } from './pod-runtime.svelte';
 import type { ProjectSource } from './project-source';
 import type { IdeRuntime } from './runtime';
 

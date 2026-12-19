@@ -13,6 +13,14 @@ export function writeToTerminal(terminal: Terminal | null, data: string): void {
 }
 
 /**
+ * Types `data` into a default terminal, as keys pressed there would: `\x03` interrupts the program
+ * running on it. The method isn't in the published types.
+ */
+export function typeIntoTerminal(terminal: Terminal, data: string): void {
+	(terminal as Terminal & { readData?: (data: string) => void }).readData?.(data);
+}
+
+/**
  * Calls `listener` whenever a default terminal prints. Reads the xterm it wraps, which isn't in the
  * published types; its parse event fires even while the terminal is `display: none`, where xterm
  * pauses rendering and its DOM never changes.

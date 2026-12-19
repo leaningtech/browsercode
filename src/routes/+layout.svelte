@@ -35,10 +35,11 @@
 	// Shared with Sidebar.svelte, which gates the leave-session warning off the same answer.
 	let opensAProject = $derived(opensProject($page.route.id, $page.url));
 	let isPlaygroundLanding = $derived(
-		($page.route.id === '/ide' || $page.route.id === '/java') && !opensAProject
+		($page.route.id === '/ide' || $page.route.id === '/java' || $page.route.id === '/go') &&
+			!opensAProject
 	);
 
-	// Show on the landing surfaces (Home, /agents, /github, the bare IDE and Java pickers) and
+	// Show on the landing surfaces (Home, /agents, /github, the bare IDE, Java and Go pickers) and
 	// during tour step 6 (the "star us" slide).
 	let showRibbon = $derived(
 		!zenState.on &&
@@ -51,8 +52,8 @@
 	);
 
 	// A booted session: a running agent, an IDE session backed by a framework template or a cloned
-	// repo, or a Java project. The bare pickers (/agents, and an /ide or /java URL with nothing to
-	// open) aren't booted yet.
+	// repo, or a Java or Go project. The bare pickers (/agents, and an /ide, /java or /go URL with
+	// nothing to open) aren't booted yet.
 	let isBootedSession = $derived($page.route.id === '/agents/[tool]' || opensAProject);
 
 	// An in-app link or Back would swap the page without a reload, so the session's pod outlives
