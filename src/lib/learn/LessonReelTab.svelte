@@ -112,16 +112,30 @@
 	// svelte-ignore state_referenced_locally
 	const first = lesson.script[0];
 	const title = first && 'say' in first ? first.say : '';
-	const words = $derived(
-		player.caption === title
-			? []
-			: emphasis(player.caption).flatMap((part) =>
-					part.text
-						.split(/\s+/)
-						.filter(Boolean)
-						.map((text) => ({ text: `${text} `, em: part.em }))
-				)
-	);
+	/**
+	 * The caption's words, each in the emphasised and plain pieces it's made of: an emphasis can
+	 * end mid-word, before its punctuation ("*zero*.").
+	 */
+	const words = $derived.by(() => {
+		if (player.caption === title) return [];
+		const words: { text: string; parts: { text: string; em: boolean }[] }[] = [];
+		let word: (typeof words)[number] | null = null;
+		for (const part of emphasis(player.caption)) {
+			for (const piece of part.text.split(/(\s+)/)) {
+				if (!piece) continue;
+				if (/^\s/.test(piece)) {
+					// The space goes in the text: Svelte trims whitespace between template blocks.
+					word?.parts.push({ text: ' ', em: false });
+					word = null;
+					continue;
+				}
+				if (!word) words.push((word = { text: '', parts: [] }));
+				word.text += piece;
+				word.parts.push({ text: piece, em: part.em });
+			}
+		}
+		return words;
+	});
 	/**
 	 * The word being read, or words.length once all are. Each word takes a time that grows with
 	 * its length, so short ones don't linger.
@@ -294,11 +308,11 @@
 
 		<div class="slot" style="height: {slotHeight}px">
 			<p class="karaoke" class:invisible={!words.length} bind:this={karaokeEl}>
-				{#each words as word, i (i)}<span
-						class:read={i < reading}
-						class:now={i === reading}
-						class:em={word.em}>{word.text}</span
-					>{/each}
+				{#each words as word, i (i)}<span class:read={i < reading} class:now={i === reading}
+						>{#each word.parts as part, j (j)}<span class:em={part.em}>{part.text}</span
+							>{/each}</span
+					>
+				{/each}
 			</p>
 			{#if firstQuiz}
 				{@const shown = quiz ?? firstQuiz}
@@ -592,7 +606,7 @@
 	.karaoke .read {
 		color: #f2f4f7;
 	}
-	.karaoke .read.em {
+	.karaoke .read .em {
 		color: #ddd0f7;
 	}
 	.karaoke .now {

@@ -1,0 +1,67 @@
+{
+	"id": "022",
+	"series": "guess-the-output",
+	"title": "Hello, null",
+	"topic": "string concatenation with null",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"hook": {
+		"setup": "String name = form.get(\"name\");",
+		"line": "\"Hello, \" + name",
+		"ask": "= ?"
+	},
+	"script": [
+		{
+			"say": "Sam skipped the name field. Java greets them with… 📧",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["Hello, ", "Hello, null", "Error", "Hello, Sam"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "Hello, null"
+			}
+		},
+		{
+			"say": "There's no \"name\" in the form, so get() gives back null.",
+			"highlight": [3, 3]
+		},
+		{
+			"say": "+ doesn't crash on null. It writes the word *null* 😬",
+			"highlight": [4, 4]
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "String name = form.get(\"name\");",
+				"replace": "String name = form.get(\"name\");\n  if (name == null) name = \"friend\";"
+			}
+		},
+		{
+			"run": {
+				"expect": "Hello, friend"
+			}
+		},
+		{
+			"say": "That's every *Hello, null* email. Give names a fallback ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  var form = Map.of(\"email\", \"sam@uni.edu\");\n  String name = form.get(\"name\");\n  System.out.println(\"Hello, \" + name);\n}\n"
+		}
+	]
+}
