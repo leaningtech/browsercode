@@ -41,6 +41,7 @@ BrowserCode is a browser-based coding sandbox. It's a working example of Browser
 - Restricted outbound networking: only to an allowlist that includes the npm registry, Yarn 2+, GitHub (`github.com` and `raw.githubusercontent.com`) and the major AI provider APIs
 - Instant previews over URL via BrowserPod's portal function
 - Support for Vite, Express.js, Hono, Svelte, Next, Nuxt, React, Vue, Solid, Lit and TanStack Router (with Wasm overrides)
+- Hugo sites, served by `hugo server`
 - Java projects compiled and run in the browser by [CheerpJ](https://cheerpj.com/), in their own Java playground and through embeds
 - Go projects built and run in the browser by the Go toolchain on BrowserPod, in their own Go playground and through embeds
 

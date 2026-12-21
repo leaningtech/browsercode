@@ -63,9 +63,10 @@ Build these directly; they are stable.
 ### Template ids for `framework=`
 
 `vite`, `svelte`, `react`, `vue`, `solid`, `lit`, `tanstack-router`, `nextjs`, `nuxt`, `express`,
-`hono`
+`hono`, `hugo`
 
-Templates install and run with pnpm. A cloned repo uses pnpm when the `package.json` it boots from
+Templates install and run with pnpm, except `hugo`: each boot downloads Hugo into the pod, and
+`hugo server` serves the site. A cloned repo uses pnpm when the `package.json` it boots from
 names pnpm in `packageManager` or declares a `workspace:` dependency. Failing that, a repo booted at
 its root uses pnpm if `pnpm-workspace.yaml` sits there — but one booted into a subdirectory
 (`/tree/<ref>/<dir>`) ignores the clone root's `pnpm-workspace.yaml` and uses npm, since a

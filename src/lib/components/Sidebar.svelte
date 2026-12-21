@@ -7,9 +7,9 @@
 	import { resolve } from '$app/paths';
 	import { toolItems } from '$lib/config/tools';
 	import {
-		frameworkRailItems,
 		goRailItems,
 		javaGroups,
+		jsGroups,
 		languageById,
 		type Language,
 		type RailGroup,
@@ -106,8 +106,7 @@
 		{
 			...languageById.js,
 			flyout: 'ide-js',
-			// A single heading's worth: the frameworks are one list, where Java's examples are four.
-			groups: [{ id: 'frameworks', label: 'Frameworks', items: frameworkRailItems }],
+			groups: jsGroups,
 			open: (item) => `/ide?framework=${item.id}`,
 			current: () => isJsSection,
 			landingOnly: () => isIdeLandingOnly

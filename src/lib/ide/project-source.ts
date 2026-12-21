@@ -54,6 +54,7 @@ export type TemplateProject = Partial<
 		| 'setupLabel'
 		| 'build'
 		| 'startCommand'
+		| 'rendersMarkdown'
 	>
 >;
 
@@ -107,6 +108,11 @@ export type ProjectSource = {
 	 * starts it again; a project without one has a dev server that rebuilds on its own.
 	 */
 	build?: ProjectBuild;
+	/**
+	 * The project turns its Markdown into pages itself, as a site generator does, so the editor
+	 * offers no rendered view of it: the preview shows the real one.
+	 */
+	rendersMarkdown?: boolean;
 	/** Called once the files are readable, so a boot that dies earlier is not counted. */
 	trackBoot: () => void;
 	/** The Java CheerpJ boots; absent for a project that isn't Java. */

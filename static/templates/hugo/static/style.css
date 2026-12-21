@@ -1,0 +1,13 @@
+body {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  color: #222;
+}
+header a { font-weight: 700; color: #ff4088; text-decoration: none; }
+a { color: #c9306c; }
+time { color: #777; font-size: 0.9em; }
+ul { padding-left: 1.2rem; }
+pre { padding: 0.75rem; overflow-x: auto; background: #f4f4f4; border-radius: 6px; }

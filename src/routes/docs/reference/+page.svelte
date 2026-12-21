@@ -143,6 +143,7 @@
 		<tr
 			><td><code>hono</code></td><td>Hono</td><td><code>hono.js</code>, <code>honojs</code></td></tr
 		>
+		<tr><td><code>hugo</code></td><td>Hugo</td><td></td></tr>
 	</tbody>
 </table>
 
