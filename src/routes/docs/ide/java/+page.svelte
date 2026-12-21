@@ -70,6 +70,10 @@
 	Java projects show a Display instead of a web preview. AWT and Swing windows are drawn there. The
 	Display is empty until your program opens a window, and it is cleared on each run.
 </p>
+<p>
+	If your program opens no window within five seconds of starting, the Display collapses to a strip
+	on the right. Click the strip to open it. It opens again by itself when a window opens.
+</p>
 
 <div class="docs-note">
 	<p>

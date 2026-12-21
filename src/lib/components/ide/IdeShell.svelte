@@ -146,6 +146,23 @@
 		if (!previewLive) loaderVisible = true;
 	});
 
+	const WINDOW_WAIT_MS = 5000;
+	let windowsOpen = false;
+	let displayWidth = $state(0);
+	function noteWindows(open: boolean): void {
+		if (open && !windowsOpen && collapsiblePreview && !isPreviewVisible) togglePreview();
+		windowsOpen = open;
+	}
+	// A window opens a moment after its program starts.
+	$effect(() => {
+		if (!session.runtime.mountDisplay || !collapsiblePreview) return;
+		if (loaderVisible || session.phase !== 'ready') return;
+		const timer = setTimeout(() => {
+			if (!windowsOpen && isPreviewVisible) togglePreview();
+		}, WINDOW_WAIT_MS);
+		return () => clearTimeout(timer);
+	});
+
 	let activeLine = $derived(session.bootStage);
 
 	// The failure banner shrinks the body; xterm only refits on a resize event.
@@ -507,11 +524,24 @@
 						</button>
 					{/if}
 
-					<div class="relative flex min-h-0 flex-1 flex-col" class:pane-hidden={previewCollapsed}>
+					<!-- A collapsed display stays parked at its open width: see .pane-parked. -->
+					<div
+						class="relative flex min-h-0 flex-1 flex-col"
+						class:pane-hidden={previewCollapsed && !session.runtime.mountDisplay}
+						class:pane-parked={previewCollapsed && !!session.runtime.mountDisplay}
+						style={previewCollapsed && session.runtime.mountDisplay
+							? `left: auto; width: ${displayWidth}px;`
+							: undefined}
+						bind:clientWidth={displayWidth}
+					>
 						{#if session.runtime.mountDisplay}
 							<!-- No collapse: see .pane-parked. -->
 							<DisplayPane
-								mount={(el, onWindows) => session.runtime.mountDisplay!(el, onWindows)}
+								mount={(el, onWindows) =>
+									session.runtime.mountDisplay!(el, (open) => {
+										onWindows(open);
+										noteWindows(open);
+									})}
 							/>
 						{:else if portal.portals.length > 0}
 							<Portal
