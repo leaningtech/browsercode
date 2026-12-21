@@ -33,6 +33,9 @@
 		<a href="{resolve('/ide')}?framework=hono">Hono</a>.
 	</li>
 	<li>
+		A <a href="{resolve('/ide')}?framework=hugo">Hugo site</a>, served by <code>hugo server</code>.
+	</li>
+	<li>
 		A <a href={resolve('/java')}>Java example</a>, from
 		<a href="{resolve('/java')}?example=helloworld">Hello World</a> to Swing programs such as the
 		<a href="{resolve('/java')}?example=mandelbrot">Mandelbrot</a> explorer, algorithm demos and examples

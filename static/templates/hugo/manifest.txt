@@ -1,0 +1,9 @@
+content/_index.md
+content/posts/hello-hugo.md
+content/posts/how-it-works.md
+hugo.toml
+layouts/baseof.html
+layouts/home.html
+layouts/page.html
+layouts/section.html
+static/style.css

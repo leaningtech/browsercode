@@ -161,7 +161,8 @@ export class IdeSession {
 
 			const initialFile = this.source.initialFile(this.projectFiles);
 			// A Markdown file, typically a repo's README, greets the user rendered.
-			if (initialFile) await this.openFile(initialFile, false, isMarkdownPath(initialFile));
+			const rendered = !!initialFile && isMarkdownPath(initialFile) && !this.source.rendersMarkdown;
+			if (initialFile) await this.openFile(initialFile, false, rendered);
 			else this.loading = false;
 
 			this.source.trackBoot();

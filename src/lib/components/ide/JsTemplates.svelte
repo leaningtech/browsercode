@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from '@iconify/svelte';
-	import { frameworkRailItems } from '$lib/config/frameworks';
+	import { frameworkRailItems, jsGroups } from '$lib/config/frameworks';
 	import CloneRepoForm from './CloneRepoForm.svelte';
 
 	/** Set when ?framework= carried something we couldn't resolve, so the picker can say so. */
@@ -76,22 +76,24 @@
 	</span>
 </div>
 
-<div class="mb-6">
-	<div class="mb-2 text-[11px] font-medium tracking-widest text-bc-mist/40 uppercase">
-		Frameworks
+{#each jsGroups as group (group.id)}
+	<div class="mb-6">
+		<div class="mb-2 text-[11px] font-medium tracking-widest text-bc-mist/40 uppercase">
+			{group.label}
+		</div>
+		<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+			{#each group.items as fw (fw.id)}
+				<button
+					onclick={() => openFramework(fw.id)}
+					class="glass-panel flex items-center gap-2 rounded-lg border border-bc-border px-3 py-2 text-left text-[13px] text-bc-mist transition hover:border-bc-tint/30"
+				>
+					<Icon icon={fw.icon} width="16" height="16" class="shrink-0" />
+					<span class="truncate">{fw.label}</span>
+				</button>
+			{/each}
+		</div>
 	</div>
-	<div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-		{#each frameworkRailItems as fw (fw.id)}
-			<button
-				onclick={() => openFramework(fw.id)}
-				class="glass-panel flex items-center gap-2 rounded-lg border border-bc-border px-3 py-2 text-left text-[13px] text-bc-mist transition hover:border-bc-tint/30"
-			>
-				<Icon icon={fw.icon} width="16" height="16" class="shrink-0" />
-				<span class="truncate">{fw.label}</span>
-			</button>
-		{/each}
-	</div>
-</div>
+{/each}
 
 <div>
 	<div class="mb-2 flex items-center gap-2">
