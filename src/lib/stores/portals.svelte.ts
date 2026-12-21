@@ -52,6 +52,8 @@ export class PortalState {
 		const idx = next.findIndex((item) => item.port === update.port);
 
 		if (update.active && update.url) {
+			// A server listening again on the port the frame shows has restarted, and its page with it.
+			if (update.url === this.url && this.frameStatus !== 'waiting') this.showFrame(update.url);
 			if (idx >= 0) next[idx] = { port: update.port, url: update.url };
 			else next.push({ port: update.port, url: update.url });
 			next.sort((a, b) => a.port - b.port);
@@ -83,14 +85,18 @@ export class PortalState {
 	};
 
 	/**
-	 * Points the preview at a port. Unchanged URLs return early so a re-emitted portal does not
-	 * restart the wait.
+	 * Points the preview at a port. Unchanged URLs return early: `apply` restarts the frame itself
+	 * when the server behind the shown URL listens again.
 	 */
 	private selectUrl(port: number | null, url: string): void {
 		this.selectedPort = port;
 		if (url === this.url) return;
 		this.url = url;
-		// Unmount while waiting, so the frame re-navigates once this URL is ready.
+		this.showFrame(url);
+	}
+
+	/** Unmounts the frame while waiting, so it navigates afresh once `url` serves. */
+	private showFrame(url: string): void {
 		this.frameStatus = 'waiting';
 		clearTimeout(this.frameReadyTimer);
 		if (url) void this.showFrameWhenServing(url);
