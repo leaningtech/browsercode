@@ -1,3 +1,4 @@
+import type { TemplateProject } from '$lib/ide/project-source';
 import { sharedProjectLink } from '$lib/java/shared-project';
 import type { JavaVersion } from '$lib/java/versions';
 
@@ -81,6 +82,8 @@ export type FrameworkConfig = {
 	 * features. A version switch swaps an untouched starter for the one that compiles there.
 	 */
 	olderJava?: { below: JavaVersion; sourceRoot: string };
+	/** How it runs on a pod, where that isn't through pnpm. */
+	project?: () => TemplateProject;
 	/** A link, relative to the site, that reopens `files`; defaults to an `/ide` project link. */
 	share?: (
 		files: { path: string; content: string }[],
