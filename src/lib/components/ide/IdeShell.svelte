@@ -10,6 +10,7 @@
 	import { LOADING_SCENES } from '$lib/components/ide/loading-scenes';
 	import KeylessPreview from '$lib/components/ide/KeylessPreview.svelte';
 	import StoppedPreview from '$lib/components/ide/StoppedPreview.svelte';
+	import RunPrompt from '$lib/components/ide/RunPrompt.svelte';
 	import { STARTING } from '$lib/ide/runtime';
 	import IdeHeader from '$lib/components/ide/IdeHeader.svelte';
 	import IdeRail from '$lib/components/ide/IdeRail.svelte';
@@ -128,23 +129,27 @@
 	$effect(() => {
 		if (
 			session.runtime.previewUnavailable &&
-			(session.bootStage >= STARTING || session.phase === 'ready')
+			(session.bootStage >= STARTING || (session.phase === 'ready' && session.launched))
 		)
 			keylessStarted = true;
 	});
 
 	// A built program that exited, or a failed build, leaves no page to wait for. BrowserPod keeps
 	// listing a port after its server dies, so a frame still up shows a page nothing serves.
-	let programStopped = $derived(!!session.runtime.stopped && session.phase === 'ready');
+	let programStopped = $derived(
+		session.launched && !!session.runtime.stopped && session.phase === 'ready'
+	);
 
 	// Live once the framed document loaded, so the loader covers the server's start and first paint.
-	// A display has no document to wait for, only the first run.
+	// A display has no document to wait for, only the first run. Before the launch, the loader's
+	// place holds the Run prompt.
 	let previewLive = $derived(
-		session.runtime.previewUnavailable
-			? keylessStarted
-			: session.runtime.mountDisplay
-				? session.phase === 'ready' || session.phase === 'building'
-				: portal.frameStatus === 'ready' || programStopped
+		session.launched &&
+			(session.runtime.previewUnavailable
+				? keylessStarted
+				: session.runtime.mountDisplay
+					? session.phase === 'ready' || session.phase === 'building'
+					: portal.frameStatus === 'ready' || programStopped)
 	);
 	let loaderVisible = $state(true);
 	$effect(() => {
@@ -534,12 +539,16 @@
 						{/if}
 						{#if loaderVisible}
 							<div class="absolute inset-0 z-30" out:fade={{ duration: 460 }}>
-								<LoadingScene
-									lines={bootLines}
-									{activeLine}
-									flash={previewLive}
-									onFlashComplete={() => (loaderVisible = false)}
-								/>
+								{#if session.launchOnRun && !session.launched}
+									<RunPrompt {session} />
+								{:else}
+									<LoadingScene
+										lines={bootLines}
+										{activeLine}
+										flash={previewLive}
+										onFlashComplete={() => (loaderVisible = false)}
+									/>
+								{/if}
 							</div>
 						{/if}
 					</div>

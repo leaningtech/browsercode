@@ -35,7 +35,8 @@
 							: source.kind === 'files'
 								? sharedFilesSource(source.project)
 								: repoSource(source.ref),
-					apiKey
+					apiKey,
+					{ autorun: options.autorun }
 				)
 			: null;
 

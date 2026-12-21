@@ -93,6 +93,8 @@ export type FrameworkConfig = {
 	olderJava?: { below: JavaVersion; sourceRoot: string };
 	/** How it runs on a pod, where that isn't through pnpm. */
 	project?: () => TemplateProject;
+	/** What the Run prompt says while the project waits for its first Run, when not the default. */
+	runPrompt?: string;
 	/** A link, relative to the site, that reopens `files`; defaults to an `/ide` project link. */
 	share?: (
 		files: { path: string; content: string }[],
@@ -399,7 +401,9 @@ export const frameworkConfigs: Record<FrameworkId, FrameworkConfig> = {
 		section: 'go',
 		example: 'todo',
 		appPort: 8080,
-		project: goProject
+		project: goProject,
+		runPrompt:
+			'Press Run to build and start the todo app. The first run downloads the Go toolchain (~60 MB) and might take a few minutes.'
 	}
 };
 

@@ -421,6 +421,12 @@
 			></tr
 		>
 		<tr
+			><td><code>autorun</code></td><td
+				><code>0</code> to wait for Run: the embed shows the project, and the first Run installs, builds
+				and starts it. For Go and Java; templates with a dev server ignore it.</td
+			></tr
+		>
+		<tr
 			><td><code>theme</code></td><td
 				><code>dark</code>, <code>light</code>, or <code>auto</code> to follow the viewer's system setting.
 				Without one of these, an embed on your site is dark. On browsercode.io itself, it follows the

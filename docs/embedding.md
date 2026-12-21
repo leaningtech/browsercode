@@ -61,6 +61,16 @@ Without `apiKey` the embed runs on BrowserCode's own key. Embeds cannot pass the
 
 Java embeds (`runtime=cheerpj`) do not use BrowserPod and ignore `apiKey`.
 
+## Waiting for Run
+
+A Go or Java project builds and starts as soon as the embed boots, and a Go build first downloads much of the Go toolchain. With `autorun=0`, the embed boots and shows the project, and the preview holds a Run button instead. The first Run installs, builds and starts the project; later ones build and start it again. Beside the button, the prompt warns that the first run downloads the tools the project needs; BrowserCode's own templates can word it for themselves.
+
+```
+/embed?language=go&autorun=0
+```
+
+Templates that run a dev server have no Run button, so they ignore `autorun`.
+
 ## Parameters
 
 | Parameter   | Value                                                                                                                            |
@@ -72,6 +82,7 @@ Java embeds (`runtime=cheerpj`) do not use BrowserPod and ignore `apiKey`.
 | `language`  | `go`, for a Go project built and run in the browser by the Go toolchain on BrowserPod                                            |
 | `view`      | Comma separated: `files`, `search`, `editor`, `terminal`, `preview`                                                              |
 | `apiKey`    | Empty (`apiKey=`) for keyless mode. See **Keyless mode**                                                                         |
+| `autorun`   | `0` to wait for Run instead of building and starting at boot. See **Waiting for Run**                                            |
 
 ## Behavior
 
@@ -83,7 +94,7 @@ Java embeds (`runtime=cheerpj`) do not use BrowserPod and ignore `apiKey`.
 - `claude` opens a new tab for OAuth sign-in.
 - `pi` installs from npm on its first launch and signs in through its own `/login`.
 - Controls without meaning are omitted: a preview-only embed has no hide button and no port badge.
-- Narrower than 768px — which a column in a blog post often is, desktop or not — the panes become tabs. An embed opens on the preview whenever `view` includes it, since a running app says what this is better than an editor does.
+- Narrower than 768px, which a column in a blog post often is, desktop or not, the panes become tabs. An embed opens on the preview whenever `view` includes it, since a running app says what this is better than an editor does. With `autorun=0`, the preview holds the Run button.
 - A tab marks itself when its own pane does something you cannot see from the one you are on: the terminal on new output, the preview once a dev server answers. Opening that tab clears the mark.
 - Every embed carries a BrowserCode badge linking back to browsercode.io. It sits in the top bar when the embed shows the editor, and floats in the bottom-right corner otherwise.
 - `runtime=cheerpj` compiles every `.java` file with `javac` and runs the project's main class: the one the example or shared project link names, or else the only compiled class with a `main` method. When several have one, a picker beside Run chooses, and Share keeps the choice. `javac` runs with `-Xlint`, and its errors and warnings mark the editor at their line and column until the next build. The Output tab is the program's console: typing feeds `System.in` and Ctrl+D ends it. Its Run button builds and runs again. The preview pane is a Display where AWT and Swing windows draw, showing a placeholder until a window opens; a new run clears it. There is no shell. Narrower than 768px, the embed opens on Output rather than the Display.
