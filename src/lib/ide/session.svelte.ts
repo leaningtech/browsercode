@@ -74,13 +74,21 @@ export class IdeSession {
 	bootStage = $state(BOOTING);
 	/**
 	 * The current state of the session boot. `launching` from `boot` until the first launch
-	 * settles; a pod's launch never does, as its dev server keeps running. Then `ready`, even
-	 * when the project failed to build or start, so Run can try again, and `building` while
-	 * `run` builds and starts it again. `failed` for good once a boot step throws.
+	 * settles, or until the project is on disk when it `launchOnRun`; a pod's launch never
+	 * settles, as its dev server keeps running. Then `ready`, even when the project failed to
+	 * build or start, so Run can try again, and `building` while `run` builds and starts it.
+	 * `failed` for good once a boot step throws.
 	 */
 	phase = $state<'idle' | 'launching' | 'ready' | 'building' | 'failed'>('idle');
 	/** Why the boot failed; set with `phase = 'failed'`. */
 	failure = $state<string | null>(null);
+	/**
+	 * Set when the boot leaves the project for Run to install, build and start. Only a runtime
+	 * that builds on demand has a Run, so the rest launch at boot regardless.
+	 */
+	readonly launchOnRun: boolean;
+	/** Set once the project's install, build and start have begun. */
+	launched = $state(false);
 
 	/** Saves in flight by path; a second save of the same file waits on the first. */
 	private savingPaths = new SvelteMap<string, Promise<void>>();
@@ -90,10 +98,15 @@ export class IdeSession {
 	private unmounted = false;
 	private bootToken = 0;
 
-	constructor(source: ProjectSource, apiKey: string | undefined) {
+	constructor(
+		source: ProjectSource,
+		apiKey: string | undefined,
+		{ autorun = true }: { autorun?: boolean } = {}
+	) {
 		this.source = source;
 		this.label = source.label;
 		this.runtime = RUNTIMES[source.runtime](source, apiKey);
+		this.launchOnRun = !autorun && !!this.runtime.run;
 	}
 
 	/**
@@ -167,7 +180,7 @@ export class IdeSession {
 
 			this.source.trackBoot();
 
-			await this.runtime.launch();
+			if (!this.launchOnRun) await this.launch();
 			this.phase = 'ready';
 		} catch (error) {
 			// A boot torn down by `shutdown` may throw on its way out; that is no failure.
@@ -394,16 +407,22 @@ export class IdeSession {
 		await Promise.all(dirty.map((entry) => this.saveEntry(entry)));
 	}
 
-	/** Saves every tab, then has the runtime build and start the project again. */
+	/** Saves every tab, then has the runtime build and start the project, launching it the first time. */
 	async run(): Promise<void> {
 		if (this.phase !== 'ready') return;
 		this.phase = 'building';
 		try {
 			await this.saveAll();
-			await this.runtime.run?.();
+			if (this.launched) await this.runtime.run?.();
+			else await this.launch();
 		} finally {
 			this.phase = 'ready';
 		}
+	}
+
+	private async launch(): Promise<void> {
+		this.launched = true;
+		await this.runtime.launch();
 	}
 
 	private saveEntry(entry: OpenFile): Promise<void> {

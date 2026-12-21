@@ -113,6 +113,8 @@ export type ProjectSource = {
 	 * offers no rendered view of it: the preview shows the real one.
 	 */
 	rendersMarkdown?: boolean;
+	/** What the Run prompt says while the project waits for its first Run, when not the default. */
+	runPrompt?: string;
 	/** Called once the files are readable, so a boot that dies earlier is not counted. */
 	trackBoot: () => void;
 	/** The Java CheerpJ boots; absent for a project that isn't Java. */
