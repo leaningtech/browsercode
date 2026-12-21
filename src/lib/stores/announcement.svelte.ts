@@ -1,35 +1,37 @@
-// The dismissable announcement bar at the top of the page (AnnouncementBar.svelte). Module-level
-// $state singleton (same pattern as theme.svelte.ts) so the root layout reads it without prop
-// threading. Content pages are rendered at build time too, where there is no `localStorage`: the
-// bar renders there and the browser drops it on hydration if it was dismissed.
+// Server-rendered pages (the /java/* landing pages) are built without localStorage: a dismissed bar
+// renders there, then drops on hydration.
 import { browser } from '$app/environment';
+import { SvelteSet } from 'svelte/reactivity';
+import { announcements, type Announcement } from '$lib/config/announcements';
 
-/** Bump this when the bar starts announcing something new: the stored value is matched against
- *  it, so a previous dismissal doesn't silently hide the next announcement. */
-export const ANNOUNCEMENT_ID = 'announcing-browsercode';
+const STORAGE_KEY = 'bc-announcements-dismissed';
+const OLD_STORAGE_KEY = 'bc-announcement-dismissed';
 
-const STORAGE_KEY = 'bc-announcement-dismissed';
-
-/** Falls back to "not dismissed" when storage is blocked (privacy modes, sandboxed /embed
- *  iframes). This runs at module-import time, so an uncaught throw here would take down every
- *  importer. */
-function readDismissed(): boolean {
-	if (!browser) return false;
+/** Runs at import time, so it must not throw; blocked storage reads as none dismissed. */
+function readDismissed(): string[] {
+	if (!browser) return [];
 	try {
-		return localStorage.getItem(STORAGE_KEY) === ANNOUNCEMENT_ID;
+		localStorage.removeItem(OLD_STORAGE_KEY);
+		const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
+		return Array.isArray(stored) ? stored.filter((x) => typeof x === 'string') : [];
 	} catch (error) {
-		console.warn('Could not read the dismissed announcement:', error);
-		return false;
+		console.warn('Could not read the dismissed announcements:', error);
+		return [];
 	}
 }
 
-export const announcementState = $state({ dismissed: readDismissed() });
+const dismissed = new SvelteSet<string>(readDismissed());
 
-/** Persisting is best-effort: same storage-blocked cases as readDismissed() above. */
-export function dismissAnnouncement(): void {
-	announcementState.dismissed = true;
+export function currentAnnouncement(routeId: string | null): Announcement | undefined {
+	const id = routeId ?? '';
+	const covers = (route: string): boolean => id === route || id.startsWith(`${route}/`);
+	return announcements.find((a) => (!a.routes || a.routes.some(covers)) && !dismissed.has(a.id));
+}
+
+export function dismissAnnouncement(id: string): void {
+	dismissed.add(id);
 	try {
-		localStorage.setItem(STORAGE_KEY, ANNOUNCEMENT_ID);
+		localStorage.setItem(STORAGE_KEY, JSON.stringify([...dismissed]));
 	} catch (error) {
 		console.warn('Could not persist the dismissed announcement:', error);
 	}
