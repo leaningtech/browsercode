@@ -1,4 +1,4 @@
-import { SvelteSet } from 'svelte/reactivity';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import type { PortalUpdate } from '$lib/pod/portals';
 import {
 	isBinaryContent,
@@ -66,7 +66,7 @@ export class IdeSession {
 	revealRequest = $state<{ path: string; line: number; column: number } | null>(null);
 	loading = $state(true);
 	isSaving = $state(false);
-	/** Set once the runtime says saves are safe. */
+	/** Set once the project is on disk and the source has finished changing it. */
 	canSave = $state(false);
 	/** True once the project is on disk, so files can be read and changed. */
 	fsReady = $state(false);
@@ -82,8 +82,8 @@ export class IdeSession {
 	/** Why the boot failed; set with `phase = 'failed'`. */
 	failure = $state<string | null>(null);
 
-	/** Paths with a save in flight; a second save of the same file waits for the next edit. */
-	private savingPaths = new SvelteSet<string>();
+	/** Saves in flight by path; a second save of the same file waits on the first. */
+	private savingPaths = new SvelteMap<string, Promise<void>>();
 	/** Tabs pinned (double-clicked) while their first read was still in flight. */
 	private pendingPins = new SvelteSet<string>();
 
@@ -136,7 +136,6 @@ export class IdeSession {
 				outputEl: terminalEl,
 				onPortal: onPortalUpdate,
 				onOutput,
-				onSavable: () => (this.canSave = true),
 				onStage: (index) => (this.bootStage = index),
 				cancelled: () => this.cancelled(token)
 			});
@@ -157,6 +156,8 @@ export class IdeSession {
 
 			await this.source.prepare?.(ctx);
 			if (this.cancelled(token)) return;
+			// After prepare, whose manifest patch an earlier save could race.
+			this.canSave = true;
 
 			const initialFile = this.source.initialFile(this.projectFiles);
 			// A Markdown file, typically a repo's README, greets the user rendered.
@@ -404,23 +405,37 @@ export class IdeSession {
 		}
 	}
 
-	private async saveEntry(entry: OpenFile): Promise<void> {
+	private saveEntry(entry: OpenFile): Promise<void> {
 		// Neither carries writable text: an image tab has none, a binary tab's is a lossy decode.
-		if (entry.image || entry.binary) return;
-		if (!this.canSave || this.unmounted) return;
-		if (this.savingPaths.has(entry.path)) return;
-		this.savingPaths.add(entry.path);
-		this.isSaving = true;
-		const content = entry.content;
-		try {
-			await this.fs.writeFile(this.abs(entry.path), content);
-			entry.savedContent = content;
-		} catch (error) {
-			console.error('Failed to save file:', error);
-		} finally {
-			this.savingPaths.delete(entry.path);
-			this.isSaving = this.savingPaths.size > 0;
+		if (entry.image || entry.binary) return Promise.resolve();
+		if (!this.canSave || this.unmounted) return Promise.resolve();
+		const path = entry.path;
+		// The running save also writes edits made during it, so waiting on it covers this call.
+		let saving = this.savingPaths.get(path);
+		if (!saving) {
+			saving = this.writeEntry(entry).finally(() => {
+				this.savingPaths.delete(path);
+				this.isSaving = this.savingPaths.size > 0;
+			});
+			this.savingPaths.set(path, saving);
+			this.isSaving = true;
 		}
+		return saving;
+	}
+
+	/** Writes the tab until the file matches it, so edits typed during a write land too. */
+	private async writeEntry(entry: OpenFile): Promise<void> {
+		let content: string;
+		do {
+			content = entry.content;
+			try {
+				await this.fs.writeFile(this.abs(entry.path), content);
+			} catch (error) {
+				console.error('Failed to save file:', error);
+				return;
+			}
+			entry.savedContent = content;
+		} while (entry.content !== content);
 	}
 
 	/**

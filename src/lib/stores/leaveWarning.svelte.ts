@@ -1,6 +1,11 @@
-export const leaveWarningState = $state<{ open: boolean; pendingPath: string }>({
+export const leaveWarningState = $state<{
+	open: boolean;
+	pendingPath: string;
+	pendingDelta: number;
+}>({
 	open: false,
-	pendingPath: ''
+	pendingPath: '',
+	pendingDelta: 0
 });
 
 // A `window.location.href` assignment triggers the browser's own `beforeunload` event just like
@@ -21,6 +26,19 @@ export function closeOrReloadTab(): void {
 	markIntentionalNavigation();
 	window.close();
 	setTimeout(() => window.location.reload(), 400);
+}
+
+let retracing = false;
+
+/** True once a confirmed Back or Forward is taking the history step the guard stopped. */
+export function isRetracing(): boolean {
+	return retracing;
+}
+
+/** Takes a stopped Back or Forward after all, rather than adding a new history entry. */
+export function retraceHistory(delta: number): void {
+	retracing = true;
+	history.go(delta);
 }
 
 function consumeIntentionalNavigation(): boolean {
@@ -52,11 +70,13 @@ export function installLeaveGuard(): () => void {
 /**
  * Navigates via a full page reload (the pod-teardown mechanism — see CLAUDE.md), unless leaving
  * an active agent or IDE session, in which case it asks for confirmation first since the running
- * terminal's work would otherwise be lost without warning.
+ * terminal's work would otherwise be lost without warning. `historyDelta` is a stopped Back or
+ * Forward, which confirming then retraces.
  */
-export function navigateWithLeaveGuard(path: string, isActiveSession: boolean) {
+export function navigateWithLeaveGuard(path: string, isActiveSession: boolean, historyDelta = 0) {
 	if (isActiveSession) {
 		leaveWarningState.pendingPath = path;
+		leaveWarningState.pendingDelta = historyDelta;
 		leaveWarningState.open = true;
 		return;
 	}

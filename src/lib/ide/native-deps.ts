@@ -80,7 +80,8 @@ function forceWhereDeclared(
 /** Native binaries the pod cannot execute. */
 export const WASM_BUNDLERS = {
 	esbuild: 'npm:esbuild-wasm@*',
-	rollup: 'npm:@rollup/wasm-node@*'
+	rollup: 'npm:@rollup/wasm-node@*',
+	lightningcss: 'npm:lightningcss-wasm@*'
 };
 
 /**
@@ -93,9 +94,9 @@ export const WASM_BUNDLERS = {
 const ROLLDOWN_WASM = { '@rolldown/binding-wasm32-wasi': '*' };
 
 const FRAMEWORK_RULES: FrameworkRule[] = [
-	// Every repo npm installs: esbuild/rollup can end up in the tree transitively (a plugin, a test
-	// runner, a framework CLI) even when nothing at the top level names them, so this isn't
-	// conditional on what the manifest declares. A repo that already depends on either directly
+	// Every repo npm installs: esbuild/rollup/lightningcss can end up in the tree transitively (a
+	// plugin, a test runner, a framework CLI) even when nothing at the top level names them, so this
+	// isn't conditional on what the manifest declares. A repo that already depends on one directly
 	// needs that entry rewritten to match too, or npm rejects the override as conflicting with a
 	// direct dependency. pnpm reads neither field — `pnpm-workspace.ts` writes its overrides to the
 	// one file it does read, and pnpm applies those to direct dependencies as well.
@@ -158,10 +159,17 @@ function nextDevWithWebpack(script: string | undefined, deps: DeclaredDeps): str
 	return withoutTurbopack.replace(/\bnext\b(?:\s+dev\b)?(?!\s+[a-z])/, '$& --webpack');
 }
 
+/** An exclusive bound as the highest version it lets in: `<8` and `<8.0.0` as 7, `<8.2.0` as 8.1. */
+function inclusiveBounds(spec: string): string {
+	return spec.replace(/<\s*(\d+)(?:\.(\d+))?(?:\.0)?(?![.\d])/g, (_, major, minor) =>
+		Number(minor) > 0 ? `${major}.${Number(minor) - 1}` : String(Number(major) - 1)
+	);
+}
+
 /** Highest major the spec could install. Null means no ceiling at all. */
 function highestMajor(spec: string): number | null {
 	if (spec.includes('>') && !spec.includes('<')) return null;
-	const versions = spec.match(/\d+(?:\.\d+)*/g);
+	const versions = inclusiveBounds(spec).match(/\d+(?:\.\d+)*/g);
 	if (!versions) return null;
 	return Math.max(...versions.map((version) => Number.parseInt(version, 10)));
 }
@@ -170,7 +178,7 @@ function highestMajor(spec: string): number | null {
 function highestMinor(spec: string, major: number): number {
 	// A caret or a bare major floats the minor: `^8.1.1` installs 8.2 today, so it reads as 8.x.
 	if (spec.includes('^')) return Infinity;
-	const minors = (spec.match(/\d+(?:\.\d+)*/g) ?? [])
+	const minors = (inclusiveBounds(spec).match(/\d+(?:\.\d+)*/g) ?? [])
 		.map((version) => version.split('.').map(Number))
 		.filter(([declared]) => declared === major)
 		.map(([, minor]) => minor ?? Infinity);

@@ -4,6 +4,7 @@ import type { ToolId } from '$lib/config/tools';
 import { specPath, type RepoSpec } from '$lib/github/parse';
 import { decodeProjectLink } from '$lib/ide/project-link';
 import { decodeSharedProject } from '$lib/java/shared-project';
+import type { ThemeSetting } from '$lib/stores/theme.svelte';
 import { VIEWS, type View } from './options';
 
 export type EmbedTarget =
@@ -63,8 +64,18 @@ export function projectUrl(target: EmbedTarget): string | null {
 	return null;
 }
 
-/** Ids, view names and repo paths need no escaping, so the query reads like the docs. */
-export function embedUrl(target: EmbedTarget, views: readonly View[], keyless: boolean): string {
+/**
+ * Ids, view names and repo paths need no escaping, so the query reads like the docs. `theme` is
+ * always written, even `dark`. Without it an embed uses the theme saved in its own storage, else
+ * dark. On another site that storage is always empty, so it comes out dark, but the builder's own
+ * live preview shares browsercode.io's storage and would show the site's theme, not the one picked.
+ */
+export function embedUrl(
+	target: EmbedTarget,
+	views: readonly View[],
+	keyless: boolean,
+	theme: ThemeSetting
+): string {
 	const params: string[] = [];
 	if (target.kind === 'framework') params.push(`framework=${target.id}`);
 	if (target.kind === 'java') params.push('runtime=cheerpj', `framework=${target.example}`);
@@ -74,6 +85,7 @@ export function embedUrl(target: EmbedTarget, views: readonly View[], keyless: b
 	if (views.length < VIEWS.length)
 		params.push(`view=${VIEWS.filter((v) => views.includes(v)).join(',')}`);
 	if (keyless) params.push('apiKey=');
+	params.push(`theme=${theme}`);
 	const query = params.length ? `?${params.join('&')}` : '';
 	return `/embed${query}${target.kind === 'link' ? `#${target.hash}` : ''}`;
 }

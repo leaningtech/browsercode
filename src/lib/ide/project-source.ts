@@ -3,6 +3,7 @@
  */
 import type { RuntimeId } from '$lib/config/frameworks';
 import type { EmbedTarget } from '$lib/embed/url';
+import type { RepoSpec } from '$lib/github/parse';
 import type { JavaVersion } from '$lib/java/versions';
 import type { WorkspaceFs } from './workspace-fs';
 
@@ -48,6 +49,8 @@ export type ProjectSource = {
 	keyless?: boolean;
 	/** What this session cloned, for the bug report's repo field. */
 	repo?: { url: string; ref: string };
+	/** The GitHub URL this session opened, parsed; only a clone has one to make a badge from. */
+	repoSpec?: RepoSpec;
 	/** Fetched before the runtime boots, so the file tree renders while the project arrives. */
 	listFiles: () => Promise<string[]>;
 	hydrate: (ctx: BootContext, files: string[]) => Promise<void>;

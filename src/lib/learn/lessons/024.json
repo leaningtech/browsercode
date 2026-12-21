@@ -1,0 +1,66 @@
+{
+	"id": "024",
+	"series": "bug-hunt",
+	"title": "Ticket 1 is still there",
+	"topic": "List.remove(int) removes by index",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"hook": {
+		"setup": "tickets: [1, 2, 3]",
+		"line": "tickets.remove(1)",
+		"ask": "tickets → ?"
+	},
+	"script": [
+		{
+			"say": "Ticket 1 got cancelled. Remove it from the list 🎟️",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["[2, 3]", "[1, 3]", "[1, 2, 3]", "Error"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "[1, 3]"
+			}
+		},
+		{
+			"say": "remove(1) removes the item at *position* 1…",
+			"highlight": [4, 4]
+		},
+		{
+			"say": "…and position 1 holds ticket 2. Counting starts at 0 😬"
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "tickets.remove(1);",
+				"replace": "tickets.remove(Integer.valueOf(1));"
+			}
+		},
+		{
+			"run": {
+				"expect": "[2, 3]"
+			}
+		},
+		{
+			"say": "Integer.valueOf(1) means the value 1, not a position ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  List<Integer> tickets = new ArrayList<>();\n  tickets.addAll(List.of(1, 2, 3));\n  tickets.remove(1);\n  System.out.println(tickets);\n}\n"
+		}
+	]
+}

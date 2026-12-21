@@ -1,0 +1,65 @@
+{
+	"id": "025",
+	"series": "guess-the-output",
+	"title": "alice comes after Zoe",
+	"topic": "string sorting is case-sensitive",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"hook": {
+		"line": "'a' < 'Z'",
+		"ask": "true or false?"
+	},
+	"script": [
+		{
+			"say": "Sorting the class list. Where does alice go? 📋",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["[alice, Bob, Zoe]", "[Bob, Zoe, alice]", "[Zoe, Bob, alice]", "Error"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "[Bob, Zoe, alice]"
+			}
+		},
+		{
+			"say": "Strings sort by character code, and capitals come first…",
+			"highlight": [3, 3]
+		},
+		{
+			"say": "…'Z' is 90 and 'a' is 97. So 'a' < 'Z' is *false*."
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "Arrays.sort(names);",
+				"replace": "Arrays.sort(names,\n    String.CASE_INSENSITIVE_ORDER);"
+			}
+		},
+		{
+			"run": {
+				"expect": "[alice, Bob, Zoe]"
+			}
+		},
+		{
+			"say": "Ignore case when you sort names ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  String[] names = {\"Zoe\", \"alice\", \"Bob\"};\n  Arrays.sort(names);\n  System.out.println(List.of(names));\n}\n"
+		}
+	]
+}

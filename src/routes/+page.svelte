@@ -5,6 +5,7 @@
 	import browserpodLogo from '$lib/assets/browserpod.svg';
 	import heroDust from '$lib/assets/hero-dust.webp';
 	import BrowserCodeLogo from '$lib/components/BrowserCodeLogo.svelte';
+	import ChristmasLights from '$lib/components/ChristmasLights.svelte';
 	import { aboutPanelState } from '$lib/stores/aboutPanel.svelte';
 
 	let panelScroll = $state<HTMLDivElement>();
@@ -125,7 +126,8 @@
 				them instantly.
 			</p>
 
-			<div class="grid w-full max-w-xl gap-3 sm:grid-cols-2">
+			<div class="relative grid w-full max-w-xl gap-3 sm:grid-cols-2">
+				<ChristmasLights spot="home" class="w-[118%] sm:w-[108%]" />
 				<!-- One door for every language: /ide picks between them, with room to say how they differ. -->
 				<!-- Links, not buttons, so crawlers follow them; data-sveltekit-reload keeps the full page
 				     load these always did. -->

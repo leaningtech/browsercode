@@ -1,4 +1,5 @@
 import { docsEntries, findDocsEntry } from '$lib/config/docs';
+import { frameworkConfigs, frameworkRailItems, resolveFrameworkId } from '$lib/config/frameworks';
 import { findJavaGuide } from '$lib/config/java-guides';
 import { isEnabledTool, toolItems } from '$lib/config/tools';
 import { findLesson } from '$lib/learn/lessons';
@@ -23,6 +24,24 @@ export const JAVA_SITE_NAME = 'BrowserCode powered by CheerpJ';
  */
 const NOINDEX_ROUTES = ['/embed', '/learn'];
 
+/** The template write-ups, `src/lib/content/frameworks/<id>.md`. Only the glob's keys are used. */
+const FRAMEWORK_WRITEUPS = Object.keys(
+	import.meta.glob('/src/lib/content/frameworks/*.md', { query: '?raw' })
+);
+
+/**
+ * The framework playground pages, /ide/<id>: one per JavaScript template, but only once the
+ * template has its write-up. A template added to the IDE before its page is written is still
+ * prerendered at /ide/<id>, with `noindex`, so it never reaches search as a thin page.
+ */
+export const FRAMEWORK_PATHS: readonly string[] = frameworkRailItems
+	.filter(({ id }) => FRAMEWORK_WRITEUPS.includes(`/src/lib/content/frameworks/${id}.md`))
+	.map(({ id }) => `/ide/${id}`);
+
+/** A framework page's heading, and its title before the site name. */
+export const playgroundHeading = (label: string) =>
+	`${label} playground online: run it in your browser`;
+
 /**
  * The pages we want in search results: listed in /sitemap.xml and given a canonical link, while
  * every other prerendered page gets `noindex` (hooks.server.ts) — NOINDEX_ROUTES plus the agent
@@ -34,10 +53,11 @@ const NOINDEX_ROUTES = ['/embed', '/learn'];
  * /<tool> URLs are redirected in static/_redirects.
  *
  * Static routes are found on disk, so a new page is indexed unless it opts out above; only the
- * glob's keys are used, nothing is imported. Dynamic routes are skipped, except agent pages,
- * which come from the registry so enabling or dropping a tool updates the list.
+ * glob's keys are used, nothing is imported. Dynamic routes are skipped, except agent pages and
+ * framework pages, which come from their registries so enabling or dropping one updates the list.
  */
 export const INDEXABLE_PATHS: readonly string[] = [
+	...FRAMEWORK_PATHS,
 	...Object.keys(import.meta.glob('/src/routes/**/+page.svelte'))
 		.map(
 			(file) =>
@@ -124,6 +144,17 @@ function baseMeta(
 					routeId === '/docs' ? 'Documentation' : `${entry.label} · Docs`
 				),
 				description: entry.description
+			};
+		}
+	}
+	// Before the general /ide case: each framework page has its own title, for its own searches.
+	if (routeId === '/ide/[framework]') {
+		const framework = resolveFrameworkId(params.framework ?? null);
+		if (framework) {
+			const { label } = frameworkConfigs[framework];
+			return {
+				title: titled(playgroundHeading(label)),
+				description: `Run a working ${label} project in your browser tab on Node.js compiled to WebAssembly (Wasm): editor, terminal and live preview. Free, no login.`
 			};
 		}
 	}
@@ -220,7 +251,10 @@ export function llmsPages(): { path: string; name: string; description: string }
 /** pageMeta() from a URL path rather than a route id, for prerendered static paths. */
 export function metaForPath(path: string): PageMeta {
 	const tool = path.match(/^\/agents\/([^/]+)$/)?.[1];
-	return pageMeta(tool ? '/agents/[tool]' : path, { tool });
+	if (tool) return pageMeta('/agents/[tool]', { tool });
+	const framework = FRAMEWORK_PATHS.includes(path) ? path.slice('/ide/'.length) : undefined;
+	if (framework) return pageMeta('/ide/[framework]', { framework });
+	return pageMeta(path);
 }
 
 /**

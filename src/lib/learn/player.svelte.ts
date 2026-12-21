@@ -33,6 +33,15 @@ const SELECTION_HOLD = 450;
 const END_CARD = 3200;
 /** A window appears before Swing has painted into it. */
 const PAINT_DELAY = 900;
+/**
+ * A hooked reel's opening: long enough to read the question and the line under it, short of the
+ * 3 s where most viewers decide to stay. Then it becomes the editor.
+ */
+const HOOK = 2500;
+const HANDOFF = 600;
+/** The pointer's trip to Run, and how long the button stays pressed. */
+const POINTER = 550;
+const PRESS = 180;
 
 class Cancelled extends Error {}
 
@@ -68,6 +77,17 @@ export class LessonPlayer {
 	/** True while the recorder must not advance the clock: Java is busy in real time. */
 	busy = $state(false);
 	done = $state(false);
+	/**
+	 * A reel with a hook opens on it, then hands over to the browser tab: `handoff` goes from 0 to
+	 * 1 as it does. `pointer` is how far the pointer has travelled to Run, null when it's hidden.
+	 */
+	readonly hooked: boolean;
+	phase = $state<'hook' | 'tab'>('tab');
+	handoff = $state(1);
+	pointer = $state<number | null>(null);
+	pressed = $state(false);
+	/** How far through its reading time the caption is, for a hooked reel's word-by-word captions. */
+	spoken = $state(1);
 	readonly cues: Cue[] = [];
 
 	/** Every file as it stands, edits included; `code` shows a prefix of the one on screen. */
@@ -84,6 +104,7 @@ export class LessonPlayer {
 	constructor(lesson: Lesson, mode: Mode) {
 		this.lesson = lesson;
 		this.mode = mode;
+		this.hooked = mode === 'record' && !!lesson.hook;
 		this.java = new LessonJava(lesson.java);
 		this.java.onOutput = (text, kind) => this.print(text, kind);
 		this.java.onWaiting = (waiting) => {
@@ -116,6 +137,7 @@ export class LessonPlayer {
 		const generation = ++this.generation;
 		this.reset();
 		try {
+			if (this.hooked) await this.playHook(generation);
 			for (let i = 0; i < this.lesson.script.length; i++) {
 				this.check(generation);
 				this.stepIndex = i;
@@ -193,8 +215,9 @@ export class LessonPlayer {
 		this.highlight = null;
 		this.cursor = null;
 		this.selection = null;
-		// The puzzle is the hook: its answers show from the start, while the code types.
-		const opening = this.openingQuiz();
+		// The puzzle is the hook: its answers show from the start, while the code types. Under a
+		// hook they wait for the editor, since they can name output the hook doesn't show.
+		const opening = this.hooked ? undefined : this.openingQuiz();
 		this.quiz = opening
 			? { ...opening.quiz, remaining: null, picked: null, revealed: false }
 			: null;
@@ -204,7 +227,41 @@ export class LessonPlayer {
 		this.finished = false;
 		this.endCard = false;
 		this.done = false;
+		this.phase = this.hooked ? 'hook' : 'tab';
+		this.handoff = this.hooked ? 0 : 1;
+		this.pointer = null;
+		this.pressed = false;
+		this.spoken = 1;
 		this.cues.length = 0;
+	}
+
+	/**
+	 * The opening question over the hook, then the code appears whole, already typed: the
+	 * script's opening caption and typing have nothing left to do. No line is highlighted, since
+	 * that would dim the code the quiz is about and point at the bug.
+	 */
+	private async playHook(generation: number): Promise<void> {
+		const first = this.lesson.script[0];
+		if (first && 'say' in first) this.caption = first.say;
+		const content = this.files[this.file];
+		await this.clock.wait(HOOK);
+		this.check(generation);
+		this.code = content;
+		this.typed[this.file] = content.length;
+		this.phase = 'tab';
+		await this.clock.animate(HANDOFF, (progress) => (this.handoff = progress));
+		this.check(generation);
+	}
+
+	/** The pointer goes to Run and presses it, in a hooked reel. */
+	private async pressRun(generation: number): Promise<void> {
+		this.pointer = 0;
+		await this.clock.animate(POINTER, (progress) => (this.pointer = progress));
+		this.check(generation);
+		this.pressed = true;
+		await this.clock.wait(PRESS);
+		this.check(generation);
+		this.pressed = false;
 	}
 
 	private handOver(): void {
@@ -238,15 +295,21 @@ export class LessonPlayer {
 			// that types rather than stopping the typing. So the opening question shows over code
 			// that is already typing, with no still frames to swipe past.
 			if (!step.highlight && next && 'type' in next) {
-				this.readUntil = this.clock.now + reading;
+				// Under a hook the opening question had its reading time over the hook.
+				this.readUntil = this.hooked && this.stepIndex === 0 ? 0 : this.clock.now + reading;
+			} else if (this.hooked) {
+				await this.clock.animate(reading, (progress) => (this.spoken = progress));
 			} else {
 				await this.clock.wait(reading);
 			}
 		} else if ('type' in step) {
+			// The hook already put this file on screen whole.
+			if (this.hooked && this.typed[step.type.file] >= this.files[step.type.file].length) return;
 			this.highlight = step.highlight ?? null;
 			await this.type(step, generation);
 			await this.clock.wait(Math.max(hold, AFTER_TYPING, this.readUntil - this.clock.now));
 		} else if ('edit' in step) {
+			this.pointer = null;
 			this.highlight = step.highlight ?? null;
 			await this.edit(step, generation);
 			await this.clock.wait(Math.max(hold, AFTER_TYPING));
@@ -255,6 +318,7 @@ export class LessonPlayer {
 		} else if ('run' in step) {
 			if (step.highlight) this.highlight = step.highlight;
 			this.cursor = null;
+			if (this.hooked) await this.pressRun(generation);
 			await this.runFiles(step.run, generation);
 			this.check(generation);
 			if (this.quiz && !this.quiz.revealed) {
@@ -342,8 +406,9 @@ export class LessonPlayer {
 	private async ask({ quiz, hold }: QuizStep, generation: number): Promise<void> {
 		this.cursor = null;
 		const seconds = quiz.seconds ?? 3;
-		// A visitor may have picked while the code typed, when this quiz was already on screen.
-		const shown = this.quiz?.options === quiz.options && !this.quiz.revealed;
+		// A visitor may have picked while the code typed, when this quiz was already on screen. Not
+		// `this.quiz.options === quiz.options`: $state proxies the array, so that never matches.
+		const shown = quiz === this.openingQuiz()?.quiz && !this.quiz?.revealed;
 		const picked = shown ? (this.quiz?.picked ?? null) : null;
 		this.quiz = {
 			...quiz,
