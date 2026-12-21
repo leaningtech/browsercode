@@ -46,7 +46,13 @@ export type ProjectBuild = {
 export type TemplateProject = Partial<
 	Pick<
 		ProjectSource,
-		'workdir' | 'userImage' | 'env' | 'installCommands' | 'build' | 'startCommand'
+		| 'workdir'
+		| 'userImage'
+		| 'env'
+		| 'installPrograms'
+		| 'installCommands'
+		| 'build'
+		| 'startCommand'
 	>
 >;
 
@@ -81,6 +87,11 @@ export type ProjectSource = {
 	/** Runs once the files are readable, before the first tab opens. */
 	prepare?: (ctx: BootContext) => Promise<void>;
 	initialFile: (files: string[]) => string | undefined;
+	/**
+	 * Puts programs no disk image carries into the pod, as the install stage starts and before
+	 * `installCommands`. The page downloads them: see `downloadProgram`.
+	 */
+	installPrograms?: (ctx: BootContext) => Promise<void>;
 	/** Commands run in order before the start command. */
 	installCommands: () => ProjectCommand[];
 	/**

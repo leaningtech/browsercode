@@ -119,6 +119,7 @@ export class PodRuntime implements IdeRuntime {
 	async launch(): Promise<void> {
 		const ctx = this.context();
 		this.env?.onStage(SETUP);
+		await this.source.installPrograms?.(ctx);
 		for (const { command, env } of this.source.installCommands()) {
 			if (ctx.cancelled()) return;
 			await this.runCommand(command, env);
