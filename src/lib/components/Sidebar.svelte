@@ -8,6 +8,7 @@
 	import { toolItems } from '$lib/config/tools';
 	import {
 		frameworkRailItems,
+		goRailItems,
 		javaGroups,
 		languageById,
 		type Language,
@@ -24,13 +25,14 @@
 
 	let isHome = $derived($page.route.id === '/');
 	let isAgentsSection = $derived($page.route.id?.startsWith('/agents') ?? false);
-	// /ide is JavaScript and /java is Java: two destinations under one IDE entry, which the rail
-	// nested beneath it lights one of.
+	// /ide is JavaScript, /java is Java and /go is Go: destinations under one IDE entry, which the
+	// rail nested beneath it lights one of.
 	let isJavaSection = $derived($page.route.id === '/java');
+	let isGoSection = $derived($page.route.id === '/go');
 	let isJsSection = $derived($page.route.id?.startsWith('/ide') ?? false);
 	let isRepoSection = $derived($page.route.id?.startsWith('/github/') ?? false);
 	let isCloneSection = $derived($page.route.id?.startsWith('/github') ?? false);
-	let isIdeSection = $derived(isJsSection || isJavaSection);
+	let isIdeSection = $derived(isJsSection || isJavaSection || isGoSection);
 	let isDocsSection = $derived($page.route.id?.startsWith('/docs') ?? false);
 
 	// Route id rather than pathname, so a trailing slash cannot break the match.
@@ -54,32 +56,37 @@
 	// the picker too. See route-project.ts.
 	let opensAProject = $derived(opensProject($page.route.id, $page.url));
 
-	// A bare picker (the /agents index, the /ide or /java landing) already lists its own choices on
+	// A bare picker (the /agents index, the /ide, /java or /go landing) already lists its own choices on
 	// the page, so the matching sidebar menu stays hidden there and shows a plain tooltip instead;
 	// once something is running, it becomes a handy shortcut to switch without leaving the session.
 	let isAgentsIndexOnly = $derived($page.route.id === '/agents');
 	let isIdeLandingOnly = $derived($page.route.id === '/ide' && !opensAProject);
 	let isJavaLandingOnly = $derived(isJavaSection && !opensAProject);
+	let isGoLandingOnly = $derived(isGoSection && !opensAProject);
 
 	let isActiveAgentSession = $derived($page.route.id === '/agents/[tool]');
 	// A booted framework (/ide?framework=...) or cloned GitHub repo (/github/...) — the bare
 	// landing picker has nothing running yet, so it's excluded.
 	let isActiveIdeSession = $derived((isJsSection || isRepoSection) && opensAProject);
 	let isActiveJavaSession = $derived(isJavaSection && opensAProject);
+	let isActiveGoSession = $derived(isGoSection && opensAProject);
 
 	// Full reloads are deliberate here: they're the teardown mechanism for a running pod
 	// (see CLAUDE.md). Every cross-section navigation in this file goes through them. Leaving an
 	// active agent or IDE session asks for confirmation first, since it would tear down a live
 	// terminal/dev server.
 	function navigate(path: string) {
-		navigateWithLeaveGuard(path, isActiveAgentSession || isActiveIdeSession || isActiveJavaSession);
+		navigateWithLeaveGuard(
+			path,
+			isActiveAgentSession || isActiveIdeSession || isActiveJavaSession || isActiveGoSession
+		);
 	}
 
 	// Flyout visibility is tracked explicitly (rather than relying on CSS :hover + a bridging
 	// gap) so a brief, imperfect mouse path from the icon into a tall menu doesn't close it —
 	// mouseenter/mouseleave fire on this whole wrapper (button + menu together), and closing
 	// waits a beat in case the pointer re-enters.
-	type FlyoutId = 'agents' | 'ide-js' | 'ide-java' | 'docs' | 'help';
+	type FlyoutId = 'agents' | 'ide-js' | 'ide-java' | 'ide-go' | 'docs' | 'help';
 
 	/** Grace period before a hovered-open rail or menu folds away, shared by both. */
 	const CLOSE_DELAY_MS = 400;
@@ -112,6 +119,14 @@
 			open: (item) => `/java?example=${item.example}`,
 			current: () => isJavaSection,
 			landingOnly: () => isJavaLandingOnly
+		},
+		{
+			...languageById.go,
+			flyout: 'ide-go',
+			groups: [{ id: 'examples', label: 'Examples', items: goRailItems }],
+			open: (item) => `/go?example=${item.example}`,
+			current: () => isGoSection,
+			landingOnly: () => isGoLandingOnly
 		}
 	];
 

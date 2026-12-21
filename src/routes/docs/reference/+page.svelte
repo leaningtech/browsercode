@@ -49,6 +49,12 @@
 			></tr
 		>
 		<tr><td><code>/java#&lt;project&gt;</code></td><td>A shared Java project.</td></tr>
+		<tr><td><code>/go</code></td><td>The Go example picker.</td></tr>
+		<tr
+			><td><code>/go?example=&lt;name&gt;</code></td><td
+				>A Go example. See <a href="#go">/go</a>.</td
+			></tr
+		>
 		<tr><td><code>/agents</code></td><td>The agent picker.</td></tr>
 		<tr
 			><td><code>/agents/&lt;tool&gt;</code></td><td
@@ -312,6 +318,32 @@
 	<code>shapes</code> for versions below 21.
 </p>
 
+<h2 id="go">/go</h2>
+
+<table>
+	<thead>
+		<tr><th>Parameter</th><th>Value</th></tr>
+	</thead>
+	<tbody>
+		<tr
+			><td><code>example</code></td><td
+				>An example name or id. An unknown value opens the picker.</td
+			></tr
+		>
+	</tbody>
+</table>
+
+<h3>Go examples</h3>
+
+<table>
+	<thead>
+		<tr><th>Name</th><th>Id</th><th>Example</th></tr>
+	</thead>
+	<tbody>
+		<tr><td><code>todo</code></td><td><code>go-todo</code></td><td>Todo List</td></tr>
+	</tbody>
+</table>
+
 <h2 id="agents">/agents</h2>
 
 <table>
@@ -364,6 +396,12 @@
 			></tr
 		>
 		<tr
+			><td><code>language</code></td><td
+				><code>go</code> for Go. <code>framework</code> then takes a Go example name or id, and
+				defaults to <code>todo</code>.</td
+			></tr
+		>
+		<tr
 			><td><code>runtime</code></td><td
 				><code>cheerpj</code> for Java. <code>framework</code> then takes a Java example name or id,
 				and defaults to <code>helloworld</code>.</td
@@ -401,8 +439,9 @@
 
 <ul>
 	<li>
-		The source is the first of these that is present: <code>agent</code>, <code>runtime</code>, the
-		hash, <code>repo</code>, <code>framework</code>. With none, the <code>express</code> template boots.
+		The source is the first of these that is present: <code>agent</code>, <code>language</code>,
+		<code>runtime</code>, the hash, <code>repo</code>, <code>framework</code>. With none, the
+		<code>express</code> template boots.
 	</li>
 	<li>A value that cannot be resolved shows an error instead of booting.</li>
 	<li>
@@ -451,7 +490,7 @@
 		>
 		<tr
 			><td>Languages</td><td
-				>Node.js 22, <code>python3</code> (standard library only), prebuilt Rust programs.</td
+				>Node.js 22, <code>python3</code> (standard library only), prebuilt Rust programs, Go in Go projects.</td
 			><td>Java 8, 11, 17, 21, 25.</td></tr
 		>
 		<tr

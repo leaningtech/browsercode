@@ -51,6 +51,7 @@ export type TemplateProject = Partial<
 		| 'env'
 		| 'installPrograms'
 		| 'installCommands'
+		| 'setupLabel'
 		| 'build'
 		| 'startCommand'
 	>
@@ -65,6 +66,8 @@ export type ProjectSource = {
 	label: string;
 	/** Names the hydrate step in the preview loader's boot log. */
 	hydrateLabel: string;
+	/** Names the install step there, where that isn't "installing dependencies". */
+	setupLabel?: string;
 	/** Where the project lands; runtime paths resolve against it. */
 	workdir: string;
 	/** Preview is pinned to this port when set. Unknown for an arbitrary repo. */

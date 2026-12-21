@@ -4,9 +4,9 @@
 </script>
 
 <p>
-	An embed runs BrowserCode inside your own page: a template, a cloned repo, a coding agent or a
-	Java project, with the panes you choose. Use it to add a runnable example to a tutorial or blog
-	post.
+	An embed runs BrowserCode inside your own page: a template, a cloned repo, a coding agent, a Java
+	project or a Go project, with the panes you choose. Use it to add a runnable example to a tutorial
+	or blog post.
 </p>
 
 <div class="docs-note">
@@ -21,8 +21,8 @@
 
 <p>
 	The <a href={resolve('/embed/builder')}>embed builder</a> generates the snippet for you. Choose a
-	template, a GitHub repo, an agent, a Java example or a shared link. Then select the panes to show
-	and copy the snippet. A live preview shows the result. In the IDE, the <strong>Embed</strong> button
+	template, a GitHub repo, an agent, a Java or Go example or a shared link. Then select the panes to
+	show and copy the snippet. A live preview shows the result. In the IDE, the <strong>Embed</strong> button
 	does the same for the open project.
 </p>
 <p>
