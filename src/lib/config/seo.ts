@@ -87,7 +87,7 @@ const list = (items: string[]) =>
 const HOME: Omit<PageMeta, 'site'> = {
 	title: `${SITE_NAME}: code in your browser tab, free and no login`,
 	description:
-		'BrowserCode is an open playground: no login, free and unlimited. Run frameworks, GitHub repos, Java and AI coding agents in your browser tab. Powered by BrowserPod.'
+		'BrowserCode is an open playground: no login, free and unlimited. Run frameworks, GitHub repos, Java, Go and AI coding agents in your browser tab. Powered by BrowserPod.'
 };
 
 export const NOT_FOUND: PageMeta = {
@@ -172,6 +172,13 @@ function baseMeta(
 				'Compile and run Java 8 to 25, Swing included, in your browser tab. Free, no login. Formerly JavaFiddle.'
 		};
 	}
+	if (routeId === '/go') {
+		return {
+			title: titled('Go Playground'),
+			description:
+				'Build and run Go web apps in your browser tab, with the Go toolchain on BrowserPod. Free, no login.'
+		};
+	}
 	if (routeId === '/learn') {
 		return {
 			title: titledJava('Learn Java'),
@@ -225,6 +232,7 @@ export const COMPANIONS: Readonly<Record<string, string>> = Object.fromEntries(
 	[
 		['/ide', '/docs/ide'],
 		['/java', '/docs/ide/java'],
+		['/go', '/docs/ide/go'],
 		...enabledTools.map((t) => [`/agents/${t.id}`, `/docs/agents/${t.id}`])
 	].filter(([page, doc]) => INDEXABLE_PATHS.includes(page) && findDocsEntry(doc))
 );

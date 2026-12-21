@@ -14,6 +14,7 @@ import docker from '@shikijs/langs/docker';
 import graphql from '@shikijs/langs/graphql';
 import html from '@shikijs/langs/html';
 import ini from '@shikijs/langs/ini';
+import go from '@shikijs/langs/go';
 import java from '@shikijs/langs/java';
 import javascript from '@shikijs/langs/javascript';
 import json from '@shikijs/langs/json';
@@ -77,6 +78,7 @@ async function installHighlighting(): Promise<void> {
 		langs: [
 			css,
 			docker,
+			go,
 			graphql,
 			html,
 			ini,

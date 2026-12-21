@@ -56,7 +56,7 @@ export class PodRuntime implements IdeRuntime {
 		this.stages = [
 			'booting BrowserPod',
 			source.hydrateLabel,
-			'installing dependencies',
+			source.setupLabel ?? 'installing dependencies',
 			build ? 'building and running' : 'starting dev server'
 		];
 		if (build) this.run = () => this.buildAndStart(build);
