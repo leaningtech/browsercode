@@ -25,7 +25,10 @@ const dismissed = new SvelteSet<string>(readDismissed());
 export function currentAnnouncement(routeId: string | null): Announcement | undefined {
 	const id = routeId ?? '';
 	const covers = (route: string): boolean => id === route || id.startsWith(`${route}/`);
-	return announcements.find((a) => (!a.routes || a.routes.some(covers)) && !dismissed.has(a.id));
+	return announcements.find(
+		(a) =>
+			(!a.routes || a.routes.some(covers)) && !a.excludeRoutes?.some(covers) && !dismissed.has(a.id)
+	);
 }
 
 export function dismissAnnouncement(id: string): void {
