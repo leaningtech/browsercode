@@ -16,7 +16,7 @@
 		<h3 class="mb-2 text-[14px] font-semibold text-bc-text">No page to preview</h3>
 		<p class="text-[12px] leading-relaxed break-words text-bc-text-muted">
 			{#if running}
-				The program is running in the terminal, where you can read its output and type its input.
+				The program is running in the Output tab, where you can read its output and type its input.
 			{:else}
 				The program has finished or failed to build. Check the terminal for its output.
 			{/if}
