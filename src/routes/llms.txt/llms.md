@@ -263,7 +263,7 @@ With `autorun=0`, the preview holds the Run button.
 Agents behave a little differently inside a frame: `claude` opens a new tab for its OAuth sign-in,
 `codex` asks for an OpenAI API key inside the frame and `pi` installs from npm on its first
 launch. The one-session-per-agent rule still applies, across embeds and tabs alike. Every embed
-carries a small BrowserCode badge linking back to browsercode.io.
+on another site carries a small BrowserCode badge linking back to browsercode.io.
 
 An empty `apiKey=` runs the embed in keyless mode, with no BrowserPod API key: a `framework`
 template installs and runs but has no live preview, and `repo` and `agent` embeds do not boot at
