@@ -3,7 +3,7 @@
  * initialized once per page, so every caller shares one load.
  */
 
-export const CHEERPJ_VERSION = '5.0';
+export const CHEERPJ_VERSION = '5.1';
 
 /**
  * A CheerpJ nightly until a release ships the features the IDE relies on. `VITE_CHEERPJ_LOADER`

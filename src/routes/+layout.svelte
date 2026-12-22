@@ -16,7 +16,7 @@
 	import { opensProject } from '$lib/ide/route-project';
 	import { zenState } from '$lib/stores/zen.svelte';
 	import { aboutPanelState } from '$lib/stores/aboutPanel.svelte';
-	import { announcementState } from '$lib/stores/announcement.svelte';
+	import { currentAnnouncement } from '$lib/stores/announcement.svelte';
 	import { isRetracing, navigateWithLeaveGuard } from '$lib/stores/leaveWarning.svelte';
 
 	let { children } = $props();
@@ -35,10 +35,11 @@
 	// Shared with Sidebar.svelte, which gates the leave-session warning off the same answer.
 	let opensAProject = $derived(opensProject($page.route.id, $page.url));
 	let isPlaygroundLanding = $derived(
-		($page.route.id === '/ide' || $page.route.id === '/java') && !opensAProject
+		($page.route.id === '/ide' || $page.route.id === '/java' || $page.route.id === '/go') &&
+			!opensAProject
 	);
 
-	// Show on the landing surfaces (Home, /agents, /github, the bare IDE and Java pickers) and
+	// Show on the landing surfaces (Home, /agents, /github, the bare IDE, Java and Go pickers) and
 	// during tour step 6 (the "star us" slide).
 	let showRibbon = $derived(
 		!zenState.on &&
@@ -51,8 +52,8 @@
 	);
 
 	// A booted session: a running agent, an IDE session backed by a framework template or a cloned
-	// repo, or a Java project. The bare pickers (/agents, and an /ide or /java URL with nothing to
-	// open) aren't booted yet.
+	// repo, or a Java or Go project. The bare pickers (/agents, and an /ide, /java or /go URL with
+	// nothing to open) aren't booted yet.
 	let isBootedSession = $derived($page.route.id === '/agents/[tool]' || opensAProject);
 
 	// An in-app link or Back would swap the page without a reload, so the session's pod outlives
@@ -67,10 +68,9 @@
 		if (isRetracing()) location.reload();
 	});
 
-	// Everywhere but a booted session (whose vertical space belongs to the terminal and editor),
-	// zen mode, embeds and lessons, until dismissed.
-	let showAnnouncement = $derived(
-		!zenState.on && !bare && !isBootedSession && !announcementState.dismissed
+	// A booted session needs the height for its terminal and editor.
+	let announcement = $derived(
+		zenState.on || bare || isBootedSession ? undefined : currentAnnouncement($page.route.id)
 	);
 
 	let meta = $derived($page.status === 404 ? NOT_FOUND : pageMeta($page.route.id, $page.params));
@@ -114,8 +114,8 @@
 	     starting at the sidebar's right edge. Everything below sizes off its flex parent (nothing
 	     else in the app sets its own viewport height), so the shell simply gets shorter by the
 	     stripe's height, and snaps back to the original full-height layout once it unmounts. -->
-	{#if showAnnouncement}
-		<AnnouncementBar />
+	{#if announcement}
+		<AnnouncementBar {announcement} />
 	{/if}
 
 	<div class="flex min-h-0 flex-1 overflow-hidden">
@@ -143,7 +143,7 @@
 				rel="noopener noreferrer"
 				aria-label="Star this project on GitHub"
 				data-tour-target="github-ribbon"
-				class="fixed right-5 hidden items-center gap-2 rounded-full border border-bc-border bg-bc-navy px-3.5 py-1.5 text-xs font-medium text-bc-mist no-underline shadow-lg shadow-black/20 transition-colors duration-150 hover:border-bc-ribbon-hover hover:text-bc-ribbon-hover md:flex {showAnnouncement
+				class="fixed right-5 hidden items-center gap-2 rounded-full border border-bc-border bg-bc-navy px-3.5 py-1.5 text-xs font-medium text-bc-mist no-underline shadow-lg shadow-black/20 transition-colors duration-150 hover:border-bc-ribbon-hover hover:text-bc-ribbon-hover md:flex {announcement
 					? 'top-[52px]'
 					: 'top-4'} {ribbonAboveTour ? 'z-[60]' : 'z-40'}"
 			>

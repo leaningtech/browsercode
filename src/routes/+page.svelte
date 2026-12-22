@@ -152,7 +152,7 @@
 						/>
 					</div>
 					<div class="text-[12.5px] leading-relaxed text-bc-mist">
-						Editor, terminal and live preview for web apps and Java
+						Editor, terminal and live preview for web apps, Java and Go
 					</div>
 				</a>
 				<a
@@ -182,7 +182,7 @@
 			</div>
 
 			<p class="mt-6 max-w-md text-[12px] leading-relaxed text-bc-text-muted">
-				Everything runs in WebAssembly in this tab: Node.js on <a
+				Everything runs in WebAssembly in this tab: Node.js and Go on <a
 					href="https://browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=home-hero"
 					target="_blank"
 					rel="noopener noreferrer"

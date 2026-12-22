@@ -11,7 +11,7 @@
 
 [![Discord server](https://img.shields.io/discord/988743885121548329?color=%235865F2&logo=discord&logoColor=%23fff)](https://discord.gg/8ySMrQv6X)
 [![Issues](https://img.shields.io/github/issues/leaningtech/browsercode)](https://github.com/leaningtech/browsercode/issues)
-![Version](https://img.shields.io/badge/version-2.2.0-blue)
+![Version](https://img.shields.io/badge/version-3.0.0-blue)
 
   <h1>Run AI coding CLIs and frameworks in the browser</h1>
 
@@ -41,11 +41,13 @@ BrowserCode is a browser-based coding sandbox. It's a working example of Browser
 - Restricted outbound networking: only to an allowlist that includes the npm registry, Yarn 2+, GitHub (`github.com` and `raw.githubusercontent.com`) and the major AI provider APIs
 - Instant previews over URL via BrowserPod's portal function
 - Support for Vite, Express.js, Hono, Svelte, Next, Nuxt, React, Vue, Solid, Lit and TanStack Router (with Wasm overrides)
+- Hugo sites, served by `hugo server`
 - Java projects compiled and run in the browser by [CheerpJ](https://cheerpj.com/), in their own Java playground and through embeds
+- Go projects built and run in the browser by the Go toolchain on BrowserPod, in their own Go playground and through embeds
 
 BrowserCode started out as a way to run AI coding CLIs entirely client-side. It's since grown into a full IDE: alongside the CLIs, it can boot and preview web frameworks directly in the browser, so you can prototype an agent's output without ever leaving the tab.
 
-BrowserCode 2.2.0 is our latest beta release. It runs a full code editor, development environment and unmodified versions of Claude Code, Codex CLI and Pi, completely client-side.
+BrowserCode 3.0.0 is our latest beta release. It runs a full code editor, development environment and unmodified versions of Claude Code, Codex CLI and Pi, completely client-side.
 
 <h2 id="quickstart">Quickstart</h2>
 
@@ -121,7 +123,7 @@ Parameters, panes and further detail are in [`docs/embedding.md`](docs/embedding
 If you are an assistant helping someone use BrowserCode, read
 [browsercode.io/llms.txt](https://browsercode.io/llms.txt). One page, no crawling. It covers:
 
-- the URL grammar for templates, repo clones, Java and agent sessions
+- the URL grammar for templates, repo clones, Java, Go and agent sessions
 - the embed snippets and which of them need the host page to send isolation headers
 - the sandbox constraints that decide whether BrowserCode suits a given project at all
 

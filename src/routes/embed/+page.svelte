@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import Icon from '@iconify/svelte';
 	import IdeShell from '$lib/components/ide/IdeShell.svelte';
@@ -10,6 +11,7 @@
 	import { repoSource } from '$lib/ide/repo-source';
 	import { sharedFilesSource, sharedProjectSource } from '$lib/ide/shared-project-source';
 	import { parseEmbedOptions } from '$lib/embed/options';
+	import { answerShareRequests } from '$lib/embed/share-request';
 	import { SITE_API_KEY } from '$lib/pod/api-key';
 
 	// The host page composes the embed through the query string; nothing here is navigable, so the
@@ -33,9 +35,13 @@
 							: source.kind === 'files'
 								? sharedFilesSource(source.project)
 								: repoSource(source.ref),
-					apiKey
+					apiKey,
+					{ autorun: options.autorun }
 				)
 			: null;
+
+	// A host page on this site can ask for the Share link, to open the project in the IDE.
+	onMount(() => (ideSession ? answerShareRequests(ideSession) : undefined));
 </script>
 
 {#if options && agentSession}
@@ -64,6 +70,7 @@
 				<li><code class="break-all">?framework=&lt;id&gt;</code></li>
 				<li><code class="break-all">?agent=&lt;id&gt;</code></li>
 				<li><code class="break-all">?runtime=cheerpj</code></li>
+				<li><code class="break-all">?language=go</code></li>
 			</ul>
 			<p class="mt-3 text-[12px] leading-relaxed text-bc-text-muted">
 				optionally with <code class="break-all text-bc-mist"

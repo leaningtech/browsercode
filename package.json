@@ -1,7 +1,7 @@
 {
 	"name": "browsercode",
 	"private": true,
-	"version": "2.2.0",
+	"version": "3.0.0",
 	"type": "module",
 	"engines": {
 		"node": ">=22.15"
@@ -44,7 +44,7 @@
 	},
 	"dependencies": {
 		"@iconify/svelte": "^5.2.1",
-		"@leaningtech/browserpod": "4.4.0",
+		"@leaningtech/browserpod": "5.0.0",
 		"@shikijs/langs": "^4.4.3",
 		"@shikijs/monaco": "^4.4.3",
 		"@shikijs/themes": "^4.4.3",

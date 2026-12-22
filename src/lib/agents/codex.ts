@@ -1,4 +1,5 @@
 import type { BrowserPod, Terminal, TextFile } from '@leaningtech/browserpod';
+import { downloadProgram } from '$lib/pod/download-program';
 import {
 	POD_HOME,
 	podFileSize,
@@ -12,10 +13,6 @@ import {
  * reviewed disk image. Bump both together.
  */
 const CODEX_VERSION = '0.178.0';
-/**
- * opt.browserpod.io only sends CORS headers to browsercode.io, *.browsercode.pages.dev and
- * localhost:5173, so a dev server on any other port fails the download with "Failed to fetch".
- */
 const CODEX_URL = `https://opt.browserpod.io/agents/codex/${CODEX_VERSION}/codex`;
 const CODEX_SHA512 =
 	'6de1b7f5f906d14cf7bb28faad2709c72124ce92ed3828ec19225d9b32e8c7ef0c0df4ffa924b5f22b8323d7d6fde379b3f26504409c03abf3a8f2a2cd566f1f';
@@ -73,22 +70,11 @@ export async function prepareCodexPod(pod: BrowserPod, terminal: Terminal): Prom
 	if (!(await hasCodexConfig(pod))) await writePodFile(pod, CODEX_CONFIG_PATH, CODEX_CONFIG);
 }
 
-/**
- * Fetched by the page, not the pod: the pod's network only reaches allowlisted hosts, and this way
- * the download can report progress.
- */
 async function installCodex(pod: BrowserPod, terminal: Terminal): Promise<void> {
 	writeToTerminal(terminal, `Downloading Codex ${CODEX_VERSION} (first launch only)...\r\n`);
-	const binary = await download(CODEX_URL, (received, total) => {
-		const progress = total ? `${formatMB(received)} / ${formatMB(total)}` : formatMB(received);
-		writeToTerminal(terminal, `\r\x1b[K${progress}`);
-	});
-	writeToTerminal(terminal, '\r\n');
-
-	if ((await sha512Hex(binary)) !== CODEX_SHA512) {
-		throw new Error(`Codex ${CODEX_VERSION} failed its checksum; the download may be corrupt.`);
-	}
-
+	const binary = await downloadProgram(CODEX_URL, CODEX_SHA512, (data) =>
+		writeToTerminal(terminal, data)
+	);
 	await writePodBinaryFile(pod, CODEX_BIN_PATH, binary);
 	// The file API has no mode argument, so the binary lands non-executable.
 	const chmodTerminal = await pod.createCustomTerminal({ onOutput: () => {} });
@@ -100,42 +86,6 @@ async function installCodex(pod: BrowserPod, terminal: Terminal): Promise<void> 
 	if (exitCode !== 0) throw new Error(`Could not make Codex executable (exit code ${exitCode})`);
 
 	await writePodFile(pod, INSTALLED_MARKER, CODEX_VERSION);
-}
-
-async function download(
-	url: string,
-	onProgress: (received: number, total: number | null) => void
-): Promise<ArrayBuffer> {
-	const response = await fetch(url);
-	if (!response.ok || !response.body) {
-		throw new Error(`Failed to download "${url}" (${response.status} ${response.statusText})`);
-	}
-	const total = Number(response.headers.get('content-length')) || null;
-	const chunks: Uint8Array[] = [];
-	let received = 0;
-	const reader = response.body.getReader();
-	for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
-		chunks.push(chunk.value);
-		received += chunk.value.byteLength;
-		onProgress(received, total);
-	}
-
-	const binary = new Uint8Array(received);
-	let offset = 0;
-	for (const chunk of chunks) {
-		binary.set(chunk, offset);
-		offset += chunk.byteLength;
-	}
-	return binary.buffer;
-}
-
-async function sha512Hex(data: ArrayBuffer): Promise<string> {
-	const digest = new Uint8Array(await crypto.subtle.digest('SHA-512', data));
-	return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
-function formatMB(bytes: number): string {
-	return `${(bytes / 1_000_000).toFixed(1)} MB`;
 }
 
 async function isCodexInstalled(pod: BrowserPod): Promise<boolean> {

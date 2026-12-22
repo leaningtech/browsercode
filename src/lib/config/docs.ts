@@ -11,6 +11,7 @@ export type DocsPath =
 	| '/docs/ide'
 	| '/docs/ide/javascript'
 	| '/docs/ide/java'
+	| '/docs/ide/go'
 	| '/docs/agents'
 	| '/docs/agents/claude'
 	| '/docs/agents/codex'
@@ -54,6 +55,11 @@ export const docsNav: DocsEntry[] = [
 				path: '/docs/ide/java',
 				label: 'Running Java projects',
 				description: 'Compile and run Java on CheerpJ, choose a Java version and share projects.'
+			},
+			{
+				path: '/docs/ide/go',
+				label: 'Running Go projects',
+				description: 'Build and run Go programs with the Go toolchain on BrowserPod.'
 			}
 		]
 	},

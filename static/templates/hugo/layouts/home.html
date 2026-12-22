@@ -1,0 +1,9 @@
+{{ define "main" }}
+  {{ .Content }}
+  <h2>Posts</h2>
+  <ul>
+    {{ range (site.GetPage "/posts").Pages.ByDate.Reverse }}
+      <li><a href="{{ .RelPermalink }}">{{ .Title }}</a> <time>{{ .Date.Format "January 2, 2006" }}</time></li>
+    {{ end }}
+  </ul>
+{{ end }}

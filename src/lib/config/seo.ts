@@ -1,4 +1,6 @@
 import { docsEntries, findDocsEntry } from '$lib/config/docs';
+import { frameworkConfigs, frameworkRailItems, resolveFrameworkId } from '$lib/config/frameworks';
+import { findJavaGuide } from '$lib/config/java-guides';
 import { isEnabledTool, toolItems } from '$lib/config/tools';
 import { findLesson } from '$lib/learn/lessons';
 
@@ -22,6 +24,24 @@ export const JAVA_SITE_NAME = 'BrowserCode powered by CheerpJ';
  */
 const NOINDEX_ROUTES = ['/embed', '/learn'];
 
+/** The template write-ups, `src/lib/content/frameworks/<id>.md`. Only the glob's keys are used. */
+const FRAMEWORK_WRITEUPS = Object.keys(
+	import.meta.glob('/src/lib/content/frameworks/*.md', { query: '?raw' })
+);
+
+/**
+ * The framework playground pages, /ide/<id>: one per JavaScript template, but only once the
+ * template has its write-up. A template added to the IDE before its page is written is still
+ * prerendered at /ide/<id>, with `noindex`, so it never reaches search as a thin page.
+ */
+export const FRAMEWORK_PATHS: readonly string[] = frameworkRailItems
+	.filter(({ id }) => FRAMEWORK_WRITEUPS.includes(`/src/lib/content/frameworks/${id}.md`))
+	.map(({ id }) => `/ide/${id}`);
+
+/** A framework page's heading, and its title before the site name. */
+export const playgroundHeading = (label: string) =>
+	`${label} playground online: run it in your browser`;
+
 /**
  * The pages we want in search results: listed in /sitemap.xml and given a canonical link, while
  * every other prerendered page gets `noindex` (hooks.server.ts) — NOINDEX_ROUTES plus the agent
@@ -33,10 +53,11 @@ const NOINDEX_ROUTES = ['/embed', '/learn'];
  * /<tool> URLs are redirected in static/_redirects.
  *
  * Static routes are found on disk, so a new page is indexed unless it opts out above; only the
- * glob's keys are used, nothing is imported. Dynamic routes are skipped, except agent pages,
- * which come from the registry so enabling or dropping a tool updates the list.
+ * glob's keys are used, nothing is imported. Dynamic routes are skipped, except agent pages and
+ * framework pages, which come from their registries so enabling or dropping one updates the list.
  */
 export const INDEXABLE_PATHS: readonly string[] = [
+	...FRAMEWORK_PATHS,
 	...Object.keys(import.meta.glob('/src/routes/**/+page.svelte'))
 		.map(
 			(file) =>
@@ -67,7 +88,7 @@ const list = (items: string[]) =>
 const HOME: Omit<PageMeta, 'site'> = {
 	title: `${SITE_NAME}: code in your browser tab, free and no login`,
 	description:
-		'BrowserCode is an open playground: no login, free and unlimited. Run frameworks, GitHub repos, Java and AI coding agents in your browser tab. Powered by BrowserPod.'
+		'BrowserCode is an open playground: no login, free and unlimited. Run frameworks, GitHub repos, Java, Go and AI coding agents in your browser tab. Powered by BrowserPod.'
 };
 
 export const NOT_FOUND: PageMeta = {
@@ -126,6 +147,17 @@ function baseMeta(
 			};
 		}
 	}
+	// Before the general /ide case: each framework page has its own title, for its own searches.
+	if (routeId === '/ide/[framework]') {
+		const framework = resolveFrameworkId(params.framework ?? null);
+		if (framework) {
+			const { label } = frameworkConfigs[framework];
+			return {
+				title: titled(playgroundHeading(label)),
+				description: `Run a working ${label} project in your browser tab on Node.js compiled to WebAssembly (Wasm): editor, terminal and live preview. Free, no login.`
+			};
+		}
+	}
 	if (routeId?.startsWith('/ide')) {
 		return {
 			title: titled('Code Playground'),
@@ -134,11 +166,20 @@ function baseMeta(
 		};
 	}
 	// Java pages: CheerpJ, not BrowserPod, runs them.
+	const guide = findJavaGuide(routeId);
+	if (guide) return { title: titledJava(guide.query), description: guide.description };
 	if (routeId === '/java') {
 		return {
 			title: titledJava('Java Playground'),
 			description:
 				'Compile and run Java 8 to 25, Swing included, in your browser tab. Free, no login. Formerly JavaFiddle.'
+		};
+	}
+	if (routeId === '/go') {
+		return {
+			title: titled('Go Playground'),
+			description:
+				'Build and run Go web apps in your browser tab, with the Go toolchain on BrowserPod. Free, no login.'
 		};
 	}
 	if (routeId === '/learn') {
@@ -194,6 +235,7 @@ export const COMPANIONS: Readonly<Record<string, string>> = Object.fromEntries(
 	[
 		['/ide', '/docs/ide'],
 		['/java', '/docs/ide/java'],
+		['/go', '/docs/ide/go'],
 		...enabledTools.map((t) => [`/agents/${t.id}`, `/docs/agents/${t.id}`])
 	].filter(([page, doc]) => INDEXABLE_PATHS.includes(page) && findDocsEntry(doc))
 );
@@ -217,7 +259,10 @@ export function llmsPages(): { path: string; name: string; description: string }
 /** pageMeta() from a URL path rather than a route id, for prerendered static paths. */
 export function metaForPath(path: string): PageMeta {
 	const tool = path.match(/^\/agents\/([^/]+)$/)?.[1];
-	return pageMeta(tool ? '/agents/[tool]' : path, { tool });
+	if (tool) return pageMeta('/agents/[tool]', { tool });
+	const framework = FRAMEWORK_PATHS.includes(path) ? path.slice('/ide/'.length) : undefined;
+	if (framework) return pageMeta('/ide/[framework]', { framework });
+	return pageMeta(path);
 }
 
 /**

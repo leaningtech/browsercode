@@ -1,6 +1,8 @@
 /** Parses the `/embed` query string, so a host page composes an embed entirely from the URL. */
 import {
 	defaultFrameworkId,
+	goRailItems,
+	resolveExample,
 	resolveFrameworkId,
 	resolveRuntimeTemplate,
 	type FrameworkId
@@ -18,8 +20,16 @@ export type EmbedSource =
 	| { kind: 'shared-project'; project: SharedProject }
 	| { kind: 'files'; project: SharedFiles };
 
-/** `apiKey` is the raw parameter: empty asks for keyless mode, and a host page's own key is not used yet. */
-export type EmbedOptions = { source: EmbedSource; shell: ShellOptions; apiKey?: string };
+/**
+ * `apiKey` is the raw parameter: empty asks for keyless mode, and a host page's own key is not used
+ * yet. `autorun` off leaves a project with a Run button waiting for it.
+ */
+export type EmbedOptions = {
+	source: EmbedSource;
+	shell: ShellOptions;
+	apiKey?: string;
+	autorun: boolean;
+};
 
 export const VIEWS = ['files', 'search', 'editor', 'terminal', 'preview'] as const;
 export type View = (typeof VIEWS)[number];
@@ -32,19 +42,29 @@ function isView(value: string): value is View {
 /** Null when the URL names a project we cannot boot, so the route can report the bad parameter. */
 export function parseEmbedOptions(url: URL): EmbedOptions | null {
 	const source = parseSource(url);
+	const autorun = url.searchParams.get('autorun') !== '0';
 	return (
 		source && {
 			source,
 			shell: parseShell(url),
-			apiKey: url.searchParams.get('apiKey') ?? undefined
+			apiKey: url.searchParams.get('apiKey') ?? undefined,
+			autorun
 		}
 	);
 }
 
-/** `agent`, `runtime`, a shared hash, `repo`, then `framework`; a bad value is an error. */
+/** `agent`, `language`, `runtime`, a shared hash, `repo`, then `framework`; a bad value is an error. */
 function parseSource(url: URL): EmbedSource | null {
 	const agent = url.searchParams.get('agent');
 	if (agent !== null) return isEnabledTool(agent) ? { kind: 'agent', id: agent } : null;
+
+	const language = url.searchParams.get('language');
+	if (language !== null) {
+		if (language !== 'go') return null;
+		const example = url.searchParams.get('framework') ?? goRailItems[0].example;
+		const id = resolveExample('go', example);
+		return id ? { kind: 'framework', id } : null;
+	}
 
 	const runtime = url.searchParams.get('runtime');
 	if (runtime !== null) {
@@ -90,11 +110,12 @@ function parseShell(url: URL): ShellOptions {
 		terminal: shown.has('terminal'),
 		preview: shown.has('preview'),
 		tools: false,
-		// The host page has none of our chrome, so the embed carries the attribution itself.
-		brand: true,
+		// Attribution is for other sites: `frameElement` is null unless the host page is same-origin.
+		brand: window.frameElement === null,
 		// An embed is often framed narrower than the mobile breakpoint even on a desktop, which
 		// leaves one pane showing. Opening on the running app says what this is far better than
-		// an editor does; the tab bar, and its activity cues, lead back to the rest.
+		// an editor does; the tab bar, and its activity cues, lead back to the rest. With
+		// autorun=0 the preview holds the Run prompt, which the editor has no way to reach.
 		initialPane: 'preview',
 		leaveGuard: false
 	};

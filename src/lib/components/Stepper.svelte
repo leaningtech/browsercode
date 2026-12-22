@@ -6,7 +6,12 @@
 	import { page } from '$app/stores';
 	import { stepperState, openTour, tourPointer } from '$lib/stores/stepper.svelte';
 	import { toolItems } from '$lib/config/tools';
-	import { frameworkRailItems, javaRailItems, qualifiedLabel } from '$lib/config/frameworks';
+	import {
+		frameworkRailItems,
+		goRailItems,
+		javaRailItems,
+		qualifiedLabel
+	} from '$lib/config/frameworks';
 	import { navigateWithLeaveGuard } from '$lib/stores/leaveWarning.svelte';
 	import { opensProject } from '$lib/ide/route-project';
 
@@ -170,7 +175,7 @@
 					</h1>
 					<p class="text-sm leading-relaxed text-bc-text-muted">
 						Run AI coding agents like Claude Code, or spin up a full IDE playground for popular
-						JavaScript frameworks and Java, with everything sandboxed right in this browser tab.
+						JavaScript frameworks, Java and Go, with everything sandboxed right in this browser tab.
 					</p>
 				{:else if stepperState.step === 2}
 					<h1 id="stepper-title" class="mb-3 font-display text-3xl font-bold text-bc-text">
@@ -243,7 +248,7 @@
 					</p>
 
 					<div class="mt-6 flex flex-wrap gap-2">
-						{#each [...frameworkRailItems, ...javaRailItems] as fw (fw.id)}
+						{#each [...frameworkRailItems, ...javaRailItems, ...goRailItems] as fw (fw.id)}
 							<span
 								class="glass-panel flex items-center gap-1.5 rounded-md border border-bc-mist/10 px-2.5 py-1.5 text-xs text-bc-text-muted"
 							>

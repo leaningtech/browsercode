@@ -1,0 +1,65 @@
+{
+	"id": "023",
+	"series": "bug-hunt",
+	"title": "The warmest night was above zero?",
+	"topic": "Double.MIN_VALUE is positive",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"hook": {
+		"line": "warmest = Double.MIN_VALUE;",
+		"ask": "Spot the bug"
+	},
+	"script": [
+		{
+			"say": "Every night this week was below zero. The warmest? 🥶",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["-2.0", "0.0", "4.9E-324", "-8.1"],
+				"answer": 2,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "4.9E-324"
+			}
+		},
+		{
+			"say": "Double.MIN_VALUE isn't the most negative double…",
+			"highlight": [3, 3]
+		},
+		{
+			"say": "…it's the smallest one *above zero*. No night beats it 🔬"
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "Double.MIN_VALUE",
+				"replace": "Double.NEGATIVE_INFINITY"
+			}
+		},
+		{
+			"run": {
+				"expect": "-2.0"
+			}
+		},
+		{
+			"say": "Start from -∞ and any night beats it ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  double[] nights = {-5.5, -2.0, -8.1};\n  double warmest = Double.MIN_VALUE;\n  for (double t : nights) {\n    if (t > warmest) warmest = t;\n  }\n  System.out.println(warmest);\n}\n"
+		}
+	]
+}

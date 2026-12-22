@@ -341,14 +341,15 @@ body {
    either one could never reach the other. ── */
 .docs-prose h2 {
 	margin: 2.75rem 0 0.85rem;
-	font-size: 1.3rem;
+	/* px, not rem: under 850px the rem scales with the viewport while body text stays in px. */
+	font-size: 20.8px;
 	font-weight: 600;
 	letter-spacing: -0.01em;
 	color: var(--color-bc-text);
 }
 .docs-prose h3 {
 	margin: 1.75rem 0 0.5rem;
-	font-size: 1.02rem;
+	font-size: 16.32px;
 	font-weight: 600;
 	color: var(--color-bc-text);
 }
