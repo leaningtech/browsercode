@@ -12,7 +12,7 @@
 <h2>Runtimes</h2>
 
 <p>
-	Node.js projects, GitHub clones and coding agents run on
+	Node.js projects, Go projects, GitHub clones and coding agents run on
 	<a
 		href="https://browserpod.io/?utm_source=browsercode&utm_medium=referral&utm_content=docs-overview"
 		target="_blank"
@@ -39,7 +39,8 @@
 
 <p>
 	Node.js 22 with npm and pnpm, a POSIX filesystem and common command line tools, including git,
-	curl, ripgrep and fd.
+	curl, ripgrep and fd. Go projects also have the Go toolchain: <code>go build</code>,
+	<code>go test</code>, <code>go vet</code>, <code>gofmt</code> and <code>go get</code>.
 </p>
 
 <ul>

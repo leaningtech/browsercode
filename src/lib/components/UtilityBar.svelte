@@ -99,12 +99,12 @@
 	</span>
 
 	<a
-		href="https://browserpod.io/blog/browserpod-40/?utm_source=browsercode&utm_medium=referral&utm_content=footer-blog"
+		href="https://browserpod.io/blog/browserpod-50/?utm_source=browsercode&utm_medium=referral&utm_content=footer-blog"
 		target="_blank"
 		rel="noopener noreferrer"
 		class="flex items-center gap-1 text-[11.5px] text-bc-text-muted transition-colors duration-150 hover:text-bc-link-hover"
 	>
-		<span>Read the blog: BrowserPod 4.0</span>
+		<span>Read the blog: BrowserPod 5.0</span>
 		<Icon icon="mingcute:arrow-right-up-line" width="12" height="12" />
 	</a>
 </footer>

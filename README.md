@@ -16,7 +16,7 @@
   <h1>Run AI coding CLIs and frameworks in the browser</h1>
 
   <p>
- BrowserCode is a browser-based playground for fast-prototyping full-stack apps and sharing them instantly. It runs on <a href="https://browserpod.io">BrowserPod</a>, a multi-language WebAssembly sandbox (Node.js, with Rust and Python in preview), with no installs, no servers and no cloud compute.
+ BrowserCode is a browser-based playground for fast-prototyping full-stack apps and sharing them instantly. It runs on <a href="https://browserpod.io">BrowserPod</a>, a multi-language WebAssembly sandbox (Node.js and Go, with Rust and Python in preview), with no installs, no servers and no cloud compute.
   </p>
 </div>
 
@@ -106,7 +106,7 @@ Java embeds (`runtime=cheerpj`) run on CheerpJ, which does not need cross-origin
 ></iframe>
 ```
 
-Node.js projects, repo clones and agents run on BrowserPod, which needs `SharedArrayBuffer` and therefore cross-origin isolation. For those, the embedding page must send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, and the iframe must carry `allow="cross-origin-isolated"`:
+Node.js projects, Go projects (`language=go`), repo clones and agents run on BrowserPod, which needs `SharedArrayBuffer` and therefore cross-origin isolation. For those, the embedding page must send `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, and the iframe must carry `allow="cross-origin-isolated"`:
 
 ```html
 <iframe
@@ -136,7 +136,7 @@ This is BrowserCode beta. Don't be kind to it. Stretch it, bend it, find out wha
 - BrowserCode doesn't yet support native binaries. For more information, see the [BrowserPod documentation](https://browserpod.io/docs/guides/working-around-native-npm-dependencies)
 - Templates install and run with pnpm. A cloned repo uses pnpm when the `package.json` it boots from names pnpm in `packageManager` or declares a `workspace:` dependency; failing that, a repo booted at its root uses pnpm if `pnpm-workspace.yaml` sits there, while one booted into a subdirectory (`/tree/<ref>/<dir>`) ignores the clone root's `pnpm-workspace.yaml` and uses npm. Either way, BrowserCode swaps `esbuild`, `rollup` and `lightningcss` for their WebAssembly builds where that package manager reads overrides: `overrides` in `package.json` for npm, and `overrides` in `pnpm-workspace.yaml` for pnpm, which ignores the `package.json` field. npm keeps what `package-lock.json` pins over `overrides`, so BrowserCode also removes those packages' entries from the project's lockfile, and leaves everything else locked. For a project inside an npm workspace, it writes the overrides to the workspace root's `package.json`, the only one npm reads them from, and deletes the workspace's lockfile instead, since npm doesn't refill entries removed from it. Add your own overrides in the same place
 - Outbound connections only reach allowlisted hosts; anything else fails to resolve. HTTP, HTTPS, SSH (so `git@github.com` remotes, given a key) and other ports all work to allowed hosts. A pod can reach its own servers on `localhost`, servers must bind `0.0.0.0`. Portals expose servers you start in a pod
-- Agents and Node.js projects require WebAssembly JSPI: Chrome and Edge 137+, Firefox 153+ or Safari 27+. They also don't run on iOS or iPadOS yet, on any browser. Java projects run on CheerpJ and need neither. For maximum compatibility, please use a Chromium browser on the desktop
+- Agents, Node.js projects and Go projects require WebAssembly JSPI: Chrome and Edge 137+, Firefox 153+ or Safari 27+. They also don't run on iOS or iPadOS yet, on any browser. Java projects run on CheerpJ and need neither. For maximum compatibility, please use a Chromium browser on the desktop
 
 <h2 id="roadmap">Roadmap</h2>
 

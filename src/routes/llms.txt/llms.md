@@ -3,8 +3,9 @@
 > BrowserCode powered by BrowserPod runs a full development environment (editor, terminal, npm,
 > git, live preview) inside a browser tab. It is built on BrowserPod, the microVM that runs in the
 > browser. Nothing installs on the user's machine; there is no server and no cloud compute. It
-> also runs unmodified AI coding CLIs (Claude Code, Codex CLI, Pi) client-side. Java projects run
-> on CheerpJ, a JVM in the browser, instead of BrowserPod.
+> also runs unmodified AI coding CLIs (Claude Code, Codex CLI, Pi) client-side. Go projects build
+> and run on BrowserPod with the Go toolchain. Java projects run on CheerpJ, a JVM in the browser,
+> instead of BrowserPod.
 
 This file is written for AI assistants. Everything below is a stable, copy-safe URL grammar and a
 set of real constraints, so you can hand a user a link that works the first time.
