@@ -29,7 +29,11 @@ export type FrameworkId =
 	| 'java-sorting'
 	| 'java-maze'
 	| 'java-reflection'
-	| 'go-todo';
+	| 'go-todo'
+	| 'go-hello'
+	| 'go-goroutines'
+	| 'go-guess'
+	| 'go-api';
 
 /** A BrowserPod, or CheerpJ for Java. */
 export type RuntimeId = 'pod' | 'cheerpj';
@@ -68,6 +72,8 @@ export type FrameworkConfig = {
 	devCommandArgs?: string[];
 	/** When set, only a portal on this port is auto-selected for the preview. */
 	appPort?: number;
+	/** Set for a program that uses the terminal and serves no page. */
+	consoleProgram?: boolean;
 	/** Defaults to `pod`. */
 	runtime?: RuntimeId;
 	/** Defaults to `ide`. */
@@ -404,6 +410,50 @@ export const frameworkConfigs: Record<FrameworkId, FrameworkConfig> = {
 		project: goProject,
 		runPrompt:
 			'Press Run to build and start the todo app. The first run downloads the Go toolchain (~60 MB) and might take a few minutes.'
+	},
+	'go-hello': {
+		id: 'go-hello',
+		label: 'Hello World',
+		sourceRoot: '/templates/go-hello',
+		defaultFile: 'main.go',
+		icon: 'mingcute:terminal-box-line',
+		section: 'go',
+		example: 'hello',
+		consoleProgram: true,
+		project: goProject
+	},
+	'go-goroutines': {
+		id: 'go-goroutines',
+		label: 'Goroutines',
+		sourceRoot: '/templates/go-goroutines',
+		defaultFile: 'main.go',
+		icon: 'mingcute:git-branch-line',
+		section: 'go',
+		example: 'goroutines',
+		consoleProgram: true,
+		project: goProject
+	},
+	'go-guess': {
+		id: 'go-guess',
+		label: 'Guessing Game',
+		sourceRoot: '/templates/go-guess',
+		defaultFile: 'main.go',
+		icon: 'mingcute:question-2-line',
+		section: 'go',
+		example: 'guess',
+		consoleProgram: true,
+		project: goProject
+	},
+	'go-api': {
+		id: 'go-api',
+		label: 'JSON API',
+		sourceRoot: '/templates/go-api',
+		defaultFile: 'main.go',
+		icon: 'mingcute:braces-line',
+		section: 'go',
+		example: 'api',
+		appPort: 8080,
+		project: goProject
 	}
 };
 

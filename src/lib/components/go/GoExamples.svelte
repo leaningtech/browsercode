@@ -56,8 +56,9 @@
 			class="font-medium text-bc-text underline decoration-bc-orchid/40 underline-offset-2 transition-colors hover:text-bc-link-hover hover:decoration-bc-link-hover"
 			>BrowserPod</a
 		>
-		sandbox: the Go toolchain compiles your program to WebAssembly in this tab, and Run rebuilds and restarts
-		it. The terminal has <span class="font-mono">go</span> itself. Nothing installs on your machine.
+		sandbox. The Go toolchain compiles your program to WebAssembly in this tab, and Run rebuilds and restarts
+		it. The terminal has <span class="font-mono">go</span> itself. Nothing installs on your machine. Sharing
+		Go projects and running Go repos from GitHub are not available yet.
 	</span>
 </div>
 

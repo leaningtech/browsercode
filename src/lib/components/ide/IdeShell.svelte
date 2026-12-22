@@ -75,10 +75,13 @@
 	type Pane = 'editor' | 'terminal' | 'preview';
 
 	let isMobile = $state(false);
-	// A display stays blank for a program that only prints, so a narrow layout opens on Output,
-	// which always shows the run.
+	// A display or preview stays blank for a program that only prints, so a narrow layout opens on
+	// Output, which always shows the run.
 	const initialPane = untrack(() =>
-		shell.initialPane === 'preview' && session.runtime.mountDisplay ? 'terminal' : shell.initialPane
+		shell.initialPane === 'preview' &&
+		(session.runtime.mountDisplay || session.source.consoleProgram)
+			? 'terminal'
+			: shell.initialPane
 	);
 	// Seeded once, deliberately: `shell` is built before mount and never swapped. The requested
 	// pane wins when the shell renders it; otherwise the first one that is actually there does.
@@ -139,6 +142,14 @@
 	let programStopped = $derived(
 		session.launched && !!session.runtime.stopped && session.phase === 'ready'
 	);
+	// Editing a console program to serve a page still brings the preview up.
+	let consoleRunning = $derived(
+		session.launched &&
+			!!session.source.consoleProgram &&
+			session.phase === 'ready' &&
+			!programStopped &&
+			portal.portals.length === 0
+	);
 
 	// Live once the framed document loaded, so the loader covers the server's start and first paint.
 	// A display has no document to wait for, only the first run. Before the launch, the loader's
@@ -149,7 +160,7 @@
 				? keylessStarted
 				: session.runtime.mountDisplay
 					? session.phase === 'ready' || session.phase === 'building'
-					: portal.frameStatus === 'ready' || programStopped)
+					: portal.frameStatus === 'ready' || programStopped || consoleRunning)
 	);
 	let loaderVisible = $state(true);
 	$effect(() => {
@@ -523,8 +534,8 @@
 							<DisplayPane
 								mount={(el, onWindows) => session.runtime.mountDisplay!(el, onWindows)}
 							/>
-						{:else if programStopped}
-							<StoppedPreview />
+						{:else if programStopped || consoleRunning}
+							<StoppedPreview running={consoleRunning} />
 						{:else if portal.portals.length > 0}
 							<Portal
 								{portal}

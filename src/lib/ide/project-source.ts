@@ -73,6 +73,8 @@ export type ProjectSource = {
 	workdir: string;
 	/** Preview is pinned to this port when set. Unknown for an arbitrary repo. */
 	appPort?: number;
+	/** The program uses the terminal and serves no page, so the preview doesn't wait for one. */
+	consoleProgram?: boolean;
 	/** Hydrates and installs from the npm registry alone, so a pod without an API key can run it. */
 	keyless?: boolean;
 	/** The ext2 image a pod mounts on `/home`, for a project whose tools live there. */

@@ -87,8 +87,8 @@ Cross-Origin-Embedder-Policy: require-corp</code
 <p>
 	In narrow layouts, such as most blog columns, the panes become tabs and the embed opens on the
 	preview. Java embeds open on the Output tab instead, because the Display stays empty until the
-	program opens a window. Every embed on another site shows a small BrowserCode badge that links to
-	browsercode.io.
+	program opens a window, and so do the Go examples that serve no page. Every embed shows a small
+	BrowserCode badge that links to browsercode.io.
 </p>
 
 <h2>Examples</h2>

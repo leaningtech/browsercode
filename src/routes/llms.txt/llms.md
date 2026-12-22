@@ -48,7 +48,7 @@ Build these directly; they are stable.
 | `https://browsercode.io/java?example=<name>`                     | Boots a Java example, on Java 25: `helloworld`, `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection` |
 | `https://browsercode.io/java#<project>`                          | Opens a Java project shared with the Share button; the hash carries its files and Java version (8 when it names none)                                                   |
 | `https://browsercode.io/go`                                      | Go Playground: picker for the Go examples                                                                                                                               |
-| `https://browsercode.io/go?example=<name>`                       | Boots a Go example: `todo`                                                                                                                                              |
+| `https://browsercode.io/go?example=<name>`                       | Boots a Go example: `todo`, `hello`, `goroutines`, `guess` or `api`                                                                                                     |
 | `https://browsercode.io/github/<owner>/<repo>`                   | Clones a repo at its default branch and boots it                                                                                                                        |
 | `https://browsercode.io/github/<owner>/<repo>/tree/<ref>/`       | As above, at a branch or tag                                                                                                                                            |
 | `https://browsercode.io/github/<owner>/<repo>/tree/<ref>/<dir>`  | As above, scoped to a subdirectory                                                                                                                                      |
@@ -82,7 +82,8 @@ windows draw in a Display that takes the preview pane's place. There is no shell
 
 Go is not a `framework=` id either: it has its own section at `/go`, built and run on BrowserPod.
 Run stops the program, builds it with `go build`, whose errors mark the editor at their line and
-column, and starts what it built; the terminal has `go`. Go projects have no Share links yet.
+column, and starts what it built; the terminal has `go`. Go projects have no Share links yet, and
+Go repos can't be run from GitHub yet.
 
 `svelte`, `react` and `vue` are Vite starters for those libraries. They are **not** SvelteKit,
 Create React App or Nuxt. For SvelteKit or any other framework without a template, clone a
@@ -239,7 +240,7 @@ cannot set headers or accept that, only a Java embed will work on their page.
 | `framework` | A template id from the list above                                                                                                                                                                                                                          |
 | `repo`      | A GitHub URL, a clone URL or `owner/repo`, optionally `…/tree/<ref>/<dir>`, `…/blob/<ref>/<file>`, `…/commit/<sha>` or `…/pull/<number>`. With none of those, the repo's default branch is cloned                                                          |
 | `agent`     | `claude`, `codex` or `pi`                                                                                                                                                                                                                                  |
-| `language`  | `go`, for Go. `framework` then names a Go example: `todo` (the default), or its id, `go-todo`                                                                                                                                                              |
+| `language`  | `go`, for Go. `framework` then names a Go example: `todo` (the default), `hello`, `goroutines`, `guess` or `api`, or its id, such as `go-todo`                                                                                                             |
 | `runtime`   | `cheerpj`, for Java. `framework` then names a Java example: `helloworld` (the default), `swing`, `mandelbrot`, `guess`, `words`, `shapes`, `life`, `tictactoe`, `calculator`, `sorting`, `maze` or `reflection`, or its id, such as `java` or `java-swing` |
 | `view`      | Comma-separated: `files`, `search`, `editor`, `terminal`, `preview`                                                                                                                                                                                        |
 | `apiKey`    | Empty (`apiKey=`) for keyless mode; see below                                                                                                                                                                                                              |
@@ -256,8 +257,8 @@ follows the viewer's site theme. Any other value that cannot be resolved, such a
 `framework`, is reported as an error rather than silently replaced. Agents are terminal-first, so
 for them `view` only decides whether the preview comes along.
 Below 768px wide, which a blog column often is, the panes become tabs, opening on the preview
-when `view` includes it (a Java embed opens on Output instead). With `autorun=0`, the preview
-holds the Run button.
+when `view` includes it (Java embeds, and Go examples that serve no page, open on Output instead).
+With `autorun=0`, the preview holds the Run button.
 
 Agents behave a little differently inside a frame: `claude` opens a new tab for its OAuth sign-in,
 `codex` asks for an OpenAI API key inside the frame and `pi` installs from npm on its first

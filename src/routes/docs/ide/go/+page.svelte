@@ -10,8 +10,13 @@
 <p>
 	Start from the <a href={resolve('/go')}>Go playground</a>. Its
 	<a href="{resolve('/go')}?example=todo">Todo List</a> example is a web server written with the
-	standard library that serves a page from an <code>html/template</code> file. The same examples are listed
-	in the sidebar, under the IDE entry.
+	standard library that serves a page from an <code>html/template</code> file. There is also a
+	<a href="{resolve('/go')}?example=api">JSON API</a>, and three programs that use only the
+	terminal:
+	<a href="{resolve('/go')}?example=hello">Hello World</a>,
+	<a href="{resolve('/go')}?example=goroutines">Goroutines</a> and
+	<a href="{resolve('/go')}?example=guess">Guessing Game</a>. The same examples are listed in the
+	sidebar, under the IDE entry.
 </p>
 
 <h2>Running your code</h2>
@@ -20,7 +25,8 @@
 	<strong>Run</strong> stops the program, builds the project with <code>go build</code> and starts what
 	it built. The build's output shows on the Output tab. Compiler errors are shown in the editor at the
 	line and column they refer to, until the next build, and a failed build leaves nothing running. The
-	preview shows the page your program serves.
+	preview shows the page your program serves. A program that reads its input, such as Guessing Game, takes
+	what you type in the Output tab.
 </p>
 <p>
 	The terminal has the Go toolchain, so <code>go test</code>, <code>go vet</code>,
@@ -29,7 +35,10 @@
 </p>
 
 <div class="docs-note">
-	<p>Go projects can't be shared as links yet. To show one in your own page, embed it.</p>
+	<p>
+		Sharing Go projects and running Go repos from GitHub are not available yet. To show an example
+		in your own page, embed it.
+	</p>
 </div>
 
 <p>
