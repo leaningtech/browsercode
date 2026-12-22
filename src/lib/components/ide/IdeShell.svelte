@@ -75,10 +75,13 @@
 	type Pane = 'editor' | 'terminal' | 'preview';
 
 	let isMobile = $state(false);
-	// A display stays blank for a program that only prints, so a narrow layout opens on Output,
-	// which always shows the run.
+	// A display or preview stays blank for a program that only prints, so a narrow layout opens on
+	// Output, which always shows the run.
 	const initialPane = untrack(() =>
-		shell.initialPane === 'preview' && session.runtime.mountDisplay ? 'terminal' : shell.initialPane
+		shell.initialPane === 'preview' &&
+		(session.runtime.mountDisplay || session.source.consoleProgram)
+			? 'terminal'
+			: shell.initialPane
 	);
 	// Seeded once, deliberately: `shell` is built before mount and never swapped. The requested
 	// pane wins when the shell renders it; otherwise the first one that is actually there does.

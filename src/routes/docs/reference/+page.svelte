@@ -457,7 +457,7 @@
 	<li>A value that cannot be resolved shows an error instead of booting.</li>
 	<li>
 		Below 768px wide, the panes become tabs. The embed opens on the preview, or on the Output tab
-		for Java.
+		for Java and for Go examples that serve no page.
 	</li>
 	<li>Agents open on the terminal. For them, <code>view</code> only controls the preview pane.</li>
 </ul>

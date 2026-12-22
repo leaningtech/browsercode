@@ -257,8 +257,8 @@ follows the viewer's site theme. Any other value that cannot be resolved, such a
 `framework`, is reported as an error rather than silently replaced. Agents are terminal-first, so
 for them `view` only decides whether the preview comes along.
 Below 768px wide, which a blog column often is, the panes become tabs, opening on the preview
-when `view` includes it (a Java embed opens on Output instead). With `autorun=0`, the preview
-holds the Run button.
+when `view` includes it (Java embeds, and Go examples that serve no page, open on Output instead).
+With `autorun=0`, the preview holds the Run button.
 
 Agents behave a little differently inside a frame: `claude` opens a new tab for its OAuth sign-in,
 `codex` asks for an OpenAI API key inside the frame and `pi` installs from npm on its first
