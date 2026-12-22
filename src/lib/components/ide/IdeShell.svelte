@@ -139,6 +139,14 @@
 	let programStopped = $derived(
 		session.launched && !!session.runtime.stopped && session.phase === 'ready'
 	);
+	// Editing a console program to serve a page still brings the preview up.
+	let consoleRunning = $derived(
+		session.launched &&
+			!!session.source.consoleProgram &&
+			session.phase === 'ready' &&
+			!programStopped &&
+			portal.portals.length === 0
+	);
 
 	// Live once the framed document loaded, so the loader covers the server's start and first paint.
 	// A display has no document to wait for, only the first run. Before the launch, the loader's
@@ -149,7 +157,7 @@
 				? keylessStarted
 				: session.runtime.mountDisplay
 					? session.phase === 'ready' || session.phase === 'building'
-					: portal.frameStatus === 'ready' || programStopped)
+					: portal.frameStatus === 'ready' || programStopped || consoleRunning)
 	);
 	let loaderVisible = $state(true);
 	$effect(() => {
@@ -523,8 +531,8 @@
 							<DisplayPane
 								mount={(el, onWindows) => session.runtime.mountDisplay!(el, onWindows)}
 							/>
-						{:else if programStopped}
-							<StoppedPreview />
+						{:else if programStopped || consoleRunning}
+							<StoppedPreview running={consoleRunning} />
 						{:else if portal.portals.length > 0}
 							<Portal
 								{portal}

@@ -68,6 +68,8 @@ export type FrameworkConfig = {
 	devCommandArgs?: string[];
 	/** When set, only a portal on this port is auto-selected for the preview. */
 	appPort?: number;
+	/** Set for a program that uses the terminal and serves no page. */
+	consoleProgram?: boolean;
 	/** Defaults to `pod`. */
 	runtime?: RuntimeId;
 	/** Defaults to `ide`. */

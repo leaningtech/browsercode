@@ -35,6 +35,7 @@ export function templateSource(framework: FrameworkId): ProjectSource {
 		hydrateLabel: 'copying project files',
 		workdir: POD_HOME,
 		appPort: config.appPort,
+		consoleProgram: config.consoleProgram,
 		runPrompt: config.runPrompt,
 		listFiles: () => fetchManifest(config.sourceRoot),
 		hydrate: (ctx: BootContext, files: string[]) => copyTemplate(ctx, config.sourceRoot, files),
