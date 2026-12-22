@@ -82,7 +82,8 @@ windows draw in a Display that takes the preview pane's place. There is no shell
 
 Go is not a `framework=` id either: it has its own section at `/go`, built and run on BrowserPod.
 Run stops the program, builds it with `go build`, whose errors mark the editor at their line and
-column, and starts what it built; the terminal has `go`. Go projects have no Share links yet.
+column, and starts what it built; the terminal has `go`. Go projects have no Share links yet, and
+Go repos can't be run from GitHub yet.
 
 `svelte`, `react` and `vue` are Vite starters for those libraries. They are **not** SvelteKit,
 Create React App or Nuxt. For SvelteKit or any other framework without a template, clone a

@@ -35,7 +35,10 @@
 </p>
 
 <div class="docs-note">
-	<p>Go projects can't be shared as links yet. To show one in your own page, embed it.</p>
+	<p>
+		Sharing Go projects and running Go repos from GitHub are not available yet. To show an example
+		in your own page, embed it.
+	</p>
 </div>
 
 <p>
