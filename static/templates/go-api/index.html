@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Messages</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 16px system-ui, sans-serif; background: #f4f5f7; color: #222;
+         margin: 0; padding: 0 1rem; }
+  main { max-width: 28rem; margin: 3rem auto; padding: 1.5rem; background: white;
+         border-radius: 12px; box-shadow: 0 4px 20px rgb(0 0 0 / 0.08); }
+  h1 { margin-top: 0; color: #007d9c; }
+  form { display: grid; gap: 0.5rem; }
+  input { padding: 0.5rem; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
+  button { padding: 0.5rem 0.9rem; border: 0; border-radius: 6px; background: #007d9c;
+           color: white; font: inherit; cursor: pointer; }
+  ul { list-style: none; padding: 0; }
+  li { padding: 0.5rem 0; border-bottom: 1px solid #eee; overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>Messages</h1>
+  <form>
+    <input name="name" aria-label="Name" placeholder="Name" required>
+    <input name="text" aria-label="Message" placeholder="Message" required>
+    <button>Send</button>
+  </form>
+  <p role="alert"></p>
+  <ul></ul>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const list = document.querySelector('ul');
+  const problem = document.querySelector('[role=alert]');
+
+  async function request(options) {
+    const response = await fetch('/api/messages', options);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    return data;
+  }
+
+  async function refresh() {
+    const messages = await request();
+    list.replaceChildren(...messages.map(({ name, text }) => {
+      const item = document.createElement('li');
+      item.textContent = `${name}: ${text}`;
+      return item;
+    }));
+  }
+
+  async function attempt(action) {
+    problem.textContent = '';
+    try {
+      await action();
+    } catch (error) {
+      problem.textContent = error.message;
+    }
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    attempt(async () => {
+      await request({ method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      form.elements.text.value = '';
+      await refresh();
+    });
+  });
+
+  attempt(refresh);
+</script>
+</html>

@@ -342,6 +342,10 @@
 	</thead>
 	<tbody>
 		<tr><td><code>todo</code></td><td><code>go-todo</code></td><td>Todo List</td></tr>
+		<tr><td><code>hello</code></td><td><code>go-hello</code></td><td>Hello World</td></tr>
+		<tr><td><code>goroutines</code></td><td><code>go-goroutines</code></td><td>Goroutines</td></tr>
+		<tr><td><code>guess</code></td><td><code>go-guess</code></td><td>Guessing Game</td></tr>
+		<tr><td><code>api</code></td><td><code>go-api</code></td><td>JSON API</td></tr>
 	</tbody>
 </table>
 
