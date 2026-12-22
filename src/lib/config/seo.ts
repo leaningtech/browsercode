@@ -162,7 +162,7 @@ function baseMeta(
 		return {
 			title: titled('Code Playground'),
 			description:
-				'Write, run and preview code in your browser tab. Start from a template or any GitHub repo. Nothing to install, free, no login.'
+				'Build, run and preview JavaScript, Java or Go in your browser tab. Start from React, Vue, Svelte, Next.js and more, or any GitHub repo. Free, no login.'
 		};
 	}
 	// Java pages: CheerpJ, not BrowserPod, runs them.
