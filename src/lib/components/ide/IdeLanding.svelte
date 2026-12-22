@@ -33,7 +33,7 @@
 	} = $props();
 
 	const titles: Record<LanguageId, string> = {
-		js: 'JavaScript Playground',
+		js: 'Code Playground',
 		java: 'Java Playground',
 		go: 'Go Playground'
 	};
@@ -48,8 +48,8 @@
      child that overflows can't scroll back to its top. -->
 <div class="flex h-full w-full overflow-auto p-6 text-bc-mist">
 	<div class="m-auto w-full max-w-lg py-4">
-		<!-- "IDE playground" is the umbrella the sidebar entry and the landing card use; these
-		     pages under it are named for their language, as their titles in search results are. -->
+		<!-- Each heading leads its page's title in search results. /ide is the door to every
+		     language, so it is the Code Playground; the other pages are named for their language. -->
 		<h1 class="mb-1 font-display text-[18px] font-semibold text-bc-text">
 			{titles[lang]}
 		</h1>
