@@ -318,7 +318,7 @@ in the URL. Java embeds (`runtime=cheerpj`) ignore `apiKey`.
   ripgrep (`rg`), fd and the standard coreutils on the path. Rust programs run, but BrowserCode
   ships no Rust toolchain: build them outside the sandbox. `python3` (3.12) runs with its
   standard library only. There is no `pip`, and PyPI is unreachable. Do not assume a Rust
-  toolchain; check `command -v cargo` first.
+  toolchain; check `command -v cargo` first. The Go toolchain is there in Go projects only.
 - **`timeout` does not work.** It never runs its command and kills it once the delay expires. Use
   a tool's own limit instead, such as `curl --max-time`.
 - Files persist in the user's browser (OPFS/IndexedDB), not on a server. Clearing site data loses
