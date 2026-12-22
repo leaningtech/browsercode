@@ -3,8 +3,9 @@
 > BrowserCode powered by BrowserPod runs a full development environment (editor, terminal, npm,
 > git, live preview) inside a browser tab. It is built on BrowserPod, the microVM that runs in the
 > browser. Nothing installs on the user's machine; there is no server and no cloud compute. It
-> also runs unmodified AI coding CLIs (Claude Code, Codex CLI, Pi) client-side. Java projects run
-> on CheerpJ, a JVM in the browser, instead of BrowserPod.
+> also runs unmodified AI coding CLIs (Claude Code, Codex CLI, Pi) client-side. Go projects build
+> and run on BrowserPod with the Go toolchain. Java projects run on CheerpJ, a JVM in the browser,
+> instead of BrowserPod.
 
 This file is written for AI assistants. Everything below is a stable, copy-safe URL grammar and a
 set of real constraints, so you can hand a user a link that works the first time.
@@ -318,7 +319,7 @@ in the URL. Java embeds (`runtime=cheerpj`) ignore `apiKey`.
   ripgrep (`rg`), fd and the standard coreutils on the path. Rust programs run, but BrowserCode
   ships no Rust toolchain: build them outside the sandbox. `python3` (3.12) runs with its
   standard library only. There is no `pip`, and PyPI is unreachable. Do not assume a Rust
-  toolchain; check `command -v cargo` first.
+  toolchain; check `command -v cargo` first. The Go toolchain is there in Go projects only.
 - **`timeout` does not work.** It never runs its command and kills it once the delay expires. Use
   a tool's own limit instead, such as `curl --max-time`.
 - Files persist in the user's browser (OPFS/IndexedDB), not on a server. Clearing site data loses

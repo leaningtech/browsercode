@@ -36,7 +36,7 @@
 		{:else if blocker === 'unsupported-platform'}
 			<h3 class="mb-2 text-[14px] font-semibold text-bc-text">iOS is not supported yet</h3>
 			<p class="text-[12px] leading-relaxed text-bc-text-muted">
-				Agents and Node.js projects need a desktop browser. Java projects run here.
+				Agents, Node.js projects and Go projects need a desktop browser. Java projects run here.
 			</p>
 		{:else if blocker === 'needs-api-key'}
 			<h3 class="mb-2 text-[14px] font-semibold text-bc-text">API key needed</h3>
