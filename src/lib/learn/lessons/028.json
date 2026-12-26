@@ -1,0 +1,65 @@
+{
+	"id": "028",
+	"series": "guess-the-output",
+	"title": "The alarm that went off at 8",
+	"topic": "a leading zero means octal",
+	"difficulty": 1,
+	"java": 25,
+	"main": "Main",
+	"hook": {
+		"line": "int alarm = 010;",
+		"ask": "alarm = ?"
+	},
+	"script": [
+		{
+			"say": "Alarm set for 010. Java wakes you at… ⏰",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["10", "8", "010", "Error"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "8"
+			}
+		},
+		{
+			"say": "A number that starts with 0 is *octal*: base 8…",
+			"highlight": [2, 2]
+		},
+		{
+			"say": "…so 010 means one 8 and no 1s. That's 8 😴"
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "010",
+				"replace": "10"
+			}
+		},
+		{
+			"run": {
+				"expect": "10"
+			}
+		},
+		{
+			"say": "Don't pad your numbers with a 0 ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  int alarm = 010;\n  System.out.println(alarm);\n}\n"
+		}
+	]
+}

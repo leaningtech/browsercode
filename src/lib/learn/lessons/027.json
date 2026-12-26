@@ -1,0 +1,66 @@
+{
+	"id": "027",
+	"series": "bug-hunt",
+	"title": "Sam's getting socks too",
+	"topic": "assigning a list copies the reference",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"hook": {
+		"setup": "mine = sam;",
+		"line": "mine.add(\"socks\")",
+		"ask": "sam → ?"
+	},
+	"script": [
+		{
+			"say": "Copy Sam's wish list, add socks. Sam gets… 🧦",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["[bike]", "[socks]", "Error", "[bike, socks]"],
+				"answer": 3,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "[bike, socks]"
+			}
+		},
+		{
+			"say": "mine = sam doesn't copy the list…",
+			"highlight": [4, 4]
+		},
+		{
+			"say": "…it gives the *same* list a second name. Sam gets socks too 🧦"
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "mine = sam;",
+				"replace": "mine = new ArrayList<>(sam);"
+			}
+		},
+		{
+			"run": {
+				"expect": "[bike]"
+			}
+		},
+		{
+			"say": "new ArrayList<>(sam) makes a real copy ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  List<String> sam = new ArrayList<>();\n  sam.add(\"bike\");\n  List<String> mine = sam;\n  mine.add(\"socks\");\n  System.out.println(sam);\n}\n"
+		}
+	]
+}

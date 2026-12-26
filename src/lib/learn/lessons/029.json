@@ -1,0 +1,66 @@
+{
+	"id": "029",
+	"series": "bug-hunt",
+	"title": "Java celebrates New Year early",
+	"topic": "YYYY is the week-based year",
+	"difficulty": 2,
+	"java": 25,
+	"main": "Main",
+	"hook": {
+		"setup": "day: 31 Dec 2026",
+		"line": "\"d MMM YYYY\"",
+		"ask": "Spot the bug"
+	},
+	"script": [
+		{
+			"say": "It's New Year's Eve 2026. Java says… 🎆",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["31 Dec 2026", "31 Dec 2027", "1 Jan 2027", "Error"],
+				"answer": 1,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "31 Dec 2027"
+			}
+		},
+		{
+			"say": "YYYY is the year the *week* belongs to…",
+			"highlight": [4, 4]
+		},
+		{
+			"say": "…and in the US, New Year's week already counts as 2027 🎆"
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "YYYY",
+				"replace": "yyyy"
+			}
+		},
+		{
+			"run": {
+				"expect": "31 Dec 2026"
+			}
+		},
+		{
+			"say": "yyyy is the year on your calendar ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  var day = LocalDate.of(2026, 12, 31);\n  var style = DateTimeFormatter\n      .ofPattern(\"d MMM YYYY\", Locale.US);\n  System.out.println(day.format(style));\n}\n"
+		}
+	]
+}

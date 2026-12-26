@@ -1,0 +1,66 @@
+{
+	"id": "026",
+	"series": "bug-hunt",
+	"title": "5 cookies minus 1.5 is 3?",
+	"topic": "compound assignment casts silently",
+	"difficulty": 1,
+	"java": 25,
+	"main": "Main",
+	"hook": {
+		"setup": "int cookies = 5;",
+		"line": "cookies -= 1.5",
+		"ask": "= ?"
+	},
+	"script": [
+		{
+			"say": "5 cookies. You eat 1.5. Java says… 🍪",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["3.5", "4", "3", "Error"],
+				"answer": 2,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "3"
+			}
+		},
+		{
+			"say": "An int can't hold 3.5, so -= quietly drops the half…",
+			"highlight": [3, 3]
+		},
+		{
+			"say": "…while cookies = cookies - 1.5 wouldn't even *compile* 😬"
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "int cookies",
+				"replace": "double cookies"
+			}
+		},
+		{
+			"run": {
+				"expect": "3.5"
+			}
+		},
+		{
+			"say": "Things come in halves? Use a double ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  int cookies = 5;\n  cookies -= 1.5;\n  System.out.println(cookies);\n}\n"
+		}
+	]
+}
