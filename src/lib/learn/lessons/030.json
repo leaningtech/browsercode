@@ -1,0 +1,65 @@
+{
+	"id": "030",
+	"series": "guess-the-output",
+	"title": "Jan 31 plus one month",
+	"topic": "plusMonths stops at the end of the month",
+	"difficulty": 1,
+	"java": 25,
+	"main": "Main",
+	"hook": {
+		"line": "Jan 31 + 1 month",
+		"ask": "= ?"
+	},
+	"script": [
+		{
+			"say": "Jan 31 plus one month. Java says… 📅",
+			"hold": 1.5
+		},
+		{
+			"type": {
+				"file": "Main.java"
+			}
+		},
+		{
+			"quiz": {
+				"question": "What does it print?",
+				"options": ["2027-02-31", "2027-03-03", "2027-02-28", "Error"],
+				"answer": 2,
+				"seconds": 6
+			}
+		},
+		{
+			"run": {
+				"expect": "2027-02-28"
+			}
+		},
+		{
+			"say": "February has no 31st, so Java stops at its *last* day…",
+			"highlight": [3, 3]
+		},
+		{
+			"say": "…now add one more month. Back to the 31st? 🤔"
+		},
+		{
+			"edit": {
+				"file": "Main.java",
+				"find": "day.plusMonths(1)",
+				"replace": "day.plusMonths(1)\n      .plusMonths(1)"
+			}
+		},
+		{
+			"run": {
+				"expect": "2027-03-28"
+			}
+		},
+		{
+			"say": "Nope, it's stuck on 28. plusMonths(2) gives Mar 31 ✅"
+		}
+	],
+	"files": [
+		{
+			"path": "Main.java",
+			"content": "void main() {\n  var day = LocalDate.of(2027, 1, 31);\n  System.out.println(day.plusMonths(1));\n}\n"
+		}
+	]
+}
