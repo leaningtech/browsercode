@@ -26,7 +26,7 @@ export function goProject(): TemplateProject {
 		userImage: GO_IMAGE,
 		// NOTE: GOTOOLCHAIN=local, since no release runs on linux/wasm32: a go.mod asking for a newer
 		// Go would otherwise have `go` download one that can't.
-		env: [`PATH=${GOROOT}/bin:/bin:/usr/bin`, 'GOTOOLCHAIN=local'],
+		env: [`PATH=${GOROOT}/bin:/bin:/usr/bin:${POD_HOME}/go/bin`, 'GOTOOLCHAIN=local'],
 		setupLabel: 'downloading the Go toolchain',
 		/**
 		 * NOTE: Downloads the modules `go.mod` requires. Working out whether the packages are stale
